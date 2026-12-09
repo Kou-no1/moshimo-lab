@@ -1,12 +1,12 @@
 /* S55 local development preview. No external caching or learning-data writes. */
-const VERSION = '0.17.0';
+const VERSION = '0.18.0';
 const SCOPE = self.registration.scope;
 const PREFIX = 'manabitane-s55-shell:' + SCOPE + ':';
 const CACHE = PREFIX + VERSION;
 const FILES = [
   'index.html','style.css','manifest.webmanifest','pwa.js','app.mjs',
   'article-core.mjs','articles-body-science.mjs','articles-extra.mjs','articles-life.mjs',
-  'articles-scale-tech.mjs','articles-space-earth.mjs','backup.mjs','curriculum.mjs',
+  'articles-scale-tech.mjs','articles-space-earth.mjs','backup.mjs','curriculum.mjs','learning-nav.mjs','school-map.mjs',
   'data.mjs','editorial.mjs','media.mjs','models.mjs','quiz-print.mjs','quiz-ui.mjs','quiz.mjs',
   'reading.mjs','research-catalog.mjs','research-data.mjs','research-print.mjs','research-store.mjs',
   'research-ui.mjs','review.mjs','sources.mjs','storage.mjs','teacher-lessons.mjs','teacher-print.mjs',
