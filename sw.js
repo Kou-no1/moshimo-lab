@@ -1,5 +1,5 @@
 /* S55 local development preview. No external caching or learning-data writes. */
-const VERSION = '0.25.0';
+const VERSION = '0.26.0';
 const SCOPE = self.registration.scope;
 const PREFIX = 'manabitane-s55-shell:' + SCOPE + ':';
 const CACHE = PREFIX + VERSION;
@@ -11,7 +11,7 @@ const FILES = [
   'reading.mjs','research-catalog.mjs','research-data.mjs','research-print.mjs','research-store.mjs',
   'research-ui.mjs','review.mjs','sources.mjs','storage.mjs','teacher-lessons.mjs','teacher-print.mjs',
   'assets/web/s55-01-main.webp','assets/web/s55-02-main.webp','assets/web/s55-03-main.webp',
-  'assets/web/s55-04-main.webp','assets/web/s55-05-main.webp','assets/web/s55-06-main.webp','assets/web/s55-07-main.webp','assets/web/s55-08-main.webp','assets/web/s55-10-main.webp','icons/icon-192.png','icons/icon-512.png'
+  'assets/web/s55-04-main.webp','assets/web/s55-05-main.webp','assets/web/s55-06-main.webp','assets/web/s55-07-main.webp','assets/web/s55-08-main.webp','assets/web/s55-09-main.webp','assets/web/s55-10-main.webp','icons/icon-192.png','icons/icon-512.png'
 ];
 const urls = FILES.map(path => new URL(path, SCOPE).href);
 const allow = new Set(urls);
