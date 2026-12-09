@@ -1,5 +1,5 @@
 /* S55 local development preview. No external caching or learning-data writes. */
-const VERSION = '0.22.0';
+const VERSION = '0.23.0';
 const SCOPE = self.registration.scope;
 const PREFIX = 'manabitane-s55-shell:' + SCOPE + ':';
 const CACHE = PREFIX + VERSION;
