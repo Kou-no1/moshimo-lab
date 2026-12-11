@@ -163,6 +163,58 @@ async function run() {
         await noOverflow();
       }
       console.log('PASS: '+width+'px rainbow angles and elevator force arrows, all conditions');
+      const topics=await page.evaluate(()=>items.map(a=>({id:a.id,title:a.title,kind:a.kind||'number',correct:a.correct,choices:a.choices,why:a.why,axes:a.axes||[],sources:a.sources,hasPhoto:Boolean(pictures[a.id])})));
+      assert.equal(topics.length,24);
+      let comparisons=0,answers=0;
+      for(const t of topics){
+        await page.evaluate(id=>location.hash='#'+id,t.id);
+        await page.locator('#labflow[data-topic="'+t.id+'"]').waitFor();
+        const flow=page.locator('#labflow'),predict=page.locator('.labflow-1'),trial=page.locator('.labflow-2'),reason=page.locator('.labflow-3');
+        assert.deepEqual(await flow.locator('button span:last-child').allTextContents(),['予想する','試す','理由を知る']);
+        assert.equal(await predict.locator('h2').textContent(),t.title);
+        if(t.hasPhoto){
+          assert.equal(await predict.locator('.labflow-preview').count(),1);
+          assert.equal(await predict.locator('.labphoto').count(),0);
+          assert.equal(await reason.locator('.labphoto img').count(),1);
+          assert.ok(await reason.locator('.labphoto img').getAttribute('alt'));
+          assert.ok((await reason.locator('.labphoto figcaption').innerText()).includes('AI生成イメージ'));
+        }
+        const links=await reason.locator('a[href^="https://"]').evaluateAll(ns=>ns.map(n=>n.getAttribute('href')));
+        assert.ok(t.sources.every(s=>links.includes(s[1])));
+        await flow.locator('[data-stage="1"]').click();
+        assert.equal(await page.evaluate(()=>document.activeElement.textContent),t.title);
+        for(let i=0;i<t.choices.length;i++){
+          const b=predict.locator('#choices button').nth(i);await b.click();
+          assert.equal(await b.getAttribute('aria-pressed'),'true');
+          assert.equal(await predict.locator('#choices button[aria-pressed="true"]').count(),1);
+          assert.ok((await predict.locator('#answer').innerText()).includes(i===t.correct?'正解！':'もう一度考えてみよう。'));
+          assert.ok((await predict.locator('#answer').innerText()).includes(t.why));answers++;
+        }
+        await predict.locator('.labflow-next').click();
+        assert.equal(await page.evaluate(()=>document.activeElement.closest('.labflow-panel').classList.contains('labflow-2')),true);
+        if(t.kind==='visual'){
+          const combinations=t.axes.reduce((acc,ax)=>acc.flatMap(prefix=>ax.options.map((_,i)=>[...prefix,i])),[[]]);
+          for(const state of combinations){
+            for(let axis=0;axis<state.length;axis++){
+              const b=trial.locator('button[data-axis="'+axis+'"][data-option="'+state[axis]+'"]');
+              if(await b.getAttribute('aria-pressed')!=='true')await b.click();
+              assert.equal(await b.getAttribute('aria-pressed'),'true');
+            }
+            const result=await trial.locator('#visual-result').innerText();
+            assert.ok(result.trim()&&!/\b(?:NaN|undefined|Infinity)\b/.test(result),'invalid result '+t.id);
+            assert.ok(await trial.locator('#visual-result .facts div').count()>0);
+            comparisons++;await noOverflow();
+          }
+        }else{
+          assert.ok(await trial.locator('#values button').count()>0);
+          assert.ok(await trial.locator('#results .row').count()>0);
+        }
+        await trial.locator('.labflow-next').click();
+        assert.equal(await page.evaluate(()=>document.activeElement.closest('.labflow-panel').classList.contains('labflow-3')),true);
+        await noOverflow();
+      }
+      assert.equal(comparisons,105);
+      console.log('PASS: '+width+'px all '+topics.length+' topics, '+answers+' answer operations, '+comparisons+' qualitative conditions, stage navigation and retained sources');
       assert.deepEqual(errors,[]);
       assert.deepEqual(failedAssets,[]);
       console.log('PASS: '+width+'px categories, keyboard focus, search, reset, return and numeric experiment');
