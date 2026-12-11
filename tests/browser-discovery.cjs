@@ -17,7 +17,7 @@ async function run() {
       const category=k=>page.locator('button[data-filter="category"][data-value="'+k+'"]');
       const advanced=page.locator('#topic-advanced'), query=page.locator('#topic-query');
       await count.waitFor();
-      assert.equal(await cards.count(),24);
+      assert.equal(await cards.count(),25);
       assert.equal(await page.locator('.cinema-hero').count(),1);
       await page.waitForFunction(()=>document.querySelector('.cinema-poster')?.naturalWidth>0);
       assert.equal(await advanced.evaluate(e=>e.open),false);
@@ -27,7 +27,7 @@ async function run() {
       await noOverflow();
       await page.locator('.cinema-start').click();
       assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H2');
-      for(const [key,n] of [['space',5],['life',6],['body',6],['nature',4],['physics',3],['all',24]]) {
+      for(const [key,n] of [['space',6],['life',6],['body',6],['nature',4],['physics',3],['all',25]]) {
         await category(key).click();
         assert.equal(await cards.count(),n,key+' count at '+width);
         assert.equal(await category(key).getAttribute('aria-pressed'),'true');
@@ -52,13 +52,13 @@ async function run() {
       assert.equal(await query.inputValue(),'うちゅう ひかり');
       assert.equal(await advanced.evaluate(e=>e.open),true);
       await page.locator('#topic-reset').click();
-      assert.equal(await cards.count(),24);
+      assert.equal(await cards.count(),25);
       assert.equal(await query.evaluate(e=>e===document.activeElement),true);
       await advanced.locator('summary').click();
       await category('life').click();
       await page.locator('#topic-reset').click();
       assert.equal(await category('all').evaluate(e=>e===document.activeElement),true);
-      assert.equal(await cards.count(),24);
+      assert.equal(await cards.count(),25);
       await noOverflow();
       await page.locator('#cards a[href="#s55-02"]').click();
       await page.locator('#model-025').waitFor();
@@ -163,8 +163,24 @@ async function run() {
         await noOverflow();
       }
       console.log('PASS: '+width+'px rainbow angles and elevator force arrows, all conditions');
+      await page.locator('nav a[href="#home"]').click();
+      await page.locator('#cards a[href="#s55-13"]').click();
+      await page.locator('#model-030').waitFor();
+      for(let i=0;i<5;i++){
+        await page.locator('#values button').nth(i).click();
+        const p=i*25,theta=Math.PI*p/100;
+        const position=50*(1-Math.cos(theta));
+        const speedRatio=p===0||p===100?0:100*Math.sin(theta);
+        assert.ok(Math.abs(parseFloat(await page.locator('.tunnel030-marker').evaluate(n=>n.style.left))-position)<.001);
+        assert.ok(Math.abs(parseFloat(await page.locator('.tunnel030-speed .float027-bar span').evaluate(n=>n.style.width))-speedRatio)<.001);
+        const stats=await page.locator('.tunnel030 .scale026-stat strong').allTextContents();
+        const fmt=(x,d)=>x.toLocaleString('ja-JP',{maximumFractionDigits:d});
+        assert.deepEqual(stats,[fmt(Math.PI*Math.sqrt(6371000/9.81)*p/6000,1)+' 分',fmt(6371*(1-Math.cos(theta)),1)+' km',fmt(p===0||p===100?0:Math.sqrt(6371000*9.81)*Math.sin(theta)/1000,2)+' km/s']);
+        await noOverflow();
+      }
+      console.log('PASS: '+width+'px gravity tunnel, all five time conditions and speed profile');
       const topics=await page.evaluate(()=>items.map(a=>({id:a.id,title:a.title,kind:a.kind||'number',correct:a.correct,choices:a.choices,why:a.why,axes:a.axes||[],sources:a.sources,hasPhoto:Boolean(pictures[a.id])})));
-      assert.equal(topics.length,24);
+      assert.equal(topics.length,25);
       let comparisons=0,answers=0;
       for(const t of topics){
         await page.evaluate(id=>location.hash='#'+id,t.id);
