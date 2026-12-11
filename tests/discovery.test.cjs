@@ -137,4 +137,27 @@ test('actual release dataset and discovery interactions', () => {
     assert.equal(scale.scaleData(item,99),null);
   }
   assert.equal(scale.scaleData(moon,moon.base),null);
+  const light=context.S55_MODEL_027;
+  const lightItem=data.items.find(a=>a.id==='s55-04'), floatItem=data.items.find(a=>a.id==='s55-19');
+  for(const distance of lightItem.values){
+    const d=light.lightData(lightItem,distance),t=distance/299792.458;
+    near(d.one,t);near(d.round,2*t);
+    for(const [elapsed,position,phase] of [[0,0,'ready'],[t/2,.5,'out'],[t,1,'out'],[t*1.5,.5,'back'],[t*2,0,'done'],[t*3,0,'done'],[-1,0,'ready']]){
+      const s=light.lightAt(d,elapsed);
+      near(s.seconds,Math.max(0,Math.min(elapsed,2*t)));
+      near(s.position,position);assert.equal(s.phase,phase);
+    }
+  }
+  for(const percent of floatItem.values){
+    const d=light.buoyancyData(floatItem,percent);
+    near(d.weight,981);near(d.buoyancy,981*percent/100);
+    near(d.support,981*(100-percent)/100);near(d.buoyancy+d.support,d.weight);
+    near(d.max,981);assert.equal(d.percent,percent);
+  }
+  for(const invalid of [-1,Infinity,NaN,999999999]){
+    assert.equal(light.lightData(lightItem,invalid),null);
+    assert.equal(light.buoyancyData(floatItem,invalid),null);
+  }
+  assert.equal(light.lightData(floatItem,50),null);
+  assert.equal(light.buoyancyData(lightItem,350000),null);
 });
