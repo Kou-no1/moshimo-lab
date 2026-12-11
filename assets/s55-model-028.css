@@ -1,0 +1,23 @@
+/* S55 v0.2.8 — angular elevation and force diagrams */
+.rain028-stage{display:grid;grid-template-columns:32px repeat(2,minmax(0,1fr));gap:8px;height:clamp(180px,43vw,300px);margin:25px 0 12px}
+.rain028-scale,.rain028-sky{position:relative;min-width:0}
+.rain028-scale span{position:absolute;right:0;transform:translateY(50%);font-size:12px;white-space:nowrap;color:#e2f1fb;line-height:1}
+.rain028-sky{border:1px solid #8fb4cb;border-bottom:3px solid #b8dba0;border-radius:8px 8px 0 0;background:repeating-linear-gradient(to top,transparent 0,transparent calc(20% - 1px),#c8e9fc55 calc(20% - 1px),#c8e9fc55 20%),linear-gradient(#266995,#6ba3bd)}
+.rain028-sky.opposite{background:repeating-linear-gradient(to top,transparent 0,transparent calc(20% - 1px),#c8e9fc55 calc(20% - 1px),#c8e9fc55 20%),linear-gradient(#304f72,#698ba0)}
+.rain028-point{position:absolute;left:50%;width:100%;transform:translate(-50%,50%);height:0;border-top:2px dashed #fff4c7}
+.rain028-point span{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;border:2px solid #603d12;background:#ffe391}
+.rain028-point.apex span{width:14px;height:14px;background:#ff725f;border-color:#fff1d2}
+.rain028-hidden{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:clamp(12px,2vw,17px);font-weight:700;color:#fff;background:#102e4755}
+.rain028-labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center;margin:0 0 16px 40px;font-size:13px;color:#d9ecf6}
+.rain028-labels strong{display:block;font-size:clamp(19px,3.5vw,28px);color:#ffe29a;font-variant-numeric:tabular-nums}
+.lift028-compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px;margin:16px 0}
+.lift028-stage{display:grid;grid-template-rows:auto minmax(0,1fr) 50px minmax(0,1fr) auto;justify-items:center;height:clamp(260px,52vw,340px);border:1px solid #8aaec1;border-radius:12px;padding:12px;background:linear-gradient(90deg,#183c53,#28536a,#183c53)}
+.lift028-arrow-label{font-size:13px;color:#f3f9fc}
+.lift028-lane{height:100%;width:44px;display:flex;justify-content:center}
+.lift028-lane.up{align-items:flex-end}.lift028-lane.down{align-items:flex-start}
+.lift028-arrow{width:28px;min-height:0}
+.lift028-arrow.up{background:#82e1f3;clip-path:polygon(50% 0,100% 22%,68% 22%,68% 100%,32% 100%,32% 22%,0 22%)}
+.lift028-arrow.down{background:#e9bc75;clip-path:polygon(32% 0,68% 0,68% 78%,100% 78%,50% 100%,0 78%,32% 78%)}
+.lift028-person{display:grid;place-items:center;width:50px;height:50px;background:#f0f9ff;color:#173248;font-weight:700;border-radius:8px;border:2px solid #acc7d7}
+@media(max-width:500px){.lift028-compare{grid-template-columns:1fr}.rain028-stage{gap:6px;grid-template-columns:28px repeat(2,minmax(0,1fr))}.rain028-labels{margin-left:34px}}
+@media(prefers-reduced-motion:reduce){.model-028 *{animation:none!important;transition:none!important}}
