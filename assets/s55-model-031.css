@@ -1,0 +1,19 @@
+/* S55 v0.3.1 — comparative clock diagrams */
+.clock031-radius{padding:12px;margin:14px 0;background:#0d2338;border:1px solid #6386a1;border-radius:12px;display:grid;gap:6px}
+.clock031-radius>span,.clock031-labels{font-size:13px;color:#d1e4ef}
+.clock031-radius>strong{font-size:18px;color:#ffe29a}
+.clock031-track{position:relative;height:12px;margin:8px 7px 0;border-left:3px solid #dba885;background:linear-gradient(90deg,#52647c,#849eb2);border-radius:3px}
+.clock031-marker{position:absolute;top:50%;width:16px;height:16px;border:2px solid #142f48;border-radius:50%;background:#ffe18b;transform:translate(-50%,-50%)}
+.clock031-labels{display:flex;justify-content:space-between;gap:8px}
+.clock031-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.clock031-card{min-width:0;background:#1e455f;border:1px solid #58788e;border-radius:12px;padding:12px 8px;display:grid;justify-items:center;gap:10px;text-align:center}
+.clock031-card>span{font-size:clamp(12px,2.5vw,17px);font-weight:700;color:#f0f9ff}
+.clock031-ring{width:min(100%,175px);aspect-ratio:1;border-radius:50%;padding:clamp(6px,1.7vw,12px);display:grid;place-items:center;background:conic-gradient(#88ddec var(--clock-progress),#0d2537 0)}
+.clock031-card.near .clock031-ring{background:conic-gradient(#ffe18b var(--clock-progress),#0d2537 0)}
+.clock031-ring>div{width:100%;height:100%;border-radius:50%;background:#142f48;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.clock031-ring strong{font-size:clamp(19px,4vw,35px);line-height:1.2;font-variant-numeric:tabular-nums;color:#f0f9ff}
+.clock031-ring small{font-size:13px;color:#d1e4ef}
+.clock031-card .float027-bar{width:100%;height:12px}
+.clock031-card.far .float027-bar span{background:#88ddec}
+.clock031-card.near .float027-bar span{background:#ffe18b}
+@media(prefers-reduced-motion:reduce){.clock031 *{animation:none!important;transition:none!important}}
