@@ -82,6 +82,30 @@ async function run() {
         await noOverflow();
       }
       console.log('PASS: '+width+'px model visualization, all jump and depth conditions, reduced motion');
+      for(const [id,kind,conditions,max] of [['s55-01','human',[1,2,3,5,10],10],['s55-03','planet',[0.5,1,1.5,2,3],3]]){
+        await page.locator('nav a[href="#home"]').click();
+        await page.locator('#cards a[href="#'+id+'"]').click();
+        await page.locator('#model-026').waitFor();
+        for(let i=0;i<conditions.length;i++){
+          const r=conditions[i];
+          await page.locator('#values button').nth(i).click();
+          const sizes=await page.locator('.scale026-object').evaluateAll(ns=>ns.map(n=>{
+            const b=n.getBoundingClientRect(),lane=n.parentElement.getBoundingClientRect();
+            return {h:b.height,w:b.width,laneW:lane.width,style:parseFloat(n.style.height),left:b.left,right:b.right,laneLeft:lane.left,laneRight:lane.right};
+          }));
+          assert.equal(sizes.length,2);
+          assert.ok(sizes.every(s=>s.h>0&&s.w>0&&s.left>=s.laneLeft-1&&s.right<=s.laneRight+1),'object fits its lane');
+          assert.ok(Math.abs(sizes[0].style-100/max)<0.001);
+          assert.ok(Math.abs(sizes[1].style-100*r/max)<0.001);
+          assert.ok(Math.abs(sizes[1].h-sizes[0].h*r)<1);
+          assert.ok(Math.abs(sizes[1].w-sizes[0].w*r)<1);
+          const values=await page.locator('.scale026-stat strong').allTextContents();
+          const expected=kind==='human'?[r,r*r,r*r*r]:[r,r*r*r,r];
+          assert.deepEqual(values,expected.map(x=>x.toLocaleString('ja-JP',{maximumFractionDigits:3})+' 倍'));
+          await noOverflow();
+        }
+      }
+      console.log('PASS: '+width+'px human and planet size ratios, all conditions, output labels');
       assert.deepEqual(errors,[]);
       assert.deepEqual(failedAssets,[]);
       console.log('PASS: '+width+'px categories, keyboard focus, search, reset, return and numeric experiment');
