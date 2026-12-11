@@ -8,13 +8,13 @@ function verify(api, items, pictures, check) {
   const ids = rows => rows.map(x => x.id);
   const find = (query='', subject='all', format='all') => ids(api.select(items,pictures,{query,subject,format}));
   const same = (x,y) => JSON.stringify(x)===JSON.stringify(y);
-  check('all 24, order unchanged', same(find(),ids(items)) && items.length===24 && new Set(ids(items)).size===24);
-  check('whitespace means all', find('　 ').length===24);
-  check('numeric 8', find('','all','number').length===8);
+  check('all 25, order unchanged', same(find(),ids(items)) && items.length===25 && new Set(ids(items)).size===25);
+  check('whitespace means all', find('　 ').length===25);
+  check('numeric 9', find('','all','number').length===9);
   check('comparison 16', find('','all','model').length===16);
   check('math + numerical intersection', same(find('','math','number'),['s55-01']));
   check('math + model intersection', same(find('','math','model'),['s55-05']));
-  check('science count',find('','science').length===22);
+  check('science count',find('','science').length===23);
   check('AI fullwidth',same(find('ＡＩ'),['s55-15']));
   check('hiragana dinosaur',same(find('きょうりゅう'),['s55-06']));
   check('katakana dinosaur',same(find('キョウリュウ'),['s55-06']));
@@ -28,7 +28,7 @@ function verify(api, items, pictures, check) {
   const cats = api.categories;
   check('six interest selectors', cats.length===6);
   check('each released topic in exactly one interest group',items.every(item=>cats.slice(1).filter(c=>api.inCategory(item,c.key)).length===1));
-  check('group counts',same(cats.map(c=>api.select(items,pictures,{category:c.key}).length),[24,5,6,6,4,3]));
+  check('group counts',same(cats.map(c=>api.select(items,pictures,{category:c.key}).length),[25,6,6,6,4,3]));
   check('all includes future unclassified topics',api.select([{id:'s55-100',title:'未来',field:'理科'}],{},{category:'all'}).length===1);
   check('interest + kana query',same(ids(api.select(items,pictures,{category:'life',query:'きょうりゅう'})),['s55-06']));
   check('interest + subject + format',same(ids(api.select(items,pictures,{category:'body',subject:'math',format:'number'})),['s55-01']));
@@ -45,15 +45,15 @@ function verify(api, items, pictures, check) {
   }
   const mount = () => {const f=fakeRoot();api.mount({root:f.root,items,pictures,renderCard:x=>x.id+' '});return f;};
   const a=mount();
-  check('mount defaults to all',a.count.textContent==='24 / 24 件の実験' && a.reset.disabled);
+  check('mount defaults to all',a.count.textContent==='25 / 25 件の実験' && a.reset.disabled);
   a.query.value='きょうりゅう';a.query.events.input();
-  check('input updates visible count and card',a.count.textContent==='1 / 24 件の実験' && a.cards.innerHTML==='s55-06 ' && !a.reset.disabled);
+  check('input updates visible count and card',a.count.textContent==='1 / 25 件の実験' && a.cards.innerHTML==='s55-06 ' && !a.reset.disabled);
   a.choices[4].events.click();
-  check('numeric filter and empty state',a.count.textContent==='0 / 24 件の実験' && a.cards.innerHTML.includes('実験が見つからなかった') && a.choices[4].attrs['aria-pressed']==='true');
+  check('numeric filter and empty state',a.count.textContent==='0 / 25 件の実験' && a.cards.innerHTML.includes('実験が見つからなかった') && a.choices[4].attrs['aria-pressed']==='true');
   const b=mount();
   check('return to list preserves conditions',b.query.value==='きょうりゅう' && b.choices[4].attrs['aria-pressed']==='true' && b.count.textContent.startsWith('0 /'));
   b.reset.events.click();
-  check('reset restores and focuses',b.query.value==='' && b.count.textContent==='24 / 24 件の実験' && b.reset.disabled && b.query.focused);
+  check('reset restores and focuses',b.query.value==='' && b.count.textContent==='25 / 25 件の実験' && b.reset.disabled && b.query.focused);
   function interestRoot(){
     const f=fakeRoot(), advanced=fakeNode();advanced.open=false;
     const origQuery=f.root.querySelector('#filters').querySelector;
@@ -65,14 +65,14 @@ function verify(api, items, pictures, check) {
   const c=interestRoot();
   check('advanced filters initially collapsed',!c.advanced.open);
   c.category('space').events.click();
-  check('category click count and pressed',c.count.textContent==='5 / 24 件の実験'&&c.category('space').attrs['aria-pressed']==='true');
+  check('category click count and pressed',c.count.textContent==='6 / 25 件の実験'&&c.category('space').attrs['aria-pressed']==='true');
   c.advanced.open=true;c.advanced.events.toggle();
   c.query.value='うちゅう ひかり';c.query.events.input();
-  check('category and search combined',c.count.textContent==='2 / 24 件の実験');
+  check('category and search combined',c.count.textContent==='2 / 25 件の実験');
   const d=interestRoot();
   check('return preserves category and search',d.advanced.open&&d.query.value==='うちゅう ひかり'&&d.category('space').attrs['aria-pressed']==='true');
   d.reset.events.click();
-  check('reset clears all filters',d.count.textContent==='24 / 24 件の実験'&&d.reset.disabled&&d.query.focused);
+  check('reset clears all filters',d.count.textContent==='25 / 25 件の実験'&&d.reset.disabled&&d.query.focused);
   d.advanced.open=false;d.advanced.events.toggle();
   d.category('life').events.click();d.reset.events.click();
   check('reset with advanced collapsed focuses all category',d.category('all').focused&&d.reset.disabled);
@@ -179,6 +179,28 @@ test('actual release dataset and discovery interactions', () => {
   }
   assert.equal(model28.rainbowData(elevator,0),null);
   assert.equal(model28.elevatorData(rainbow,5),null);
+  const tunnel=context.S55_MODEL_030, tunnelItem=data.items.find(a=>a.id==='s55-13');
+  assert.equal(tunnelItem.id,'s55-13');
+  assert.equal(JSON.stringify(data.items.filter(a=>a.id==='s55-13').map(a=>a.id)),JSON.stringify(['s55-13']));
+  const halfPeriod=Math.PI*Math.sqrt(6371000/9.81), peak=Math.sqrt(6371000*9.81)/1000;
+  for(const p of [0,25,50,75,100]){
+    const d=tunnel.tunnelData(p),theta=Math.PI*p/100;
+    near(d.minutes,halfPeriod*p/100/60);
+    near(d.totalMinutes,halfPeriod/60);
+    near(d.distanceKm,6371*(1-Math.cos(theta)));
+    near(d.position,(1-Math.cos(theta))/2);
+    near(d.speedKmS,peak*Math.sin(theta));
+    near(d.maxSpeed,peak);
+    const energy=d.speedKmS**2+peak**2*(1-2*d.position)**2;
+    near(energy,peak**2);
+    for(let i=0;i<3;i++)near(tunnelItem.outputs[i][2](p),[d.minutes,d.distanceKm,d.speedKmS][i]);
+  }
+  assert.equal(tunnel.tunnelData(0).speedKmS,0);
+  assert.equal(tunnel.tunnelData(100).speedKmS,0);
+  assert.equal(tunnel.tunnelData(50).position,.5);
+  assert.ok(tunnel.tunnelData(100).minutes>42&&tunnel.tunnelData(100).minutes<43);
+  for(const invalid of [-1,101,12.5,NaN,Infinity,'50'])assert.equal(tunnel.tunnelData(invalid),null);
+  assert.equal(JSON.stringify(context.S55_DISCOVERY_022.select(data.items,data.pictures,{query:'とんねる',category:'space'}).map(a=>a.id)),JSON.stringify(['s55-13']));
   const all=vm.runInContext('({items,photoInfo,qualitative})',context);
   const combos=axes=>axes.reduce((acc,ax)=>acc.flatMap(prefix=>ax.options.map((_,i)=>[...prefix,i])),[[]]);
   let qualitativeConditions=0;
