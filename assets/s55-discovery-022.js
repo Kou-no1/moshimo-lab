@@ -36,7 +36,7 @@
     ['life','生き物','🦖',['06','11','18','19','20','21']],
     ['body','人のからだ','🧠',['01','05','12','15','16','17']],
     ['nature','海・自然','🌊',['08','10','23','24']],
-    ['physics','力・光・電気','⚡',['07','25','26']]
+    ['physics','力・運動','⚡',['07','25','26']]
   ].map(([key,label,icon,ids])=>Object.freeze({key,label,icon,ids:Object.freeze(ids.map(id=>'s55-'+id))})));
   const initial = () => ({query:'', subject:'all', format:'all', category:'all'});
   const subjectChoices = [['all','すべて'],['science','理科'],['math','算数']];
