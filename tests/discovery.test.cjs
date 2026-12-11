@@ -25,6 +25,14 @@ function verify(api, items, pictures, check) {
   check('direct ID',same(find('S55-26'),['s55-26']));
   check('illustration filter',same(find('','all','illustrated'),ids(items.filter(x=>pictures[x.id]))));
   check('unknown future topic searchable without aliases',api.select([{id:'s55-100',title:'未来のロボット',field:'理科・情報'}],{}, {query:'ロボット'}).length===1);
+  const cats = api.categories;
+  check('six interest selectors', cats.length===6);
+  check('each released topic in exactly one interest group',items.every(item=>cats.slice(1).filter(c=>api.inCategory(item,c.key)).length===1));
+  check('group counts',same(cats.map(c=>api.select(items,pictures,{category:c.key}).length),[24,5,6,6,4,3]));
+  check('all includes future unclassified topics',api.select([{id:'s55-100',title:'未来',field:'理科'}],{},{category:'all'}).length===1);
+  check('interest + kana query',same(ids(api.select(items,pictures,{category:'life',query:'きょうりゅう'})),['s55-06']));
+  check('interest + subject + format',same(ids(api.select(items,pictures,{category:'body',subject:'math',format:'number'})),['s55-01']));
+  check('different interest and query gives empty state',api.select(items,pictures,{category:'body',query:'きょうりゅう'}).length===0);
   function fakeNode(dataset={}) {return {dataset, value:'', textContent:'', innerHTML:'', attrs:{}, events:{}, disabled:false, focused:false,
     setAttribute(k,v){this.attrs[k]=v;}, addEventListener(k,v){this.events[k]=v;}, focus(){this.focused=true;}};}
   function fakeRoot(){
@@ -46,6 +54,28 @@ function verify(api, items, pictures, check) {
   check('return to list preserves conditions',b.query.value==='きょうりゅう' && b.choices[4].attrs['aria-pressed']==='true' && b.count.textContent.startsWith('0 /'));
   b.reset.events.click();
   check('reset restores and focuses',b.query.value==='' && b.count.textContent==='24 / 24 件の実験' && b.reset.disabled && b.query.focused);
+  function interestRoot(){
+    const f=fakeRoot(), advanced=fakeNode();advanced.open=false;
+    const origQuery=f.root.querySelector('#filters').querySelector;
+    f.root.querySelector('#filters').querySelector=s=>s==='#topic-advanced'?advanced:origQuery(s);
+    f.choices.push(...cats.map(c=>fakeNode({filter:'category',value:c.key})));
+    api.mount({root:f.root,items,pictures,renderCard:x=>x.id+' '});
+    return {...f,advanced,category:key=>f.choices.find(c=>c.dataset.filter==='category'&&c.dataset.value===key)};
+  }
+  const c=interestRoot();
+  check('advanced filters initially collapsed',!c.advanced.open);
+  c.category('space').events.click();
+  check('category click count and pressed',c.count.textContent==='5 / 24 件の実験'&&c.category('space').attrs['aria-pressed']==='true');
+  c.advanced.open=true;c.advanced.events.toggle();
+  c.query.value='うちゅう ひかり';c.query.events.input();
+  check('category and search combined',c.count.textContent==='2 / 24 件の実験');
+  const d=interestRoot();
+  check('return preserves category and search',d.advanced.open&&d.query.value==='うちゅう ひかり'&&d.category('space').attrs['aria-pressed']==='true');
+  d.reset.events.click();
+  check('reset clears all filters',d.count.textContent==='24 / 24 件の実験'&&d.reset.disabled&&d.query.focused);
+  d.advanced.open=false;d.advanced.events.toggle();
+  d.category('life').events.click();d.reset.events.click();
+  check('reset with advanced collapsed focuses all category',d.category('all').focused&&d.reset.disabled);
 }
 test('actual release dataset and discovery interactions', () => {
   const root=path.resolve(__dirname,'..');
