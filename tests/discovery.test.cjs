@@ -118,4 +118,23 @@ test('actual release dataset and discovery interactions', () => {
   assert.equal(model.jumpData(moon,100),null);
   assert.equal(model.pressureData(sea,-1),null);
   assert.equal(model.pressureData(sea,Infinity),null);
+  const scale=context.S55_MODEL_026;
+  for(const id of ['s55-01','s55-03']){
+    const item=data.items.find(a=>a.id===id),human=id==='s55-01';
+    for(const r of item.values){
+      const d=scale.scaleData(item,r);
+      assert.equal(d.kind,human?'human':'planet');
+      near(d.reference,100/(human?10:3));
+      near(d.chosen/d.reference,r);
+      near(d.massRatio,r*r*r);
+      if(human){near(d.height,1.5*r);near(d.area,r*r);near(d.mass,40*r*r*r);}
+      else near(d.gravityRatio,r);
+      assert.ok(scale.render(d).includes('height:'+d.chosen+'%'));
+      assert.ok(scale.render(d).includes('同じ縮尺'));
+    }
+    assert.equal(scale.scaleData(item,0),null);
+    assert.equal(scale.scaleData(item,Infinity),null);
+    assert.equal(scale.scaleData(item,99),null);
+  }
+  assert.equal(scale.scaleData(moon,moon.base),null);
 });
