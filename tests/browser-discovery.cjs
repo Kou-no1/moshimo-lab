@@ -17,7 +17,7 @@ async function run() {
       const category=k=>page.locator('button[data-filter="category"][data-value="'+k+'"]');
       const advanced=page.locator('#topic-advanced'), query=page.locator('#topic-query');
       await count.waitFor();
-      assert.equal(await cards.count(),25);
+      assert.equal(await cards.count(),26);
       assert.equal(await page.locator('.cinema-hero').count(),1);
       await page.waitForFunction(()=>document.querySelector('.cinema-poster')?.naturalWidth>0);
       assert.equal(await advanced.evaluate(e=>e.open),false);
@@ -27,7 +27,7 @@ async function run() {
       await noOverflow();
       await page.locator('.cinema-start').click();
       assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H2');
-      for(const [key,n] of [['space',6],['life',6],['body',6],['nature',4],['physics',3],['all',25]]) {
+      for(const [key,n] of [['space',7],['life',6],['body',6],['nature',4],['physics',3],['all',26]]) {
         await category(key).click();
         assert.equal(await cards.count(),n,key+' count at '+width);
         assert.equal(await category(key).getAttribute('aria-pressed'),'true');
@@ -52,13 +52,13 @@ async function run() {
       assert.equal(await query.inputValue(),'うちゅう ひかり');
       assert.equal(await advanced.evaluate(e=>e.open),true);
       await page.locator('#topic-reset').click();
-      assert.equal(await cards.count(),25);
+      assert.equal(await cards.count(),26);
       assert.equal(await query.evaluate(e=>e===document.activeElement),true);
       await advanced.locator('summary').click();
       await category('life').click();
       await page.locator('#topic-reset').click();
       assert.equal(await category('all').evaluate(e=>e===document.activeElement),true);
-      assert.equal(await cards.count(),25);
+      assert.equal(await cards.count(),26);
       await noOverflow();
       await page.locator('#cards a[href="#s55-02"]').click();
       await page.locator('#model-025').waitFor();
@@ -179,8 +179,24 @@ async function run() {
         await noOverflow();
       }
       console.log('PASS: '+width+'px gravity tunnel, all five time conditions and speed profile');
+      await page.locator('nav a[href="#home"]').click();
+      await page.locator('#cards a[href="#s55-14"]').click();
+      await page.locator('#model-031').waitFor();
+      for(let i=0;i<5;i++){
+        await page.locator('#values button').nth(i).click();
+        const r=[1.1,1.5,2,5,10][i],minutes=60*Math.sqrt(1-1/r);
+        const fmt=v=>v.toLocaleString('ja-JP',{maximumFractionDigits:2});
+        assert.deepEqual(await page.locator('.clock031-ring strong').allTextContents(),[fmt(60),fmt(minutes)]);
+        const bars=await page.locator('.clock031-card .float027-bar span').evaluateAll(ns=>ns.map(n=>parseFloat(n.style.width)));
+        assert.ok(Math.abs(bars[0]-100)<.001&&Math.abs(bars[1]-100*minutes/60)<.001);
+        assert.ok(Math.abs(parseFloat(await page.locator('.clock031-marker').evaluate(n=>n.style.left))-100*(r-1)/9)<.001);
+        assert.equal(await page.locator('.clock031-card.near .clock031-ring').getAttribute('aria-label'),fmt(minutes)+' 分');
+        assert.ok((await page.locator('#model-031 .float027-balance').innerText()).includes(fmt(60-minutes)));
+        await noOverflow();
+      }
+      console.log('PASS: '+width+'px black hole clocks, all five ratios and elapsed time bars');
       const topics=await page.evaluate(()=>items.map(a=>({id:a.id,title:a.title,kind:a.kind||'number',correct:a.correct,choices:a.choices,why:a.why,axes:a.axes||[],sources:a.sources,hasPhoto:Boolean(pictures[a.id])})));
-      assert.equal(topics.length,25);
+      assert.equal(topics.length,26);
       let comparisons=0,answers=0;
       for(const t of topics){
         await page.evaluate(id=>location.hash='#'+id,t.id);
