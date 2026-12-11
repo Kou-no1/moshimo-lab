@@ -179,4 +179,28 @@ test('actual release dataset and discovery interactions', () => {
   }
   assert.equal(model28.rainbowData(elevator,0),null);
   assert.equal(model28.elevatorData(rainbow,5),null);
+  const all=vm.runInContext('({items,photoInfo,qualitative})',context);
+  const combos=axes=>axes.reduce((acc,ax)=>acc.flatMap(prefix=>ax.options.map((_,i)=>[...prefix,i])),[[]]);
+  let qualitativeConditions=0;
+  for(const item of all.items){
+    assert.ok(item.title&&item.question&&item.why&&item.limit);
+    assert.ok(item.sources.length>0&&item.sources.every(s=>s[0]&&/^https:\/\//.test(s[1])));
+    assert.ok(item.choices.length>=2&&Number.isInteger(item.correct)&&item.correct>=0&&item.correct<item.choices.length);
+    if(data.pictures[item.id])assert.ok(all.photoInfo[item.id]?.alt&&all.photoInfo[item.id]?.observe);
+    if(item.kind==='visual'){
+      assert.ok(item.intro&&item.think&&item.axes.length);
+      for(const state of combos(item.axes)){
+        const result=all.qualitative(item,...state);
+        assert.ok(result&&typeof result.diagram==='string'&&result.diagram.trim());
+        assert.ok(result.rows.length&&result.rows.every(row=>row.length===2&&row.every(x=>x!==undefined&&x!==null&&String(x).trim())));
+        assert.ok(typeof result.reason==='string'&&result.reason.trim());
+        assert.ok(!/\b(?:NaN|undefined|Infinity)\b/.test(result.diagram));
+        qualitativeConditions++;
+      }
+    }else{
+      for(const v of item.values)for(const output of item.outputs)assert.ok(Number.isFinite(output[2](v)));
+    }
+  }
+  assert.equal(qualitativeConditions,105);
+  assert.equal(JSON.stringify(context.S55_EXPERIENCE_029.steps),JSON.stringify(['予想する','試す','理由を知る']));
 });
