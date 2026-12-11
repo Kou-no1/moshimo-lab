@@ -18,7 +18,7 @@ const item={
  question:'この模型で、落ちていく物体の速さがいちばん大きいのは？',
  choices:['出発したとき','地球の中心を通るとき','反対側に着いたとき'],correct:1,
  why:'中心に近づく間は重力で加速する。中心を過ぎると重力は進む向きと反対に働き、物体は減速して反対側で一瞬止まる。中心では重力の合力が0でも、速さは最大になる。',
- sources:[['University of Texas at Austin：Simple harmonic motion exercises','https://farside.ph.utexas.edu/teaching/315/Waves/node9.html'],['American Journal of Physics：The gravity tunnel in a non-uniform Earth','https://doi.org/10.1119/1.4898780']]
+ sources:[['Klotz (2015), American Journal of Physics：The gravity tunnel in a non-uniform Earth','https://pubs.aip.org/aapt/ajp/article-abstract/83/3/231/1057885/The-gravity-tunnel-in-a-non-uniform-Earth?redirectedFrom=fulltext'],['同論文のプレプリント（概要）','https://arxiv.org/abs/1308.1342']]
 };
 function draw(root,a,p){
   if(a.id!==item.id)return;
