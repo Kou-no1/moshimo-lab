@@ -1,0 +1,11 @@
+/* S55 v0.3.3 — three equal Earth-circumference rings */
+.vessel033-laps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.vessel033-lap{display:grid;justify-items:center;gap:8px;min-width:0;background:#1e455f;border:1px solid #58788e;border-radius:12px;padding:10px 6px}
+.vessel033-lap>span{font-size:13px;color:#e9f5fa;font-weight:700}
+.vessel033-ring{width:min(100%,130px);aspect-ratio:1;border-radius:50%;padding:clamp(5px,1.6vw,11px);display:grid;place-items:center;background:conic-gradient(#85dfeb var(--lap),#0c2336 0)}
+.vessel033-ring>div{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 32% 28%,#398ca3,#1a4e72 65%,#102e47)}
+.vessel033-ring strong{font-size:clamp(13px,3.5vw,25px);color:white;font-variant-numeric:tabular-nums}
+.vessel033-lap .float027-bar{width:100%;height:10px}
+.vessel033-lap .float027-bar span{background:#85dfeb}
+.vessel033 .scale026-stat strong{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.vessel033 *{animation:none!important;transition:none!important}}
