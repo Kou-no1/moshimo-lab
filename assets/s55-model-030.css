@@ -1,0 +1,11 @@
+/* S55 v0.3.0 — uniform-density sphere and tunnel model */
+.tunnel030-figure{margin:16px 0 20px}
+.tunnel030-earth{width:min(100%,300px);aspect-ratio:1;margin:0 auto;position:relative;display:grid;align-items:center;border-radius:50%;border:2px solid #95cce5;background:radial-gradient(circle at 32% 28%,#73b9b7,#3a8aaa 42%,#285571 75%,#173a51)}
+.tunnel030-track{position:relative;width:100%;height:6px;background:#102535;border-block:1px solid #d4e9ee}
+.tunnel030-center{position:absolute;left:50%;top:50%;height:24px;border-left:2px dashed #cde5ee;transform:translate(-50%,-50%)}
+.tunnel030-marker{position:absolute;top:50%;width:15px;height:15px;transform:translate(-50%,-50%);border:2px solid #463b20;border-radius:50%;background:#ffdf82;box-shadow:0 0 8px #ffe5a580}
+.tunnel030-labels{width:min(100%,300px);margin:8px auto 0;display:flex;justify-content:space-between;color:#cde4f0;font-size:13px}
+.tunnel030-speed{margin:14px 0}
+.tunnel030-speed .float027-bar span{background:#ffe18b}
+.tunnel030 .scale026-stat strong{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.tunnel030 *{animation:none!important;transition:none!important}}
