@@ -36,7 +36,7 @@ function drawJump(root,item,v){
     +['地球','月'].map((label,i)=>'<div class="jump-lane '+(i?'moon':'earth')+'" aria-hidden="true"><div class="jump-lane-grid"></div><div class="jump-apex" style="bottom:'+100*data.heights[i]/data.max+'%"></div><div class="jump-marker" style="bottom:'+100*data.heights[i]/data.max+'%">●</div></div>').join('')+'</div>'
     +'<div class="jump-readings">'+['地球','月'].map((label,i)=>'<div><span>'+label+'</span><strong>'+format(data.heights[i])+' m</strong><small>最高点</small></div>').join('')+'</div>'
     +'<div class="jump-actions"><button type="button" class="primary" id="model-jump-play">▶ ジャンプを再生</button><button type="button" id="model-jump-reset">最高点を表示</button></div>'
-    +'<p class="model025-sub" id="model-motion-note">丸は位置の目印。高さを比較する模式図（人体の縮尺ではありません）。</p>';
+    +'<p class="model025-sub" id="model-motion-note">丸は位置の目印。点線は最高点。実際の秒数で動く模型です（人体の縮尺ではありません）。</p>';
   const markers=[...node.querySelectorAll('.jump-marker')],play=node.querySelector('#model-jump-play'),reset=node.querySelector('#model-jump-reset');
   const motion=g.matchMedia('(prefers-reduced-motion: reduce)');
   let frame=0,active=false;
@@ -46,14 +46,14 @@ function drawJump(root,item,v){
   function sync(){play.hidden=motion.matches;reset.hidden=motion.matches;if(motion.matches)showPeak();}
   function start(){
     if(motion.matches){showPeak();return;}
-    if(active){showPeak();return;}
+    if(active){cancel();return;}
     cancel();active=true;play.textContent='■ 停止';setHeights([0,0]);
     let begin=null;
     const tick=now=>{
       if(!node.isConnected){cancel();return;}
       if(begin===null)begin=now;
       const t=(now-begin)/1000;
-      if(t>=Math.max(...data.durations)){showPeak();return;}
+      if(t>=Math.max(...data.durations)){setHeights([0,0]);cancel();return;}
       setHeights(jumpAt(data,t));frame=g.requestAnimationFrame(tick);
     };
     frame=g.requestAnimationFrame(tick);
