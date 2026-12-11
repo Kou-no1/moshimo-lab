@@ -132,6 +132,37 @@ async function run() {
         await noOverflow();
       }
       console.log('PASS: '+width+'px light times and buoyancy force and immersion conditions');
+      await page.locator('nav a[href="#home"]').click();
+      await page.locator('#cards a[href="#s55-24"]').click();
+      await page.locator('#model-028').waitFor();
+      for(let i=0;i<5;i++){
+        await page.locator('#values button').nth(i).click();
+        const h=[5,15,25,40,45][i],apex=Math.max(0,42-h);
+        assert.ok(Math.abs(parseFloat(await page.locator('.rain028-point.sun').evaluate(n=>n.style.bottom))-100*h/50)<.001);
+        assert.equal(await page.locator('.rain028-point.apex').count(),apex>0?1:0);
+        if(apex>0)assert.ok(Math.abs(parseFloat(await page.locator('.rain028-point.apex').evaluate(n=>n.style.bottom))-100*apex/50)<.001);
+        else assert.ok(await page.locator('.rain028-hidden').isVisible());
+        assert.deepEqual(await page.locator('.rain028-labels strong').allTextContents(),[h+'°',apex>0?apex+'°':'見えない']);
+        await noOverflow();
+      }
+      await page.locator('nav a[href="#home"]').click();
+      await page.locator('#cards a[href="#s55-26"]').click();
+      await page.locator('#model-028').waitFor();
+      for(let i=0;i<5;i++){
+        await page.locator('#values button').nth(i).click();
+        const a=i-2,weight=60*9.81,support=60*(9.81+a),max=60*11.81;
+        const values=await page.locator('.float027-force strong').allTextContents();
+        assert.deepEqual(values,[support,weight].map(v=>v.toLocaleString('ja-JP',{maximumFractionDigits:3})+' N'));
+        const arrows=await page.locator('.lift028-arrow').evaluateAll(ns=>ns.map(n=>({height:n.getBoundingClientRect().height,lane:n.parentElement.getBoundingClientRect().height,pct:parseFloat(n.style.height)})));
+        assert.equal(arrows.length,2);
+        assert.ok(arrows.every(n=>n.height>0&&n.lane>0));
+        [support,weight].forEach((v,j)=>{assert.ok(Math.abs(arrows[j].pct-100*v/max)<.001);assert.ok(Math.abs(arrows[j].height-arrows[j].lane*v/max)<1);});
+        assert.ok(Math.abs(arrows[0].lane-arrows[1].lane)<1);
+        assert.equal(await page.locator('.scale026-stat strong').innerText(),a>0?'上向き':a<0?'下向き':'なし');
+        assert.ok((await page.locator('.float027-balance').innerText()).includes(a===0?'0 N（つり合い）':(a>0?'上向き':'下向き')+' '+Math.abs(60*a)+' N'));
+        await noOverflow();
+      }
+      console.log('PASS: '+width+'px rainbow angles and elevator force arrows, all conditions');
       assert.deepEqual(errors,[]);
       assert.deepEqual(failedAssets,[]);
       console.log('PASS: '+width+'px categories, keyboard focus, search, reset, return and numeric experiment');
