@@ -1,0 +1,22 @@
+/* S55 v0.2.6 — proportional comparison diagrams */
+.scale026-compare{margin:20px 0 16px}
+.scale026-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;height:clamp(170px,43vw,300px)}
+.scale026-stage.planet{height:clamp(90px,28vw,255px)}
+.scale026-lane{position:relative;display:flex;justify-content:center;align-items:flex-end;height:100%;min-width:0;border-bottom:2px solid #aec9dc;background:repeating-linear-gradient(to top,#77b4d51c 0,#77b4d51c 1px,transparent 1px,transparent 20%);border-radius:6px 6px 0 0}
+.scale026-stage.planet .scale026-lane{align-items:center;border:0;background:#0c243b}
+.scale026-object{position:relative;flex:none}
+.scale026-object.human{aspect-ratio:.38;color:#84d8eb}
+.scale026-lane:last-child .scale026-object.human{color:#ffdc8b}
+.scale026-object.human:before{content:"";position:absolute;top:0;left:31%;width:38%;height:14.44%;border-radius:50%;background:currentColor}
+.scale026-object.human:after{content:"";position:absolute;inset:14% 0 0;background:currentColor;clip-path:polygon(32% 0,68% 0,83% 8%,100% 43%,88% 47%,72% 22%,70% 53%,82% 100%,60% 100%,50% 62%,40% 100%,18% 100%,30% 53%,28% 22%,12% 47%,0 43%,17% 8%)}
+.scale026-object.planet{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a6e5e5 0,#4faec7 35%,#28658e 69%,#163f61 100%);box-shadow:inset 0 0 0 1px #b9e3f7}
+.scale026-lane:last-child .scale026-object.planet{background:radial-gradient(circle at 35% 30%,#ffe6a0 0,#c9a451 35%,#786032 72%,#483a28 100%);box-shadow:inset 0 0 0 1px #ffe6a0}
+.scale026-labels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center;margin-top:8px;font-size:14px;color:#c4dbe7}
+.scale026-labels strong{display:block;color:#f0f9ff;font-size:clamp(20px,4vw,30px);font-variant-numeric:tabular-nums}
+.scale026 h4{color:#fff;font-size:16px;margin:18px 0 8px}
+.scale026-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scale026-stat{display:grid;gap:5px;align-content:center;min-width:0;text-align:center;background:#1e455f;border:1px solid #58788e;border-radius:12px;padding:12px 6px}
+.scale026-stat span{font-size:14px;color:#f0f9ff}
+.scale026-stat strong{font-size:clamp(20px,3.5vw,32px);line-height:1.25;color:#ffe29a;font-variant-numeric:tabular-nums}
+.scale026-stat small{font-size:12px;color:#c4dbe7}
+@media(max-width:440px){.scale026-stats{grid-template-columns:1fr}.scale026-stat{grid-template-columns:minmax(0,1fr) minmax(0,1fr);text-align:left;align-items:center;padding:10px 12px}.scale026-stat strong{text-align:right}.scale026-stat small{grid-column:1/-1;text-align:right}}
