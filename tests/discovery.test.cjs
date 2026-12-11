@@ -89,4 +89,33 @@ test('actual release dataset and discovery interactions', () => {
   const data=vm.runInContext(inline.slice(0,inline.indexOf('function route(){'))+';({items,pictures});',context);
   assert.equal(Object.keys(data.pictures).length,22);
   verify(context.S55_DISCOVERY_022,data.items,data.pictures,(label,ok)=>assert.ok(ok,label));
+  const model=context.S55_MODEL_025;
+  const moon=data.items.find(a=>a.id==='s55-02'), sea=data.items.find(a=>a.id==='s55-10');
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' differs from '+b);
+  for(const v of moon.values) {
+    const d=model.jumpData(moon,v);
+    assert.equal(d.max,8);
+    for(const [i,gravity] of [9.81,1.62].entries()) {
+      const t=2*v/gravity;
+      near(d.heights[i],v*v/(2*gravity));
+      near(d.durations[i],t);
+      near(model.jumpAt(d,0)[i],0);
+      near(model.jumpAt(d,t/2)[i],d.heights[i]);
+      near(model.jumpAt(d,t)[i],0);
+      near(model.jumpAt(d,t+1)[i],0);
+      near(model.jumpAt(d,t/4)[i],v*t/4-gravity*(t/4)**2/2);
+    }
+  }
+  for(const depth of sea.values) {
+    const d=model.pressureData(sea,depth);
+    assert.equal(d.maxDepth,11000);
+    near(d.water,1025*9.81*depth/1e6);
+    near(d.absolute,(101325+1025*9.81*depth)/1e6);
+    near(d.depthRatio,depth/11000);
+    near(d.maxPressure,1025*9.81*11000/1e6);
+  }
+  assert.equal(model.jumpData(moon,0),null);
+  assert.equal(model.jumpData(moon,100),null);
+  assert.equal(model.pressureData(sea,-1),null);
+  assert.equal(model.pressureData(sea,Infinity),null);
 });
