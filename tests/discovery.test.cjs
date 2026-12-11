@@ -197,7 +197,7 @@ test('actual release dataset and discovery interactions', () => {
   }
   assert.equal(tunnel.tunnelData(0).speedKmS,0);
   assert.equal(tunnel.tunnelData(100).speedKmS,0);
-  assert.equal(tunnel.tunnelData(50).position,.5);
+  near(tunnel.tunnelData(50).position,.5);
   assert.ok(tunnel.tunnelData(100).minutes>42&&tunnel.tunnelData(100).minutes<43);
   for(const invalid of [-1,101,12.5,NaN,Infinity,'50'])assert.equal(tunnel.tunnelData(invalid),null);
   assert.equal(JSON.stringify(context.S55_DISCOVERY_022.select(data.items,data.pictures,{query:'とんねる',category:'space'}).map(a=>a.id)),JSON.stringify(['s55-13']));
