@@ -1,0 +1,80 @@
+/* Run against an HTTP server: S55_URL=http://127.0.0.1:4173/ node tests/browser-discovery.cjs */
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const url = process.env.S55_URL || 'http://127.0.0.1:4173/';
+async function run() {
+  const browser = await chromium.launch({headless:true});
+  try {
+    for (const width of [320,390,768,1440]) {
+      const context = await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+      const page = await context.newPage();
+      const errors=[], failedAssets=[], videoRequests=[];
+      page.on('pageerror', e=>errors.push(e.message));
+      page.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/'))failedAssets.push(r.url());});
+      page.on('request',r=>{if(/\/assets\/banner\/.*(?:webm|mp4|part[12])$/.test(r.url()))videoRequests.push(r.url());});
+      await page.goto(url,{waitUntil:'load'});
+      const cards=page.locator('#cards .card'), count=page.locator('#topic-count');
+      const category=k=>page.locator('button[data-filter="category"][data-value="'+k+'"]');
+      const advanced=page.locator('#topic-advanced'), query=page.locator('#topic-query');
+      await count.waitFor();
+      assert.equal(await cards.count(),24);
+      assert.equal(await page.locator('.cinema-hero').count(),1);
+      await page.waitForFunction(()=>document.querySelector('.cinema-poster')?.naturalWidth>0);
+      assert.equal(await advanced.evaluate(e=>e.open),false);
+      assert.equal(await category('all').getAttribute('aria-pressed'),'true');
+      assert.equal(videoRequests.length,0,'reduced-motion should not download video automatically');
+      const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'horizontal overflow at '+width);
+      await noOverflow();
+      await page.locator('.cinema-start').click();
+      assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H2');
+      for(const [key,n] of [['space',5],['life',6],['body',6],['nature',4],['physics',3],['all',24]]) {
+        await category(key).click();
+        assert.equal(await cards.count(),n,key+' count at '+width);
+        assert.equal(await category(key).getAttribute('aria-pressed'),'true');
+        await noOverflow();
+      }
+      await category('space').click();
+      await advanced.locator('summary').click();
+      await query.fill('うちゅう ひかり');
+      assert.equal(await cards.count(),2);
+      await query.fill('該当なしXYZ');
+      assert.equal(await cards.count(),0);
+      assert.ok(await page.locator('.discovery-empty').isVisible());
+      await query.fill('うちゅう ひかり');
+      await page.locator('#cards a[href="#s55-04"]').click();
+      await page.locator('#values button').first().waitFor();
+      await page.locator('#values button').last().click();
+      assert.ok((await page.locator('#selected').innerText()).includes('410,000'));
+      await noOverflow();
+      await page.locator('nav a[href="#home"]').click();
+      await count.waitFor();
+      assert.equal(await cards.count(),2);
+      assert.equal(await query.inputValue(),'うちゅう ひかり');
+      assert.equal(await advanced.evaluate(e=>e.open),true);
+      await page.locator('#topic-reset').click();
+      assert.equal(await cards.count(),24);
+      assert.equal(await query.evaluate(e=>e===document.activeElement),true);
+      await advanced.locator('summary').click();
+      await category('life').click();
+      await page.locator('#topic-reset').click();
+      assert.equal(await category('all').evaluate(e=>e===document.activeElement),true);
+      assert.equal(await cards.count(),24);
+      await noOverflow();
+      assert.deepEqual(errors,[]);
+      assert.deepEqual(failedAssets,[]);
+      console.log('PASS: '+width+'px categories, keyboard focus, search, reset, return and numeric experiment');
+      await context.close();
+    }
+    const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+    await page.goto(url,{waitUntil:'load'});
+    await page.locator('.cinema-controls').click();
+    await page.waitForFunction(()=>{const v=document.querySelector('.cinema-hero video');return v&&!v.hidden&&!v.paused&&v.readyState>=2},{},{timeout:30000});
+    const meta=await page.locator('.cinema-hero video').evaluate(v=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration}));
+    assert.equal(meta.width,1680);assert.equal(meta.height,720);assert.ok(Math.abs(meta.duration-15)<0.6);
+    await page.locator('.cinema-controls').click();
+    assert.ok(await page.locator('.cinema-hero video').evaluate(v=>v.paused));
+    console.log('PASS: desktop banner metadata, manual play and pause');
+    await page.close();
+  } finally {await browser.close();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});
