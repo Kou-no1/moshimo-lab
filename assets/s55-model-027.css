@@ -1,0 +1,29 @@
+/* S55 v0.2.7 — light propagation and buoyancy */
+.light027-stage{display:grid;grid-template-columns:clamp(42px,13vw,86px) minmax(0,1fr) clamp(42px,13vw,86px);align-items:center;gap:0;min-height:130px;margin:16px 0;background:radial-gradient(ellipse at 20% 0,#25496a,#0c2035 75%);border-radius:14px;padding:20px 12px 38px}
+.light027-body{width:100%;aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#b4e0ce,#4ca4c2 40%,#255c86 73%,#133451)}
+.light027-body.moon{width:57%;justify-self:center;background:radial-gradient(circle at 35% 30%,#e8e8de,#afb5b8 40%,#6a7584 76%,#384453)}
+.light027-body span{position:absolute;top:100%;padding-top:5px;white-space:nowrap;color:#f0f9ff;font-size:13px}
+.light027-track{height:2px;background:#a4d5ed99;position:relative}
+.light027-dot{width:12px;height:12px;border-radius:50%;background:#fff2ad;box-shadow:0 0 10px #fff2ad;position:absolute;top:50%;transform:translate(-50%,-50%)}
+.light027-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.light027-readings>div{display:grid;gap:4px;text-align:center;background:#1e455f;border:1px solid #58788e;border-radius:12px;padding:10px;min-width:0}
+.light027-readings strong,.light027-status strong{font-size:clamp(19px,4vw,31px);color:#ffe29a;font-variant-numeric:tabular-nums}
+.light027-status{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px}
+.light027-status[hidden]{display:none}
+.float027-compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin:16px 0}
+.float027-stage{position:relative;height:clamp(200px,40vw,290px);border:1px solid #83aec3;border-radius:12px;overflow:hidden;background:#cce5f0}
+.float027-water{position:absolute;top:50%;bottom:0;left:0;right:0;background:linear-gradient(#318bb2,#124d74);color:#effaff}
+.float027-water span{position:absolute;left:8px;bottom:8px;font-size:14px}
+.float027-waterline{position:absolute;top:50%;left:0;right:0;height:2px;background:#d8f5ff;z-index:2;pointer-events:none}
+.float027-object{position:absolute;left:28%;width:44%;height:40%;background:#e5bc63d9;border:2px solid #805d26;border-radius:6px;display:grid;place-items:center;color:#30230e;z-index:1;font-size:clamp(16px,3vw,23px);font-weight:700}
+.float027-object span{background:#fff4d4;border-radius:5px;padding:2px 5px}
+.float027-forces{display:grid;gap:12px;min-width:0}
+.float027-force>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;font-size:14px}
+.float027-force strong{font-size:clamp(17px,3vw,24px);font-variant-numeric:tabular-nums}
+.float027-bar{height:18px;border:1px solid #9abdd1;background:#0b1c2b;border-radius:5px;overflow:hidden;margin-top:5px}
+.float027-bar span{display:block;height:100%;background:#e9bc75}
+.float027-force.buoyancy .float027-bar span{background:#82e1f3}
+.float027-force.support .float027-bar span{background:#bcdfaa}
+.float027-balance{font-size:clamp(15px,2vw,19px);font-weight:700;text-align:center;background:#1e455f;border-radius:10px;padding:10px}
+@media(max-width:500px){.float027-compare{grid-template-columns:1fr}.float027-stage{height:200px}.light027-stage{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.model-027 *{animation:none!important;transition:none!important}}
