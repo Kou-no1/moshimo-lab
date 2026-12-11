@@ -160,4 +160,23 @@ test('actual release dataset and discovery interactions', () => {
   }
   assert.equal(light.lightData(floatItem,50),null);
   assert.equal(light.buoyancyData(lightItem,350000),null);
+  const model28=context.S55_MODEL_028;
+  const rainbow=data.items.find(a=>a.id==='s55-24'), elevator=data.items.find(a=>a.id==='s55-26');
+  for(const h of rainbow.values){
+    const d=model28.rainbowData(rainbow,h);
+    near(d.sun,h);near(d.apex,Math.max(0,42-h));
+    assert.equal(d.visible,h<42);assert.equal(d.scale,50);
+  }
+  for(const a of elevator.values){
+    const d=model28.elevatorData(elevator,a);
+    near(d.a,a);near(d.weight,60*9.81);
+    near(d.support,60*(9.81+a));near(d.net,60*a);
+    near(d.max,60*(9.81+2));
+  }
+  for(const invalid of [Infinity,NaN,-99,99]){
+    assert.equal(model28.rainbowData(rainbow,invalid),null);
+    assert.equal(model28.elevatorData(elevator,invalid),null);
+  }
+  assert.equal(model28.rainbowData(elevator,0),null);
+  assert.equal(model28.elevatorData(rainbow,5),null);
 });
