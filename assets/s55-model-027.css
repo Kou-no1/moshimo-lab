@@ -1,7 +1,7 @@
 /* S55 v0.2.7 — light propagation and buoyancy */
 .light027-stage{display:grid;grid-template-columns:clamp(42px,13vw,86px) minmax(0,1fr) clamp(42px,13vw,86px);align-items:center;gap:0;min-height:130px;margin:16px 0;background:radial-gradient(ellipse at 20% 0,#25496a,#0c2035 75%);border-radius:14px;padding:20px 12px 38px}
 .light027-body{width:100%;aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#b4e0ce,#4ca4c2 40%,#255c86 73%,#133451)}
-.light027-body.moon{width:57%;justify-self:center;background:radial-gradient(circle at 35% 30%,#e8e8de,#afb5b8 40%,#6a7584 76%,#384453)}
+.light027-body.moon{width:57%;justify-self:start;background:radial-gradient(circle at 35% 30%,#e8e8de,#afb5b8 40%,#6a7584 76%,#384453)}
 .light027-body span{position:absolute;top:100%;padding-top:5px;white-space:nowrap;color:#f0f9ff;font-size:13px}
 .light027-track{height:2px;background:#a4d5ed99;position:relative}
 .light027-dot{width:12px;height:12px;border-radius:50%;background:#fff2ad;box-shadow:0 0 10px #fff2ad;position:absolute;top:50%;transform:translate(-50%,-50%)}
