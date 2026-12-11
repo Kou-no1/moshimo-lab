@@ -1,0 +1,36 @@
+name: S55 regression checks
+on:
+  push:
+    branches:
+      - feature/s55-v024-discovery
+      - main
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Dataset and discovery tests
+        run: node --test tests/discovery.test.cjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/s55-browser" --no-save --no-package-lock playwright@1.51.1
+          "$RUNNER_TEMP/s55-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser checks
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/s55-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          NODE_PATH="$RUNNER_TEMP/s55-browser/node_modules" S55_URL=http://127.0.0.1:4173/ node tests/browser-discovery.cjs
