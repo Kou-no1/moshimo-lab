@@ -106,6 +106,32 @@ async function run() {
         }
       }
       console.log('PASS: '+width+'px human and planet size ratios, all conditions, output labels');
+      await page.locator('nav a[href="#home"]').click();
+      await page.locator('#cards a[href="#s55-04"]').click();
+      await page.locator('#model-027').waitFor();
+      assert.equal(await page.locator('#light027-play').isVisible(),false);
+      for(let i=0;i<5;i++){
+        await page.locator('#values button').nth(i).click();
+        const t=[350000,370000,384400,400000,410000][i]/299792.458;
+        const readings=await page.locator('.light027-readings strong').allTextContents();
+        assert.deepEqual(readings,[t,2*t].map(v=>v.toLocaleString('ja-JP',{maximumFractionDigits:3})+' 秒'));
+        await noOverflow();
+      }
+      await page.locator('nav a[href="#home"]').click();
+      await page.locator('#cards a[href="#s55-19"]').click();
+      await page.locator('#model-027').waitFor();
+      for(let i=0;i<5;i++){
+        await page.locator('#values button').nth(i).click();
+        const p=i*25;
+        const values=await page.locator('.float027-force strong').allTextContents();
+        assert.deepEqual(values,[981,981*p/100,981*(100-p)/100].map(v=>v.toLocaleString('ja-JP',{maximumFractionDigits:3})+' N'));
+        const bars=await page.locator('.float027-bar span').evaluateAll(ns=>ns.map(n=>parseFloat(n.style.width)));
+        [100,p,100-p].forEach((v,j)=>assert.ok(Math.abs(bars[j]-v)<.001));
+        const submerged=await page.locator('.float027-object').evaluate(n=>{const r=n.getBoundingClientRect(),line=n.parentElement.querySelector('.float027-waterline').getBoundingClientRect().top;return 100*Math.max(0,Math.min(r.height,r.bottom-line))/r.height;});
+        assert.ok(Math.abs(submerged-p)<1.5,'submerged volume ratio '+p+' at '+width);
+        await noOverflow();
+      }
+      console.log('PASS: '+width+'px light times and buoyancy force and immersion conditions');
       assert.deepEqual(errors,[]);
       assert.deepEqual(failedAssets,[]);
       console.log('PASS: '+width+'px categories, keyboard focus, search, reset, return and numeric experiment');
@@ -130,6 +156,17 @@ async function run() {
     await page.locator('#model-jump-reset').click();
     assert.ok(await page.locator('.jump-marker').last().evaluate(n=>parseFloat(n.style.bottom)>0));
     console.log('PASS: jump playback, landing and peak reset');
+    await page.evaluate(()=>location.hash='#s55-04');
+    await page.locator('#light027-play').waitFor({state:'visible'});
+    await page.locator('#values button').first().click();
+    await page.locator('#light027-play').click();
+    await page.waitForFunction(()=>document.querySelector('#light027-play')?.textContent.includes('停止'));
+    await page.waitForFunction(()=>document.querySelector('#light027-phase')?.textContent==='地球に到着'&&document.querySelector('#light027-play')?.textContent.includes('光を送る'));
+    assert.equal(await page.locator('.light027-dot').evaluate(n=>parseFloat(n.style.left)),0);
+    assert.equal(await page.locator('#light027-clock').innerText(),(2*350000/299792.458).toFixed(3)+' 秒');
+    await page.locator('#light027-reset').click();
+    assert.equal(await page.locator('#light027-clock').innerText(),'0.000 秒');
+    console.log('PASS: light round-trip playback, arrival and reset');
     await page.close();
   } finally {await browser.close();}
 }
