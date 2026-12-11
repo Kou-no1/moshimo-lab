@@ -60,6 +60,28 @@ async function run() {
       assert.equal(await category('all').evaluate(e=>e===document.activeElement),true);
       assert.equal(await cards.count(),24);
       await noOverflow();
+      await page.locator('#cards a[href="#s55-02"]').click();
+      await page.locator('#model-025').waitFor();
+      assert.equal(await page.locator('.jump-lane').count(),2);
+      assert.equal(await page.locator('#model-jump-play').isVisible(),false,'reduced motion');
+      for(let i=0;i<5;i++){
+        await page.locator('#values button').nth(i).click();
+        const v=[0.5,1,2,3,5][i];
+        const actual=await page.locator('.jump-marker').evaluateAll(ns=>ns.map(n=>parseFloat(n.style.bottom)));
+        [9.81,1.62].forEach((gravity,j)=>assert.ok(Math.abs(actual[j]-100*v*v/(2*gravity*8))<0.001));
+        await noOverflow();
+      }
+      await page.locator('nav a[href="#home"]').click();
+      await page.locator('#cards a[href="#s55-10"]').click();
+      await page.locator('#model-025').waitFor();
+      for(let i=0;i<5;i++){
+        const depth=[0,10,100,1000,11000][i];
+        await page.locator('#values button').nth(i).click();
+        assert.ok(Math.abs(parseFloat(await page.locator('.pressure-marker').evaluate(e=>e.style.top))-100*depth/11000)<0.001);
+        assert.ok(Math.abs(parseFloat(await page.locator('.pressure-meter>div').evaluate(e=>e.style.width))-100*depth/11000)<0.001);
+        await noOverflow();
+      }
+      console.log('PASS: '+width+'px model visualization, all jump and depth conditions, reduced motion');
       assert.deepEqual(errors,[]);
       assert.deepEqual(failedAssets,[]);
       console.log('PASS: '+width+'px categories, keyboard focus, search, reset, return and numeric experiment');
@@ -74,6 +96,16 @@ async function run() {
     await page.locator('.cinema-controls').click();
     assert.ok(await page.locator('.cinema-hero video').evaluate(v=>v.paused));
     console.log('PASS: desktop banner metadata, manual play and pause');
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.evaluate(()=>location.hash='#s55-02');
+    await page.locator('#model-jump-play').waitFor({state:'visible'});
+    await page.locator('#values button').first().click();
+    await page.locator('#model-jump-play').click();
+    await page.waitForFunction(()=>document.querySelector('#model-jump-play')?.textContent.includes('停止'));
+    await page.waitForFunction(()=>document.querySelector('#model-jump-play')?.textContent.includes('再生')&&[...document.querySelectorAll('.jump-marker')].every(n=>parseFloat(n.style.bottom)===0));
+    await page.locator('#model-jump-reset').click();
+    assert.ok(await page.locator('.jump-marker').last().evaluate(n=>parseFloat(n.style.bottom)>0));
+    console.log('PASS: jump playback, landing and peak reset');
     await page.close();
   } finally {await browser.close();}
 }
