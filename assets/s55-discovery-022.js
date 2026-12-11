@@ -1,4 +1,4 @@
-/* S55 v0.2.2: discovery UI; no persistence, no external requests. */
+/* S55 v0.2.4 candidate: discovery UI; no persistence, no external requests. */
 (function (global) {
   'use strict';
   const aliases = Object.freeze({
@@ -27,14 +27,28 @@
     's55-25':'飛行機 ひこうき 空 そら 翼 つばさ 力 ちから 揚力 ようりょく',
     's55-26':'エレベーター えれべーたー 体重 たいじゅう 加速度 かそくど 重力 じゅうりょく'
   });
+  global.S55_DISCOVERY_022 = (function implementation(aliases) {
   const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase()
     .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).trim();
-  const initial = () => ({query:'', subject:'all', format:'all'});
+  const categories = Object.freeze([
+    ['all','すべて','🔬',[]],
+    ['space','宇宙・地球','🪐',['02','03','04','09','22']],
+    ['life','生き物','🦖',['06','11','18','19','20','21']],
+    ['body','人のからだ','🧠',['01','05','12','15','16','17']],
+    ['nature','海・自然','🌊',['08','10','23','24']],
+    ['physics','力・光・電気','⚡',['07','25','26']]
+  ].map(([key,label,icon,ids])=>Object.freeze({key,label,icon,ids:Object.freeze(ids.map(id=>'s55-'+id))})));
+  const initial = () => ({query:'', subject:'all', format:'all', category:'all'});
   const subjectChoices = [['all','すべて'],['science','理科'],['math','算数']];
   const formatChoices = [['all','すべて'],['number','数値で実験'],['model','条件を比較'],['illustrated','イラストあり']];
+  function inCategory(item, key) {
+    if (!key || key==='all') return true;
+    return categories.find(c=>c.key===key)?.ids.includes(item.id) ?? false;
+  }
   function select(items, pictures, state = initial()) {
     const terms = normalize(state.query).split(/\s+/u).filter(Boolean);
     return items.filter(item => {
+      if (!inCategory(item,state.category)) return false;
       const subject = String(item.field ?? '').split('・')[0];
       if (state.subject === 'science' && subject !== '理科') return false;
       if (state.subject === 'math' && subject !== '算数') return false;
@@ -46,23 +60,36 @@
     });
   }
   let state = initial();
+  let searchOpen = false;
   function mount({root, items, pictures, renderCard}) {
     const filters = root.querySelector('#filters');
     const cards = root.querySelector('#cards');
     if (!filters || !cards) return;
     const buttons = (key, options) => options.map(([value,label]) =>
       '<button type="button" data-filter="'+key+'" data-value="'+value+'" aria-pressed="false">'+label+'</button>').join('');
-    filters.className = 'discovery';
-    filters.innerHTML = '<label class="axislabel" for="topic-query">キーワードで探す</label>'
-      + '<div class="discovery-search"><input type="search" id="topic-query" maxlength="80" placeholder="例：宇宙、きょうりゅう、光" autocomplete="off"><button type="button" id="topic-reset">条件をクリア</button></div>'
+    const catButtons = categories.map(c=>{
+      const total=items.filter(i=>inCategory(i,c.key)).length;
+      return '<button class="discovery-category" type="button" data-filter="category" data-value="'+c.key+'" aria-pressed="false"><span class="category-icon" aria-hidden="true">'+c.icon+'</span><span class="category-name">'+c.label+'</span><span class="category-count">'+total+' 実験</span></button>';
+    }).join('');
+    filters.className = 'discovery discovery-v024';
+    filters.innerHTML = '<h3 id="category-title" class="category-title">どんな「もしも」を調べる？</h3>'
+      + '<div class="category-grid" role="group" aria-labelledby="category-title">'+catButtons+'</div>'
+      + '<details id="topic-advanced" class="discovery-advanced"><summary>もっと細かく探す</summary>'
+      + '<label class="axislabel" for="topic-query">キーワード</label>'
+      + '<div class="discovery-search"><input type="search" id="topic-query" maxlength="80" placeholder="例：宇宙、きょうりゅう、光" autocomplete="off"></div>'
       + '<p class="axislabel" id="topic-subject">教科</p><div class="buttons" role="group" aria-labelledby="topic-subject">'+buttons('subject',subjectChoices)+'</div>'
-      + '<p class="axislabel" id="topic-format">実験の種類</p><div class="buttons" role="group" aria-labelledby="topic-format">'+buttons('format',formatChoices)+'</div>'
-      + '<p class="discovery-count" id="topic-count" role="status" aria-live="polite" aria-atomic="true"></p>';
+      + '<p class="axislabel" id="topic-format">実験の種類</p><div class="buttons" role="group" aria-labelledby="topic-format">'+buttons('format',formatChoices)+'</div></details>'
+      + '<div class="discovery-toolbar"><p class="discovery-count" id="topic-count" role="status" aria-live="polite" aria-atomic="true"></p><button type="button" id="topic-reset">条件をクリア</button></div>';
     const query = filters.querySelector('#topic-query');
     const reset = filters.querySelector('#topic-reset');
     const count = filters.querySelector('#topic-count');
+    const advanced = filters.querySelector('#topic-advanced');
     const choices = [...filters.querySelectorAll('button[data-filter]')];
     query.value = state.query;
+    if(advanced) {
+      advanced.open = searchOpen || Boolean(state.query || state.subject!=='all' || state.format!=='all');
+      advanced.addEventListener('toggle',()=>{searchOpen=advanced.open;});
+    }
     function draw() {
       const matches = select(items, pictures, state);
       choices.forEach(b => b.setAttribute('aria-pressed', String(state[b.dataset.filter] === b.dataset.value)));
@@ -70,16 +97,19 @@
       cards.innerHTML = matches.length
         ? matches.map(renderCard).join('')
         : '<div class="notice discovery-empty"><strong>実験が見つからなかったよ。</strong><p>別の言葉で探すか、「条件をクリア」を押してみよう。</p></div>';
-      reset.disabled = !state.query && state.subject === 'all' && state.format === 'all';
+      reset.disabled = !state.query && state.subject === 'all' && state.format === 'all' && state.category === 'all';
     }
     query.addEventListener('input', () => { state = {...state, query:query.value}; draw(); });
     choices.forEach(b => b.addEventListener('click', () => {
       state = {...state, [b.dataset.filter]:b.dataset.value}; draw();
     }));
     reset.addEventListener('click', () => {
-      state = initial(); query.value = ''; draw(); query.focus();
+      state = initial(); query.value = ''; draw();
+      if (advanced && !advanced.open) choices.find(b=>b.dataset.filter==='category'&&b.dataset.value==='all')?.focus();
+      else query.focus();
     });
     draw();
   }
-  global.S55_DISCOVERY_022 = Object.freeze({normalize,select,mount});
+  return Object.freeze({normalize,select,mount,categories,inCategory});
+})(aliases);
 })(globalThis);
