@@ -1,0 +1,14 @@
+/* S55 v0.3.2 — qualitative protein turnover */
+.muscle032-model{background:#102e47;border-radius:14px;padding:16px;color:#eff8ff;margin:16px 0}
+.muscle032-model h3{font-size:clamp(18px,3vw,24px);margin:0 0 8px}
+.muscle032-period{color:#cfe4ef;text-align:center;font-weight:700}
+.muscle032-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.muscle032-card{min-width:0;background:#234b65;border:1px solid #698da4;border-radius:10px;padding:12px 8px;display:grid;gap:12px;text-align:center}
+.muscle032-card strong{font-size:clamp(13px,2.8vw,18px)}
+.muscle032-bar{height:18px;border-radius:5px;background:#0c2639;overflow:hidden}
+.muscle032-bar span{display:block;height:100%;background:#a1d4e8;border-radius:5px}
+.muscle032-card:nth-child(2) .muscle032-bar span{background:#ffe18b}
+.muscle032-bar .long{width:90%}.muscle032-bar .short{width:45%}
+.muscle032-relation{font-weight:700;text-align:center;margin:12px 0}
+.muscle032-result{padding:12px;background:#173b53;border:1px solid #91b7cd;border-radius:8px;text-align:center;font-size:clamp(16px,3vw,22px)}
+.muscle032-note{font-size:13px;color:#d1e4ef;margin:10px 0 0}
