@@ -1,0 +1,33 @@
+/* S55 v0.2.5 — responsive quantitative diagrams */
+.model-025{background:#102e47;color:#f0f9ff;border:1px solid #355f7b;border-radius:18px;padding:clamp(12px,3vw,24px);margin:16px 0;overflow-wrap:anywhere}
+.model-025 h3{color:#fff;font-size:clamp(21px,3vw,26px);margin:0 0 6px}
+.model025-sub{color:#c4dbe7;font-size:14px;line-height:1.65;margin:8px 0 12px}
+.jump-stage{display:grid;grid-template-columns:42px repeat(2,minmax(0,1fr));gap:8px;height:clamp(200px,46vw,330px);margin:22px 0 16px}
+.jump-scale,.jump-lane,.pressure-scale,.pressure-water{position:relative;min-width:0}
+.jump-scale span,.pressure-scale span{position:absolute;right:0;transform:translateY(50%);font-size:11px;white-space:nowrap;color:#dcecf5;line-height:1}
+.jump-lane{border:1px solid #6389a1;border-bottom:4px solid #b9c7ae;border-radius:8px 8px 0 0;background:linear-gradient(0deg,#244f70,#173650)}
+.jump-lane.moon{background:linear-gradient(0deg,#4b5261,#151d2d);border-bottom-color:#a4a6aa}
+.jump-lane-grid{position:absolute;inset:0;background:repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#abc3d34a calc(25% - 1px),#abc3d34a 25%)}
+.jump-apex{position:absolute;left:0;right:0;border-top:2px dashed #fff1a8}
+.jump-marker{position:absolute;left:50%;transform:translate(-50%,50%);line-height:1;color:#85e8fc;text-shadow:0 0 8px #000;font-size:24px}
+.moon .jump-marker{color:#ffdf8e}
+.jump-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center}
+.jump-readings>div{display:grid;gap:2px;background:#1e455f;border:1px solid #58788e;border-radius:12px;padding:8px;min-width:0}
+.jump-readings strong,.pressure-readings strong{font-size:clamp(22px,4vw,34px);color:#e3f8ff;line-height:1.25;font-variant-numeric:tabular-nums}
+.jump-readings small,.pressure-readings small{font-size:12px;color:#c4dbe7}
+.jump-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.jump-actions button{min-height:48px;flex:1 1 140px}
+.jump-actions button[hidden]{display:none}
+.pressure-compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;margin:18px 0}
+.pressure-stage{height:clamp(220px,48vw,340px);display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px}
+.pressure-scale span{transform:translateY(-50%)}
+.pressure-water{border:1px solid #5d97b1;border-top:3px solid #8ee7ff;background:linear-gradient(#2183b0,#123d60 35%,#071c31 70%,#07101f)}
+.pressure-marker{position:absolute;left:8%;right:8%;height:3px;background:#ffe18b;transform:translateY(-50%);box-shadow:0 0 0 1px #102e47}
+.pressure-marker:after{content:"";position:absolute;left:50%;width:13px;height:13px;border:2px solid #102e47;background:#ffe18b;border-radius:50%;transform:translate(-50%,-40%)}
+.pressure-readings{display:grid;gap:5px;min-width:0}
+.pressure-readings span{font-size:14px;margin-top:6px}
+.pressure-meter{height:16px;background:#071b2a;border:1px solid #8aadc2;border-radius:8px;overflow:hidden}
+.pressure-meter>div{height:100%;background:#ffe18b;border-radius:6px}
+.model-025 button:focus-visible{outline-color:#ffe18b}
+@media(max-width:480px){.pressure-compare{grid-template-columns:minmax(0,1fr)}.pressure-stage{height:240px}.jump-stage{grid-template-columns:36px repeat(2,minmax(0,1fr));gap:6px}}
+@media(prefers-reduced-motion:reduce){.model-025 *{animation:none!important;transition:none!important}}
