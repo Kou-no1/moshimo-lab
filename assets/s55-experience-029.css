@@ -1,0 +1,19 @@
+/* S55 v0.2.9 — compact, accessible experiment-first layout */
+.labflow-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.labflow-nav .labflow-step{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:52px;padding:8px 5px;background:#fff;border:1.5px solid #91b3c2;border-radius:12px;font-size:clamp(13px,2.5vw,18px);line-height:1.4;text-align:center;color:#173248}
+.labflow-nav .labflow-step:nth-child(2){background:#006a78;color:#fff;border-color:#006a78}
+.labflow-number{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:#e4f0f5;color:#173248;font-size:13px;font-weight:800}
+.labflow-heading{display:grid;grid-template-columns:minmax(0,1fr) clamp(88px,22vw,200px);align-items:center;gap:12px}
+.labflow-heading h2{margin:0;overflow-wrap:anywhere}
+.labflow-preview{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#102e47}
+.labflow-photo-note{font-size:12px;color:#476277;margin:5px 0 10px;text-align:right}
+.labflow-prompt{margin-top:10px}
+.labflow-panel h2:focus,.labflow-panel h3:focus{outline:2px solid #af6b00;outline-offset:4px;border-radius:3px}
+.labflow-panel h2,.labflow-panel h3{scroll-margin-top:12px}
+.labflow-panel .answer:empty{min-height:0;margin:0}
+.labflow-panel .labflow-next{width:100%;min-height:52px;margin-top:10px}
+.labflow-panel #choices,.labflow-panel #values,.labflow-panel #axes .buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:8px}
+.labflow-panel #choices button,.labflow-panel #values button,.labflow-panel #axes .buttons button{min-height:50px;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.labflow-panel .labflow-fullphoto{margin:16px 0 20px}
+@media(max-width:480px){.labflow-nav{gap:5px}.labflow-nav .labflow-step{flex-direction:column;gap:3px;min-height:64px}.labflow-heading{gap:8px}.labflow-panel #choices{grid-template-columns:1fr}.labflow-panel #values,.labflow-panel #axes .buttons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.labflow-panel *,.labflow-nav *{scroll-behavior:auto!important;transition:none!important}}
