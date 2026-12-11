@@ -1,0 +1,62 @@
+/* Run with: node --test tests/discovery.test.cjs */
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+function verify(api, items, pictures, check) {
+  const ids = rows => rows.map(x => x.id);
+  const find = (query='', subject='all', format='all') => ids(api.select(items,pictures,{query,subject,format}));
+  const same = (x,y) => JSON.stringify(x)===JSON.stringify(y);
+  check('all 24, order unchanged', same(find(),ids(items)) && items.length===24 && new Set(ids(items)).size===24);
+  check('whitespace means all', find('　 ').length===24);
+  check('numeric 8', find('','all','number').length===8);
+  check('comparison 16', find('','all','model').length===16);
+  check('math + numerical intersection', same(find('','math','number'),['s55-01']));
+  check('math + model intersection', same(find('','math','model'),['s55-05']));
+  check('science count',find('','science').length===22);
+  check('AI fullwidth',same(find('ＡＩ'),['s55-15']));
+  check('hiragana dinosaur',same(find('きょうりゅう'),['s55-06']));
+  check('katakana dinosaur',same(find('キョウリュウ'),['s55-06']));
+  check('multi term AND',same(find('宇宙　光'),['s55-04','s55-09']));
+  check('combined filter',same(find('うちゅう ひかり','science','number'),['s55-04']));
+  check('no matches',find('zzzzzz').length===0);
+  check('plain text, no special matching',find('<script>').length===0);
+  check('direct ID',same(find('S55-26'),['s55-26']));
+  check('illustration filter',same(find('','all','illustrated'),ids(items.filter(x=>pictures[x.id]))));
+  check('unknown future topic searchable without aliases',api.select([{id:'s55-100',title:'未来のロボット',field:'理科・情報'}],{}, {query:'ロボット'}).length===1);
+  function fakeNode(dataset={}) {return {dataset, value:'', textContent:'', innerHTML:'', attrs:{}, events:{}, disabled:false, focused:false,
+    setAttribute(k,v){this.attrs[k]=v;}, addEventListener(k,v){this.events[k]=v;}, focus(){this.focused=true;}};}
+  function fakeRoot(){
+    const query=fakeNode(),reset=fakeNode(),count=fakeNode(),cards=fakeNode(),filters=fakeNode();
+    const choices=[['subject','all'],['subject','science'],['subject','math'],['format','all'],['format','number'],['format','model'],['format','illustrated']].map(([filter,value])=>fakeNode({filter,value}));
+    filters.querySelector=s=>({'#topic-query':query,'#topic-reset':reset,'#topic-count':count})[s];
+    filters.querySelectorAll=()=>choices;
+    const root={querySelector:s=>({'#filters':filters,'#cards':cards})[s]};
+    return {root,query,reset,count,cards,choices};
+  }
+  const mount = () => {const f=fakeRoot();api.mount({root:f.root,items,pictures,renderCard:x=>x.id+' '});return f;};
+  const a=mount();
+  check('mount defaults to all',a.count.textContent==='24 / 24 件の実験' && a.reset.disabled);
+  a.query.value='きょうりゅう';a.query.events.input();
+  check('input updates visible count and card',a.count.textContent==='1 / 24 件の実験' && a.cards.innerHTML==='s55-06 ' && !a.reset.disabled);
+  a.choices[4].events.click();
+  check('numeric filter and empty state',a.count.textContent==='0 / 24 件の実験' && a.cards.innerHTML.includes('実験が見つからなかった') && a.choices[4].attrs['aria-pressed']==='true');
+  const b=mount();
+  check('return to list preserves conditions',b.query.value==='きょうりゅう' && b.choices[4].attrs['aria-pressed']==='true' && b.count.textContent.startsWith('0 /'));
+  b.reset.events.click();
+  check('reset restores and focuses',b.query.value==='' && b.count.textContent==='24 / 24 件の実験' && b.reset.disabled && b.query.focused);
+}
+test('actual release dataset and discovery interactions', () => {
+  const root=path.resolve(__dirname,'..');
+  const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+  const context=vm.createContext({document:{querySelector:()=>({})}});
+  for(const [,src] of html.matchAll(/<script src="([^"]+)"><\/script>/g)){
+    vm.runInContext(fs.readFileSync(path.join(root,src),'utf8'),context,{filename:src});
+  }
+  const inline=html.match(/<script>\s*('use strict';[\s\S]*?)<\/script>/)[1];
+  new vm.Script(inline);
+  const data=vm.runInContext(inline.slice(0,inline.indexOf('function route(){'))+';({items,pictures});',context);
+  assert.equal(Object.keys(data.pictures).length,22);
+  verify(context.S55_DISCOVERY_022,data.items,data.pictures,(label,ok)=>assert.ok(ok,label));
+});
