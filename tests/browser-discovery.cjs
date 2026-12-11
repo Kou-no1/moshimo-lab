@@ -17,7 +17,7 @@ async function run() {
       const category=k=>page.locator('button[data-filter="category"][data-value="'+k+'"]');
       const advanced=page.locator('#topic-advanced'), query=page.locator('#topic-query');
       await count.waitFor();
-      assert.equal(await cards.count(),26);
+      assert.equal(await cards.count(),27);
       assert.equal(await page.locator('.cinema-hero').count(),1);
       await page.waitForFunction(()=>document.querySelector('.cinema-poster')?.naturalWidth>0);
       assert.equal(await advanced.evaluate(e=>e.open),false);
@@ -27,7 +27,7 @@ async function run() {
       await noOverflow();
       await page.locator('.cinema-start').click();
       assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H2');
-      for(const [key,n] of [['space',7],['life',6],['body',6],['nature',4],['physics',3],['all',26]]) {
+      for(const [key,n] of [['space',7],['life',6],['body',7],['nature',4],['physics',3],['all',27]]) {
         await category(key).click();
         assert.equal(await cards.count(),n,key+' count at '+width);
         assert.equal(await category(key).getAttribute('aria-pressed'),'true');
@@ -52,13 +52,13 @@ async function run() {
       assert.equal(await query.inputValue(),'うちゅう ひかり');
       assert.equal(await advanced.evaluate(e=>e.open),true);
       await page.locator('#topic-reset').click();
-      assert.equal(await cards.count(),26);
+      assert.equal(await cards.count(),27);
       assert.equal(await query.evaluate(e=>e===document.activeElement),true);
       await advanced.locator('summary').click();
       await category('life').click();
       await page.locator('#topic-reset').click();
       assert.equal(await category('all').evaluate(e=>e===document.activeElement),true);
-      assert.equal(await cards.count(),26);
+      assert.equal(await cards.count(),27);
       await noOverflow();
       await page.locator('#cards a[href="#s55-02"]').click();
       await page.locator('#model-025').waitFor();
@@ -195,8 +195,22 @@ async function run() {
         await noOverflow();
       }
       console.log('PASS: '+width+'px black hole clocks, all five ratios and elapsed time bars');
+      await page.locator('nav a[href="#home"]').click();
+      await page.locator('#cards a[href="#s55-27"]').click();
+      await page.locator('.muscle032-model').waitFor();
+      for(let i=0;i<3;i++)for(let j=0;j<2;j++){
+        await page.locator('button[data-axis="0"][data-option="'+i+'"]').click();
+        await page.locator('button[data-axis="1"][data-option="'+j+'"]').click();
+        const trend=j===0?'長期の変化はまだ分からない':['たんぱく質の量が増える方向','たんぱく質の量の差は0','たんぱく質の量が減る方向'][i];
+        assert.equal(await page.locator('.muscle032-result strong').innerText(),trend);
+        const widths=await page.locator('.muscle032-bar span').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().width));
+        assert.ok(widths.every(w=>w>0));
+        assert.ok(i===0?widths[0]>widths[1]:i===2?widths[0]<widths[1]:Math.abs(widths[0]-widths[1])<1);
+        await noOverflow();
+      }
+      console.log('PASS: '+width+'px muscle protein turnover, all six conditions and symbolic bar comparison');
       const topics=await page.evaluate(()=>items.map(a=>({id:a.id,title:a.title,kind:a.kind||'number',correct:a.correct,choices:a.choices,why:a.why,axes:a.axes||[],sources:a.sources,hasPhoto:Boolean(pictures[a.id])})));
-      assert.equal(topics.length,26);
+      assert.equal(topics.length,27);
       let comparisons=0,answers=0;
       for(const t of topics){
         await page.evaluate(id=>location.hash='#'+id,t.id);
@@ -245,7 +259,7 @@ async function run() {
         assert.equal(await page.evaluate(()=>document.activeElement.closest('.labflow-panel').classList.contains('labflow-3')),true);
         await noOverflow();
       }
-      assert.equal(comparisons,105);
+      assert.equal(comparisons,111);
       console.log('PASS: '+width+'px all '+topics.length+' topics, '+answers+' answer operations, '+comparisons+' qualitative conditions, stage navigation and retained sources');
       assert.deepEqual(errors,[]);
       assert.deepEqual(failedAssets,[]);
