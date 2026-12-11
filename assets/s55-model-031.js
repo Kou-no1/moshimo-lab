@@ -20,7 +20,7 @@ const item={
 };
 function clock(label,minutes,kind){
   const portion=minutes/60*100;
-  return '<div class="clock031-card '+kind+'"><span>'+label+'</span><div class="clock031-ring" aria-hidden="true" style="--clock-progress:'+portion+'%"><div><strong>'+fmt(minutes,2)+'</strong><small>分</small></div></div><div class="float027-bar" aria-hidden="true"><span style="width:'+portion+'%"></span></div></div>';
+  return '<div class="clock031-card '+kind+'"><span>'+label+'</span><div class="clock031-ring" role="img" aria-label="'+fmt(minutes,2)+' 分" style="--clock-progress:'+portion+'%"><div><strong>'+fmt(minutes,2)+'</strong><small>分</small></div></div><div class="float027-bar" aria-hidden="true"><span style="width:'+portion+'%"></span></div></div>';
 }
 function draw(root,a,r){
   if(a.id!==item.id)return;
@@ -29,7 +29,7 @@ function draw(root,a,r){
   if(!node){node=root.ownerDocument.createElement('section');node.id='model-031';node.className='model-025 clock031';node.setAttribute('aria-labelledby','model-031-title');root.querySelector('#selected').after(node);}
   node.innerHTML='<h3 id="model-031-title">2つの時計を比べよう</h3>'
     +'<p class="model025-sub">遠くで60分が経過したとき、近くの時計には何分が刻まれる？</p>'
-    +'<div class="clock031-radius"><span>事象の地平面からの位置（半径の倍率）</span><div class="clock031-track" aria-hidden="true"><div class="clock031-marker" style="left:'+100*(d.ratio-1)/9+'%"></div></div><div class="clock031-labels"><span>半径1倍（地平面）</span><span>10倍</span></div><strong>中心から半径 '+fmt(r,1)+' 倍</strong></div>'
+    +'<div class="clock031-radius"><span>中心からの半径（地平面の半径を1とする）</span><div class="clock031-track" aria-hidden="true"><div class="clock031-marker" style="left:'+100*(d.ratio-1)/9+'%"></div></div><div class="clock031-labels"><span>半径1倍（地平面）</span><span>10倍</span></div><strong>中心から半径 '+fmt(r,1)+' 倍</strong></div>'
     +'<div class="clock031-pair">'+clock('十分遠くの時計',d.farMinutes,'far')+clock('近くの静止した時計',d.nearMinutes,'near')+'</div>'
     +'<p class="float027-balance" role="status">差は '+fmt(d.difference,2)+' 分</p>'
     +'<p class="model025-sub">円と棒は経過時間60分を100%にした同じ尺度。半径の位置はシュワルツシルト座標であり、実際の距離を描いた図ではありません。近くの時計もその場では普通に動きます。地平面の外に静止する理想化した比較です。</p>';
