@@ -2,7 +2,7 @@ name: S55 regression checks
 on:
   push:
     branches:
-      - feature/s55-v024-discovery
+      - 'feature/s55-*'
       - main
   pull_request:
     branches: [main]
