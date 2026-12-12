@@ -74,7 +74,7 @@ test('every numeric condition captures its original label, value, units and resu
   const format = n=>n.toLocaleString('ja-JP',{maximumFractionDigits:3});
   const store = api.createStore();
   const topics = data.items.filter(a=>a.kind!=='visual');
-  assert.equal(topics.length,11);
+  assert.equal(topics.length,12);
   for (const item of topics) {
     for (const value of item.values) {
       const current=plain(data.notebookSnapshot(item,value));

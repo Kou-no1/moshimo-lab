@@ -1,0 +1,11 @@
+/* S55 v0.3.6: readable time progression, no animation or diagnostic styling. */
+.pulse036-steps{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:16px 0}
+.pulse036-step{display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px 8px;text-align:center;background:#fff;border:1px solid #a6bbc5;border-radius:12px;color:#173248;overflow-wrap:anywhere}
+.pulse036-time{font-weight:800;color:#17566d;font-size:16px}
+.pulse036-value{font-size:clamp(17px,3vw,25px);font-variant-numeric:tabular-nums}
+.pulse036-desc{font-size:13px;color:#345569}
+.pulse036-arrow{text-align:center;color:#17566d;font-weight:800;font-size:14px}
+.pulse036-meter{padding:12px;background:#fff;border-radius:12px;border:1px solid #a6bbc5;color:#173248;overflow-wrap:anywhere}
+.pulse036-meter p{margin:0 0 8px;font-size:13px;line-height:1.6}
+.pulse036-meter strong{display:block;margin-top:8px;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.pulse036-steps{grid-template-columns:minmax(0,1fr);gap:6px}.pulse036-step{padding:10px}.pulse036-arrow{padding:2px}}
