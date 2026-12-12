@@ -1,0 +1,71 @@
+/* Related navigation and state retention in the actual published app. */
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const url=process.env.S55_URL||'http://127.0.0.1:4173/';
+async function run(){
+ const browser=await chromium.launch({headless:true,executablePath:process.env.S55_CHROMIUM_EXECUTABLE||undefined});
+ try{
+  for(const width of [320,390,768,1440]){
+   const context=await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});
+   const page=await context.newPage(),errors=[],failed=[],external=[];
+   page.on('pageerror',e=>errors.push(e.message));
+   page.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/'))failed.push(r.url());});
+   page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});
+   await page.goto(url,{waitUntil:'load'});
+   const storage=()=>page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));
+   const initial=await storage();
+   const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);
+   const links=()=>page.locator('#related-039 .related039-card');
+   const waitTopic=async id=>{await page.locator('#labflow[data-topic="'+id+'"]').waitFor();await page.locator('#related-039[data-topic="'+id+'"]').waitFor();};
+   await page.locator('#cards a[href="#s55-29"]').click();await waitTopic('s55-29');
+   assert.equal(await links().count(),3);
+   await page.locator('#choices button').first().click();
+   await page.locator('#values button').first().click();await page.locator('#notebook-034-save').click();
+   await page.locator('#values button').nth(1).click();await page.locator('#notebook-034-save').click();
+   await page.locator('#notebook-034-note').fill('心臓の回数を比べた。');
+   await page.locator('#progress-038-earn').click();
+   const before=await page.locator('.notebook034-card').allTextContents();
+   const target=links().first();
+   assert.equal(await target.getAttribute('href'),'#s55-28');
+   assert.ok(await target.evaluate(n=>n.getBoundingClientRect().height>=44));
+   assert.ok(await target.locator('.related039-question').innerText());
+   await noOverflow();
+   if(process.env.S55_SCREENSHOT_DIR&&(width===390||width===1440)){
+    fs.mkdirSync(process.env.S55_SCREENSHOT_DIR,{recursive:true});
+    await page.locator('#related-039').screenshot({path:path.join(process.env.S55_SCREENSHOT_DIR,'related-'+width+'.png'),animations:'disabled'});
+   }
+   await target.focus();await page.keyboard.press('Enter');await waitTopic('s55-28');
+   assert.equal(await page.locator('.labflow-1 h2').innerText(),'人間の血管を全部つなげたら？');
+   assert.equal(await page.locator('.notebook034-card').count(),0);
+   assert.equal(await page.locator('#notebook-034-note').inputValue(),'');
+   assert.equal(await page.locator('#progress-038-topic').getAttribute('data-earned'),'false');
+   assert.equal(await page.locator('#related-039 a[href="#s55-29"] .progress038-card-mark').getAttribute('data-state'),'earned');
+   await noOverflow();
+   await page.locator('#related-039 a[href="#s55-29"]').click();await waitTopic('s55-29');
+   assert.deepEqual(await page.locator('.notebook034-card').allTextContents(),before);
+   assert.equal(await page.locator('#notebook-034-note').inputValue(),'心臓の回数を比べた。');
+   assert.equal(await page.locator('#progress-038-topic').getAttribute('data-earned'),'true');
+   await page.goBack();await waitTopic('s55-28');
+   await page.goBack();await waitTopic('s55-29');
+   assert.deepEqual(await page.locator('.notebook034-card').allTextContents(),before);
+   await page.locator('nav a[href="#home"]').click();
+   await page.locator('#progress-038-total').waitFor();
+   assert.equal(await page.locator('#progress-038-total').innerText(),'★ 1 / 30 テーマ');
+   assert.equal(await page.locator('#related-039').count(),0);
+   await page.locator('button[data-filter="category"][data-value="life"]').click();
+   await page.locator('#cards a[href="#s55-30"]').click();await waitTopic('s55-30');
+   await page.locator('#related-039 a[href="#s55-17"]').click();await waitTopic('s55-17');
+   await page.locator('nav a[href="#home"]').click();await page.locator('#topic-count').waitFor();
+   assert.equal(await page.locator('#topic-count').innerText(),'7 / 30 件の実験');
+   assert.equal(await page.locator('button[data-filter="category"][data-value="life"]').getAttribute('aria-pressed'),'true');
+   await noOverflow();assert.deepEqual(await storage(),initial);
+   assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);assert.deepEqual(external,[]);
+   await context.close();
+   console.log('PASS: '+width+'px related links, keyboard, state retention, back navigation, filters, no overflow, no external requests');
+  }
+ }finally{await browser.close();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});

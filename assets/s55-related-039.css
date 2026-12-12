@@ -1,0 +1,20 @@
+/* S55 v0.3.9 — responsive question-led cards. */
+.related039{margin:22px 0;padding:clamp(12px,3vw,22px);border:1px solid #9bb9c4;border-radius:16px;background:#eef5f7;color:#173248;overflow-wrap:anywhere}
+.related039-eyebrow{margin:0 0 5px;font-size:12px;font-weight:800;color:#35616f;letter-spacing:.08em}
+.related039 h3{margin:0 0 8px;font-size:clamp(20px,3.5vw,26px);line-height:1.4;color:#173248}
+.related039-intro,.related039-note{font-size:14px;line-height:1.75;color:#365868}
+.related039-intro{margin:8px 0 16px}.related039-note{margin:14px 0 0;font-size:12px}
+.related039-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.related039-tile{min-width:0;display:flex}
+.related039-card{display:flex;flex-direction:column;width:100%;min-width:0;overflow:hidden;border:1px solid #a7bcc6;border-radius:12px;background:#fff;text-decoration:none;color:#173248}
+.related039-card:hover{border-color:#176968;background:#f7fcfc}
+.related039-card:focus-visible{outline:3px solid #ad6611;outline-offset:3px}
+.related039-image,.related039-visual{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#dcecf0;color:#17566d}
+.related039-visual{display:grid;place-items:center;padding:10px;text-align:center;font-weight:800;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.related039-body{display:flex;flex-direction:column;flex:1;align-items:flex-start;gap:9px;padding:12px;min-width:0}
+.related039-concept{font-size:12px;line-height:1.5;font-weight:800;color:#1c6470}
+.related039-name{font-size:17px;line-height:1.55;color:#173248}
+.related039-question{margin:0;font-size:14px;line-height:1.7;color:#365868}
+.related039-action{display:block;margin-top:auto;padding:8px 0 4px;font-weight:800;font-size:15px;color:#155a68}
+@media(max-width:680px){.related039-grid{grid-template-columns:minmax(0,1fr)}.related039-card{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);align-items:stretch}.related039-image,.related039-visual{height:100%;min-height:100px;aspect-ratio:auto}.related039-body{padding:12px}.related039-name{font-size:16px}.related039-question{font-size:13px}}
+@media(max-width:360px){.related039-card{grid-template-columns:minmax(0,72px) minmax(0,1fr)}.related039-visual{font-size:12px;padding:5px}}

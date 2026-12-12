@@ -265,6 +265,12 @@ async function run() {
         await page.locator('#labflow[data-topic="'+t.id+'"]').waitFor();
         assert.equal(await page.locator('#progress-038-topic').count(),1);
         assert.equal(await page.locator('#progress-038-earn').count(),1);
+        const related=page.locator('#related-039 .related039-card');
+        assert.equal(await related.count(),3);
+        const targetIds=await related.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href').slice(1)));
+        assert.equal(new Set(targetIds).size,3);
+        assert.ok(targetIds.every(id=>id!==t.id&&topics.some(candidate=>candidate.id===id)));
+        assert.ok((await related.locator('.related039-question').allTextContents()).every(q=>q.trim()));
         const flow=page.locator('#labflow'),predict=page.locator('.labflow-1'),trial=page.locator('.labflow-2'),reason=page.locator('.labflow-3');
         assert.deepEqual(await flow.locator('button span:last-child').allTextContents(),['予想する','試す','理由を知る']);
         assert.equal(await predict.locator('h2').textContent(),t.title);

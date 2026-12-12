@@ -39,6 +39,7 @@ jobs:
           NODE_PATH="$RUNNER_TEMP/s55-browser/node_modules" S55_URL=http://127.0.0.1:4173/ S55_SCREENSHOT_DIR="$RUNNER_TEMP/s55-notebook-screenshots" node tests/notebook-browser.cjs
           NODE_PATH="$RUNNER_TEMP/s55-browser/node_modules" S55_URL=http://127.0.0.1:4173/ S55_SCREENSHOT_DIR="$RUNNER_TEMP/s55-notebook-screenshots" node tests/notebook-export-browser.cjs
           NODE_PATH="$RUNNER_TEMP/s55-browser/node_modules" S55_URL=http://127.0.0.1:4173/ S55_SCREENSHOT_DIR="$RUNNER_TEMP/s55-notebook-screenshots" node tests/progress-browser.cjs
+          NODE_PATH="$RUNNER_TEMP/s55-browser/node_modules" S55_URL=http://127.0.0.1:4173/ S55_SCREENSHOT_DIR="$RUNNER_TEMP/s55-notebook-screenshots" node tests/related-browser.cjs
       - name: Notebook screenshots
         if: always()
         uses: actions/upload-artifact@v4
