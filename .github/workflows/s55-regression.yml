@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - name: Dataset and discovery tests
-        run: node --test tests/discovery.test.cjs
+        run: node --test tests/*.test.cjs
       - name: Install browser test dependencies
         run: |
           npm install --prefix "$RUNNER_TEMP/s55-browser" --no-save --no-package-lock playwright@1.51.1
@@ -34,3 +34,12 @@ jobs:
             sleep 1
           done
           NODE_PATH="$RUNNER_TEMP/s55-browser/node_modules" S55_URL=http://127.0.0.1:4173/ node tests/browser-discovery.cjs
+          NODE_PATH="$RUNNER_TEMP/s55-browser/node_modules" S55_URL=http://127.0.0.1:4173/ S55_SCREENSHOT_DIR="$RUNNER_TEMP/s55-notebook-screenshots" node tests/notebook-browser.cjs
+      - name: Notebook screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebook-screenshots
+          path: ${{ runner.temp }}/s55-notebook-screenshots
+          if-no-files-found: ignore
+          retention-days: 14

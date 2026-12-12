@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const url = process.env.S55_URL || 'http://127.0.0.1:4173/';
 async function run() {
-  const browser = await chromium.launch({headless:true});
+  const browser = await chromium.launch({headless:true,executablePath:process.env.S55_CHROMIUM_EXECUTABLE || undefined});
   try {
     for (const width of [320,390,768,1440]) {
       const context = await browser.newContext({viewport:{width,height:850},reducedMotion:'reduce'});

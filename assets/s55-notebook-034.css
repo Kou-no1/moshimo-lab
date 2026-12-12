@@ -1,0 +1,32 @@
+/* S55 v0.3.4 — readable, responsive cards for comparing observed results. */
+.notebook034{margin:24px 0 8px;padding:clamp(14px,3vw,24px);border:1.5px solid #749da8;border-radius:18px;background:#f0f7f8;color:#173248;overflow-wrap:anywhere}
+.notebook034-eyebrow{margin:0 0 5px;font-size:12px;letter-spacing:.04em;font-weight:800;color:#285b69}
+.notebook034>h3{margin:0;font-size:clamp(23px,4vw,29px);color:#153d53}
+.notebook034-help{margin:8px 0 16px;font-size:15px;line-height:1.75}
+.notebook034-save{width:100%;min-height:52px;background:#006a78;color:white;border:2px solid #006a78;border-radius:12px;font-size:17px}
+.notebook034-save:hover{background:#005563;border-color:#005563}
+.notebook034-status{min-height:1.7em;margin:10px 0 14px;font-size:14px;color:#174956;font-weight:700}
+.notebook034-empty{margin:0 0 20px;padding:16px;border:1px dashed #749da8;border-radius:12px;background:#fff;line-height:1.8}
+.notebook034-empty[hidden]{display:none}
+.notebook034-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;align-items:start}
+.notebook034-card{min-width:0;padding:14px;border:1px solid #8eb0bb;border-top:4px solid #006a78;border-radius:13px;background:#fff;color:#173248}
+.notebook034-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.notebook034-card h4{margin:0;font-size:19px;color:#005967}
+.notebook034-remove{min-height:44px;padding:7px 12px;border:1px solid #91b3c2;background:#fff;font-size:14px;color:#345569}
+.notebook034-subtitle{margin:14px 0 5px;font-size:13px;letter-spacing:.04em;color:#466a7a}
+.notebook034-conditions,.notebook034-results{margin:0}
+.notebook034-row{padding:9px 0;border-bottom:1px solid #d4e2e7;min-width:0}
+.notebook034-row:last-child{border-bottom:0}
+.notebook034-row dt{margin:0 0 4px;font-size:13px;color:#466a7a;line-height:1.5}
+.notebook034-row dd{margin:0;font-size:16px;line-height:1.6;font-weight:700;color:#173248;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.notebook034-conditions .notebook034-row dd{color:#005967}
+.notebook034-reflection{margin:22px 0 10px;padding-top:20px;border-top:1px solid #aac6cf}
+.notebook034-note-label{display:block;font-size:19px;font-weight:800;color:#153d53}
+.notebook034-hint{margin:7px 0 10px;font-size:14px;line-height:1.8;color:#345569}
+.notebook034-note{display:block;width:100%;min-width:0;max-width:100%;min-height:120px;resize:vertical;padding:12px;border:1.5px solid #749da8;border-radius:10px;background:#fff;color:#173248;font:inherit;font-size:16px;line-height:1.8;overflow-wrap:anywhere}
+.notebook034-note::placeholder{color:#587382}
+.notebook034-counter{margin:4px 0 0;text-align:right;font-size:12px;color:#466a7a;font-variant-numeric:tabular-nums}
+.notebook034-privacy{margin:12px 0 0;color:#466a7a;font-size:12px;line-height:1.8}
+.notebook034 button:focus-visible,.notebook034 textarea:focus-visible{outline:3px solid #af6b00;outline-offset:3px}
+@media(max-width:480px){.notebook034{padding:14px 12px;border-radius:14px}.notebook034-cards{grid-template-columns:minmax(0,1fr)}.notebook034-card{padding:12px}.notebook034-status{font-size:13px}.notebook034-save{min-height:52px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.notebook034 *{scroll-behavior:auto!important;transition:none!important}}
