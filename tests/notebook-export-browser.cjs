@@ -152,10 +152,35 @@ async function printReport(page, meta, records, note, behavior = 'events') {
     assert.equal(await page.evaluate(() => document.body.classList.contains('notebook035-printing')), true, 'asynchronous print dialogs keep print state until completion');
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
   } else if (behavior === 'media') {
-    await page.emulateMedia({ media: 'print' });
-    await page.waitForFunction(() => matchMedia('print').matches);
-    await page.emulateMedia({ media: 'screen' });
-    await page.waitForFunction(() => !document.body.classList.contains('notebook035-printing'));
+    assert.equal(await page.evaluate(() => matchMedia('print').matches), false, 'media transition starts in screen mode');
+    await page.evaluate(() => {
+      const query = matchMedia('print');
+      const events = [];
+      const observer = event => events.push(event.matches);
+      query.addEventListener('change', observer);
+      window.__s55ExportMediaProbe = { query, events, observer };
+    });
+    try {
+      await page.emulateMedia({ media: 'print' });
+      // A synchronous query.matches check does not mean the change event was
+      // delivered. Wait for a separate observer before switching back, so the
+      // two transitions cannot be coalesced into an unobserved print interval.
+      await page.waitForFunction(() => window.__s55ExportMediaProbe.events.includes(true));
+      await page.emulateMedia({ media: 'screen' });
+      await page.waitForFunction(() => {
+        const events = window.__s55ExportMediaProbe.events;
+        const entered = events.indexOf(true);
+        return entered >= 0 && events.slice(entered + 1).includes(false);
+      });
+      assert.deepEqual(await page.evaluate(() => window.__s55ExportMediaProbe.events), [true, false], 'print and screen change events were both delivered in order');
+      await page.waitForFunction(() => !document.body.classList.contains('notebook035-printing'));
+    } finally {
+      await page.evaluate(() => {
+        const probe = window.__s55ExportMediaProbe;
+        probe.query.removeEventListener('change', probe.observer);
+        delete window.__s55ExportMediaProbe;
+      });
+    }
   }
   assert.equal(await page.evaluate(() => document.body.classList.contains('notebook035-printing')), false, 'print state cleaned up after dialog returns');
   assert.ok(await page.locator('main').isVisible(), 'app remains visible after printing or cancellation');
