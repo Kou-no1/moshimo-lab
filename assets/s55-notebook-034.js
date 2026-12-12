@@ -139,9 +139,12 @@
     reflection.append(label, hint, note, counter);
     section.append(eyebrow, heading, help, save, status, empty, cards, reflection, privacy);
     panel.append(section);
+    const exportController = g.S55_NOTEBOOK_EXPORT_035?.mount({root: section, item, getState: () => sessionStore.get(item.id)});
+    if (exportController) privacy.textContent += ' 残したい記録は、印刷やテキスト保存で持ち帰れます。';
 
     function updateCounter() {
       counter.textContent = note.value.length + ' / ' + MAX_NOTE_LENGTH + ' 文字';
+      exportController?.update();
     }
 
     function pairsList(pairs, className) {
@@ -182,6 +185,7 @@
           make('h5', 'notebook034-subtitle', '結果'), pairsList(entry.rows, 'notebook034-results'));
         cards.append(card);
       });
+      exportController?.update();
     }
 
     save.addEventListener('click', () => {

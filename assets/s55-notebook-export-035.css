@@ -1,0 +1,33 @@
+/* S55 v0.3.5 — exports and a separate, readable A4 notebook sheet. */
+.notebook035-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+.notebook035-actions button{min-height:52px;min-width:0;padding:10px 12px;border:1.5px solid #719aa8;border-radius:12px;background:#fff;color:#17485b;line-height:1.5;font-size:16px;overflow-wrap:anywhere}
+.notebook035-actions button:enabled:hover{border-color:#006a78;background:#e4f2f5}
+.notebook035-actions button:disabled{background:#eef2f3;color:#647781;border-color:#bbcbd1;cursor:default}
+.notebook035-export-status{margin:8px 0;font-size:13px;line-height:1.7;color:#345569;min-height:1.7em}
+.notebook035-hint{font-size:13px;line-height:1.7;color:#345569;margin:8px 0}
+#notebook-035-print-sheet{display:none}
+@media(max-width:480px){.notebook035-actions{grid-template-columns:minmax(0,1fr);gap:8px}}
+
+@page notebook035{size:A4;margin:14mm}
+@media print{
+  body.notebook035-printing{background:#fff!important;color:#111!important;margin:0!important;padding:0!important;font:11pt/1.7 "BIZ UDPGothic","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif}
+  body.notebook035-printing>:not(#notebook-035-print-sheet){display:none!important}
+  body.notebook035-printing #notebook-035-print-sheet{display:block!important;page:notebook035;width:auto;max-width:none;height:auto;overflow:visible;margin:0;padding:0;background:#fff;color:#111;overflow-wrap:anywhere;white-space:normal}
+  .notebook035-print-header{display:block;background:transparent;color:#111;border-bottom:2px solid #173248;margin:0 0 7mm;padding:0 0 4mm}
+  .notebook035-print-header h1{font-size:20pt;line-height:1.4;margin:0 0 3mm}
+  .notebook035-print-header p{margin:1mm 0;font-size:10pt;color:#333}
+  #notebook-035-print-sheet h2{font-size:14pt;line-height:1.45;margin:0 0 3mm;break-after:avoid}
+  #notebook-035-print-sheet h3{font-size:11pt;line-height:1.5;margin:3mm 0 1mm;break-after:avoid}
+  #notebook-035-print-sheet p{white-space:pre-wrap;margin:2mm 0;orphans:3;widows:3}
+  .notebook035-print-record{border:1px solid #879ba6;border-radius:3mm;padding:4mm;margin:0 0 5mm;break-inside:avoid}
+  .notebook035-print-record dl{margin:0}
+  .notebook035-print-record dl>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4mm;padding:1.5mm 0;border-bottom:1px solid #d0d8dd;break-inside:avoid}
+  .notebook035-print-record dt,.notebook035-print-record dd{margin:0;white-space:pre-wrap}
+  .notebook035-print-record dd{font-weight:700}
+  .notebook035-print-reflection,.notebook035-print-model,.notebook035-print-formula,.notebook035-print-sources{margin-top:6mm}
+  .notebook035-print-reflection>p{border:1px solid #879ba6;padding:4mm;min-height:12mm}
+  .notebook035-print-model>p,.notebook035-print-formula>p{font-size:10pt}
+  .notebook035-print-sources ul{padding-left:5mm;margin:2mm 0}
+  .notebook035-print-sources li{font-size:9pt;line-height:1.6;margin:0 0 3mm;break-inside:avoid}
+  .notebook035-print-sources li>span{display:block;overflow-wrap:anywhere}
+}
