@@ -1,0 +1,18 @@
+name: S55 baseline source package
+on:
+  push:
+    branches: ['integration/s55-v100-baseline']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package public baseline only
+        run: git archive --format=zip --output="$RUNNER_TEMP/s55-public-baseline.zip" 193ae76aa0210048fcd9b3a71aeeee2d10a03e70
+      - uses: actions/upload-artifact@v4
+        with:
+          name: s55-public-baseline
+          path: ${{ runner.temp }}/s55-public-baseline.zip
+          retention-days: 1
