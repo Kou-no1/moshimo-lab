@@ -14,8 +14,8 @@ const inline = html.match(/<script>\s*('use strict';[\s\S]*?)<\/script>/)[1];
 const {items,notebookSnapshot} = vm.runInContext(inline.slice(0,inline.indexOf('function route(){'))+';({items,notebookSnapshot});',context);
 const {buildReport} = context.S55_NOTEBOOK_EXPORT_035;
 
-test('all 29 topics export their original observations, assumptions and sources', () => {
-  assert.equal(items.length,29);
+test('all 30 topics export their original observations, assumptions and sources', () => {
+  assert.equal(items.length,30);
   for (const item of items) {
     const condition=item.kind==='visual'?item.axes.map(()=>0):item.values[0];
     const record=notebookSnapshot(item,condition);

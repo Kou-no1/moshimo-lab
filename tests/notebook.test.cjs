@@ -89,7 +89,7 @@ test('every numeric condition captures its original label, value, units and resu
 
 test('every qualitative combination captures all selected axes and displayed observations', () => {
   const topics=data.items.filter(a=>a.kind==='visual');
-  assert.equal(topics.length,17);
+  assert.equal(topics.length,18);
   let combinations=0;
   for (const item of topics) {
     const states=item.axes.reduce((all,axis)=>all.flatMap(state=>axis.options.map((_,i)=>[...state,i])),[[]]);
@@ -105,5 +105,5 @@ test('every qualitative combination captures all selected axes and displayed obs
     }
     assert.equal(keys.size,states.length,'a different condition must have a different key: '+item.id);
   }
-  assert.ok(combinations>=100);
+  assert.equal(combinations,119);
 });

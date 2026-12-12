@@ -1,0 +1,18 @@
+/* S55 v0.3.7: symbolic research process, not a measured waveform. */
+.plant037-model{margin:14px 0;padding:clamp(12px,2.5vw,20px);background:#eef5f6;border:1px solid #a6bac5;border-radius:16px;color:#173248;overflow-wrap:anywhere}
+.plant037-model h3{margin:0 0 14px;font-size:clamp(17px,3vw,22px)}
+.plant037-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1.3fr);gap:8px;align-items:stretch}
+.plant037-card{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:14px 9px;min-width:0;min-height:130px;background:#fff;border:1px solid #9ab4bd;border-radius:12px;text-align:center;line-height:1.5}
+.plant037-step{font-size:13px;font-weight:800;color:#3e5968}
+.plant037-icon{font-size:32px;line-height:1.2}
+.plant037-card strong{font-size:16px}
+.plant037-result[data-primed="true"]{border:2px solid #17605e;background:#e1f0ed}
+.plant037-arrow{align-self:center;font-size:22px;font-weight:800;color:#3d6876}
+.plant037-small,.plant037-caption{font-size:13px;color:#3e5968;line-height:1.7}
+.plant037-caption{margin:12px 0 0}
+.plant037-signal{display:flex;align-items:center;justify-content:center;gap:5px;height:24px;max-width:100%;width:100%}
+.plant037-signal span{height:5px;max-width:10px;flex:1;background:#2b7181;border-radius:3px}
+.plant037-signal.chewing span:nth-child(3n+1){height:20px}.plant037-signal.chewing span:nth-child(3n+2){height:14px}
+.plant037-signal.wind span:nth-child(3n+1){height:8px}.plant037-signal.wind span:nth-child(3n+2){height:12px}
+.plant037-signal.hopper span{height:15px}.plant037-signal.silent span{height:2px}
+@media(max-width:700px){.plant037-flow{grid-template-columns:minmax(0,1fr);gap:6px}.plant037-card{min-height:0;padding:12px}.plant037-arrow{transform:rotate(90deg);justify-self:center}}

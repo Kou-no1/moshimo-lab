@@ -17,7 +17,7 @@ async function run() {
       const category=k=>page.locator('button[data-filter="category"][data-value="'+k+'"]');
       const advanced=page.locator('#topic-advanced'), query=page.locator('#topic-query');
       await count.waitFor();
-      assert.equal(await cards.count(),29);
+      assert.equal(await cards.count(),30);
       assert.equal(await page.locator('.cinema-hero').count(),1);
       await page.waitForFunction(()=>document.querySelector('.cinema-poster')?.naturalWidth>0);
       assert.equal(await advanced.evaluate(e=>e.open),false);
@@ -27,7 +27,7 @@ async function run() {
       await noOverflow();
       await page.locator('.cinema-start').click();
       assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H2');
-      for(const [key,n] of [['space',7],['life',6],['body',9],['nature',4],['physics',3],['all',29]]) {
+      for(const [key,n] of [['space',7],['life',7],['body',9],['nature',4],['physics',3],['all',30]]) {
         await category(key).click();
         assert.equal(await cards.count(),n,key+' count at '+width);
         assert.equal(await category(key).getAttribute('aria-pressed'),'true');
@@ -52,13 +52,13 @@ async function run() {
       assert.equal(await query.inputValue(),'うちゅう ひかり');
       assert.equal(await advanced.evaluate(e=>e.open),true);
       await page.locator('#topic-reset').click();
-      assert.equal(await cards.count(),29);
+      assert.equal(await cards.count(),30);
       assert.equal(await query.evaluate(e=>e===document.activeElement),true);
       await advanced.locator('summary').click();
       await category('life').click();
       await page.locator('#topic-reset').click();
       assert.equal(await category('all').evaluate(e=>e===document.activeElement),true);
-      assert.equal(await cards.count(),29);
+      assert.equal(await cards.count(),30);
       await noOverflow();
       await page.locator('#cards a[href="#s55-02"]').click();
       await page.locator('#model-025').waitFor();
@@ -242,8 +242,23 @@ async function run() {
         await noOverflow();
       }
       console.log('PASS: '+width+'px heartbeat time progression, all five assumptions and output values');
+      await page.locator('nav a[href="#home"]').click();
+      await page.locator('#cards a[href="#s55-30"]').click();
+      await page.locator('.plant037-model').waitFor();
+      const plantExpected=['振動だけによる増加は確認されなかった','食害への反応が対照群より強かった','食害への反応を比べる対照群'];
+      for(let i=0;i<4;i++)for(let j=0;j<2;j++){
+        await page.locator('button[data-axis="0"][data-option="'+i+'"]').click();
+        await page.locator('button[data-axis="1"][data-option="'+j+'"]').click();
+        const expected=plantExpected[j===0?0:i===0?1:2];
+        assert.equal(await page.locator('.plant037-status').innerText(),expected);
+        assert.equal(await page.locator('.plant037-result').getAttribute('data-primed'),String(i===0&&j===1));
+        assert.equal(await page.locator('#visual-result .facts dd').last().innerText(),expected);
+        assert.ok((await page.locator('.plant037-caption').innerText()).includes('実測図ではありません')||(await page.locator('.plant037-caption').innerText()).includes('測った図ではありません'));
+        await noOverflow();
+      }
+      console.log('PASS: '+width+'px plant vibration study, all eight conditions and evidence labels');
       const topics=await page.evaluate(()=>items.map(a=>({id:a.id,title:a.title,kind:a.kind||'number',correct:a.correct,choices:a.choices,why:a.why,axes:a.axes||[],sources:a.sources,hasPhoto:Boolean(pictures[a.id])})));
-      assert.equal(topics.length,29);
+      assert.equal(topics.length,30);
       let comparisons=0,answers=0;
       for(const t of topics){
         await page.evaluate(id=>location.hash='#'+id,t.id);
@@ -292,7 +307,7 @@ async function run() {
         assert.equal(await page.evaluate(()=>document.activeElement.closest('.labflow-panel').classList.contains('labflow-3')),true);
         await noOverflow();
       }
-      assert.equal(comparisons,111);
+      assert.equal(comparisons,119);
       console.log('PASS: '+width+'px all '+topics.length+' topics, '+answers+' answer operations, '+comparisons+' qualitative conditions, stage navigation and retained sources');
       assert.deepEqual(errors,[]);
       assert.deepEqual(failedAssets,[]);
