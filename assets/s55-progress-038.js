@@ -10,17 +10,18 @@ function conditionKeys(item){
 function createStore(items){
   const catalog=new Map(items.map(item=>[item.id,{keys:new Set(conditionKeys(item)),answers:item.choices.length}]));
   const states=new Map();
-  const empty=()=>({predicted:false,conditions:new Set(),earned:false});
+  const empty=()=>({prediction:null,conditions:new Set(),earned:false});
   const ensure=id=>{if(!states.has(id))states.set(id,empty());return states.get(id);};
   function get(id){
     const spec=catalog.get(id);if(!spec)return null;
     const state=states.get(id)||empty(),count=state.conditions.size,total=spec.keys.size;
-    return {predicted:state.predicted,conditions:[...state.conditions],count,total,ready:state.predicted&&count>=2,earned:state.earned};
+    const predicted=state.prediction!==null;
+    return {predicted,prediction:state.prediction,conditions:[...state.conditions],count,total,ready:predicted&&count>=2,earned:state.earned};
   }
   function predict(id,index){
     const spec=catalog.get(id);if(!spec||!Number.isInteger(index)||index<0||index>=spec.answers)return false;
-    const state=ensure(id);if(state.predicted)return false;
-    state.predicted=true;return true;
+    const state=ensure(id);if(state.prediction!==null)return false;
+    state.prediction=index;return true;
   }
   function observe(id,key){
     if(typeof key!=='string'||!catalog.get(id)?.keys.has(key))return false;
@@ -58,9 +59,8 @@ function element(doc,tag,cls,value){
   const node=doc.createElement(tag);if(cls)node.className=cls;
   if(value!==undefined)node.textContent=value;return node;
 }
-function mountTopic(root,item){
+function mountTopic(root,item,{flow=root.querySelector('#labflow'),reason=root.querySelector('.labflow-3')}={}){
   if(!store?.get(item.id)||root.querySelector('#progress-038-topic'))return false;
-  const flow=root.querySelector('#labflow'),reason=root.querySelector('.labflow-3');
   if(!flow||!reason)return false;
   const doc=root.ownerDocument,node=element(doc,'section','progress038-topic');
   node.id='progress-038-topic';node.setAttribute('aria-labelledby','progress-038-title');
@@ -122,5 +122,5 @@ function mountHome(root,items,categories=[]){
   const privacy=element(doc,'p','progress038-local','発見スタンプはこのページを開いている間だけ残ります。名前・アカウント・外部送信・自動保存はありません。');
   section.append(label,title,count,bar,ongoing,groups,privacy);filters.before(section);return true;
 }
-g.S55_PROGRESS_038=Object.freeze({createStore,conditionKeys,configure,predict,observe,cardMarkup,mountTopic,mountHome});
+g.S55_PROGRESS_038=Object.freeze({createStore,conditionKeys,configure,get:id=>store?.get(id),predict,observe,cardMarkup,mountTopic,mountHome});
 })(globalThis);

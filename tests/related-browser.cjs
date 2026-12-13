@@ -14,7 +14,7 @@ async function run(){
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/'))failed.push(r.url());});
    page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});
-   await page.goto(url,{waitUntil:'load'});
+   await page.goto(url+'#home',{waitUntil:'load'});
    const storage=()=>page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));
    const initial=await storage();
    const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);

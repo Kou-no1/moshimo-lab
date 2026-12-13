@@ -53,7 +53,7 @@ async function matchesObservation(card, expected, label) {
 async function home(page) {
   const back = page.locator('nav a[href="#home"]');
   if (await back.count()) await back.click();
-  else if (!(await page.locator('#cards').count())) await page.goto(url, { waitUntil: 'load' });
+  else if (!(await page.locator('#cards').count())) await page.goto(url+'#home', { waitUntil: 'load' });
   await page.locator('#cards .card').first().waitFor();
 }
 
@@ -110,7 +110,7 @@ async function browserContext(browser, width) {
   page.on('request', request => {
     if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== origin) thirdPartyRequests.push(request.url());
   });
-  await page.goto(url, { waitUntil: 'load' });
+  await page.goto(url+'#home', { waitUntil: 'load' });
   const storage = () => page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
   const initialStorage = await storage();
   return {
