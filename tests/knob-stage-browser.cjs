@@ -1,0 +1,178 @@
+/* Run with S55_URL pointing to the app without a fragment. */
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const url = process.env.S55_URL || 'http://127.0.0.1:4173/';
+const directory = process.env.S55_SCREENSHOT_DIR;
+
+async function check(browser, width, height) {
+  const context = await browser.newContext({
+    viewport: { width, height }, hasTouch: true, reducedMotion: width === 768 ? 'reduce' : 'no-preference',
+    storageState: { cookies: [], origins: [{ origin: new URL(url).origin, localStorage: [{ name: 'legacy', value: 'keep' }] }] }
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('request', r => {
+    if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== new URL(url).origin) errors.push(r.url());
+  });
+  const stage = page.locator('#knob-stage-040');
+  const slider = page.locator('#knob-040-slider');
+  const human = page.locator('#knob-040-human');
+  const choices = page.locator('#knob-040-choices button');
+  const reason = page.locator('#knob-040-reason > summary');
+  const earn = page.locator('#progress-038-earn');
+  const noOverflow = async () => assert.ok(await page.evaluate(() =>
+    document.documentElement.scrollWidth <= innerWidth + 1), width + 'px overflow at ' + page.url());
+  const preview = async prefix => {
+    if (!directory) return;
+    fs.mkdirSync(directory, { recursive: true });
+    // A reload can restore the previous scroll offset on taller tablet layouts.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: path.join(directory, prefix + width + '.png'), animations: 'disabled' });
+  };
+  const readings = () => Promise.all(['mass', 'area', 'load'].map(async key =>
+    (await page.locator('#knob-040-' + key).innerText()).replace(/[\s,]/g, '')));
+  const checkMeters = async (mass, area, load) => {
+    const bars = await stage.locator('.k40-meters').evaluate(async meters => {
+      await Promise.all(meters.getAnimations({ subtree: true }).map(animation => animation.finished));
+      return ['mass', 'area', 'load'].map(key => {
+        const track = meters.querySelector('.k40-' + key + ' .k40-track');
+        return { key, full: track.getBoundingClientRect().width, fill: track.firstElementChild.getBoundingClientRect().width };
+      });
+    });
+    // Compare rendered widths, including subpixel fills at 1×, to catch CSS minimums.
+    const expected = { mass, area, load };
+    for (const { key, full, fill } of bars) {
+      assert.ok(full > 0 && Math.abs(fill - full * expected[key] / 100) < 0.02,
+        width + 'px ' + key + ': expected ' + expected[key] + '%, got ' + (100 * fill / full) + '%');
+    }
+  };
+  const checkFigure = async () => {
+    const label = await stage.locator('.k40-height').boundingBox();
+    const box = await human.boundingBox();
+    const scene = await stage.locator('.k40-scene').boundingBox();
+    assert.ok(box.height > 0 && label.y >= scene.y && label.y + label.height <= box.y,
+      'height label must neither clip nor cover the person at ' + width);
+  };
+
+  await page.goto(url);
+  await stage.waitFor();
+  assert.equal(await page.locator('.cinema-hero, #cards, #progress-038-home').count(), 0);
+  assert.equal(await slider.inputValue(), '0');
+  assert.equal(await choices.count(), 3);
+  assert.deepEqual(await readings(), ['1倍', '1倍', '1倍']);
+  await checkMeters(0.1, 0.1, 10);
+  await checkFigure();
+  assert.equal(await page.locator('header a').count(), 3);
+  for (const control of [slider, ...await choices.all(), ...await page.locator('.k40-ticks button').all(),
+    page.locator('#knob-040-skip'), ...await page.locator('header a').all()]) {
+    const box = await control.boundingBox();
+    assert.ok(box && box.width >= 48 && box.height >= 48 && box.y >= 0 && box.y + box.height <= height,
+      width + 'px: visible touch target ' + control);
+  }
+  await noOverflow();
+  await preview('stage-');
+
+  // Both explicit skipping and going straight to the knob must leave prediction credit empty.
+  if (width === 390) await page.locator('#knob-040-skip').tap();
+  // At 2×, 3× and 5× the first two bars share a maximum of 1000, the last one 10.
+  for (const proportions of [[0.8, 0.4, 20], [2.7, 0.9, 30], [12.5, 2.5, 50]]) {
+    await slider.press('ArrowRight');
+    await checkMeters(...proportions);
+  }
+  await slider.press('End');
+  await slider.press('Home');
+  await reason.click();
+  assert.ok(await earn.isDisabled());
+  await page.locator('#knob-040-retry').click();
+  await choices.first().click();
+  assert.ok(await earn.isEnabled(), 'skipped predictions can be made later');
+  await page.reload();
+  await stage.waitFor();
+  if (width === 390) {
+    const box = await slider.boundingBox();
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + 24, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 24, y, {steps: 16});
+    await page.mouse.up();
+    assert.deepEqual(await readings(), ['1000倍', '100倍', '10倍']);
+    assert.equal(await page.locator('[data-step="2"] .progress038-step-detail').textContent(), '1 / 5 条件を体験',
+      'do not count positions traversed in a single drag');
+    await page.reload();
+    await stage.waitFor();
+  }
+  const base = await human.boundingBox();
+  await choices.nth(1).tap(); // An incorrect prediction is a valid prediction.
+  const track = await slider.boundingBox();
+  await slider.tap({ position: { x: track.width - 4, y: track.height / 2 } });
+  assert.deepEqual(await readings(), ['1000倍', '100倍', '10倍']);
+  assert.ok(await stage.getByText('ささえきれない！', { exact: true }).isVisible());
+  await checkMeters(100, 10, 100);
+  await noOverflow();
+  await checkFigure();
+  await preview('stage-10x-');
+  await page.waitForFunction(({ w, h }) => {
+    const rect = document.querySelector('#knob-040-human').getBoundingClientRect();
+    return Math.abs(rect.width - w * 10) < 1 && Math.abs(rect.height - h * 10) < 1;
+  }, { w: base.width, h: base.height });
+
+  await reason.click();
+  assert.ok(await earn.isDisabled(), 'the initial automatic 1x display does not count');
+  await slider.tap({ position: { x: track.width / 4, y: track.height / 2 } });
+  assert.deepEqual(await readings(), ['8倍', '4倍', '2倍']);
+  assert.equal(await stage.locator('.k40-guess b').innerText(), '4倍');
+  assert.equal(await stage.locator('.k40-outcome b').innerText(), '8倍');
+  assert.ok(await page.getByText('長さが2倍なら、重さは8倍。', { exact: true }).isVisible());
+  await reason.click();
+  await stage.locator('.k40-learn').click();
+  assert.ok(await earn.isEnabled(), 'opening the reason does not itself earn the stamp');
+  await earn.click();
+  assert.ok(await earn.isDisabled());
+  await page.locator('#knob-040-notebook > summary').click();
+  await page.locator('#notebook-034-save').click();
+  const record = page.locator('.notebook034-card dd');
+  assert.deepEqual(await record.allTextContents(), ['2 倍', '320 kg', '4 倍']);
+  assert.deepEqual(await page.locator('#related-039 .related039-card').evaluateAll(links => links.map(a => a.hash)),
+    ['#s55-05', '#s55-11', '#s55-27']);
+  await noOverflow();
+
+  await page.locator('header a[href="#home"]').click();
+  assert.equal(await page.locator('main .panel h2').first().innerText(), 'いま遊べる30の実験');
+  assert.equal(await page.locator('#progress-038-total').innerText(), '★ 1 / 30 テーマ');
+  assert.equal(await page.locator('#cards .card').count(), 30);
+  await page.locator('#cards a[href="#s55-01"]').click();
+  assert.equal(await page.locator('#progress-038-topic').getAttribute('data-earned'), 'true');
+  assert.deepEqual(await record.allTextContents(), ['2 倍', '320 kg', '4 倍']);
+  await page.locator('nav a[href="#home"]').click();
+  await page.locator('#cards').waitFor();
+  await page.locator('header .lab-brand').click();
+  await stage.waitFor();
+  assert.equal(new URL(page.url()).hash, '');
+  assert.equal(await choices.first().isVisible(), false, 'do not repeat the initial question');
+  if (width === 390) {
+    for (let i = 1; i <= 30; i++) {
+      const id = 's55-' + String(i).padStart(2, '0');
+      await page.goto(url + '#' + id);
+      await page.locator('#labflow[data-topic="' + id + '"]').waitFor();
+      await noOverflow();
+    }
+  }
+  assert.deepEqual(await page.evaluate(() => [{ ...localStorage }, { ...sessionStorage }]), [{ legacy: 'keep' }, {}]);
+  assert.deepEqual(errors, []);
+  await context.close();
+  console.log('PASS: ' + width + 'px stage, scale, predictions, stamps and navigation');
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.S55_CHROMIUM_EXECUTABLE || undefined });
+  try {
+    for (const [width, height] of [[390, 844], [768, 1024], [1280, 800]]) await check(browser, width, height);
+  } finally {
+    await browser.close();
+  }
+})().catch(e => { console.error(e); process.exitCode = 1; });

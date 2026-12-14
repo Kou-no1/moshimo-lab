@@ -13,7 +13,7 @@ async function run(){
    const page=await context.newPage(),errors=[],external=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});
-   await page.goto(url,{waitUntil:'load'});
+   await page.goto(url+'#home',{waitUntil:'load'});
    const storage=()=>page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));
    const originalStorage=await storage();
    const home=async()=>{await page.locator('nav a[href="#home"]').click();await page.locator('#progress-038-total').waitFor();};

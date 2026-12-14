@@ -12,20 +12,26 @@ async function run() {
       page.on('pageerror', e=>errors.push(e.message));
       page.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/'))failedAssets.push(r.url());});
       page.on('request',r=>{if(/\/assets\/banner\/.*(?:webm|mp4|part[12])$/.test(r.url()))videoRequests.push(r.url());});
-      await page.goto(url,{waitUntil:'load'});
+      await page.goto(url+'#teachers',{waitUntil:'load'});
       const cards=page.locator('#cards .card'), count=page.locator('#topic-count');
       const category=k=>page.locator('button[data-filter="category"][data-value="'+k+'"]');
       const advanced=page.locator('#topic-advanced'), query=page.locator('#topic-query');
-      await count.waitFor();
-      assert.equal(await cards.count(),30);
       assert.equal(await page.locator('.cinema-hero').count(),1);
       await page.waitForFunction(()=>document.querySelector('.cinema-poster')?.naturalWidth>0);
-      assert.equal(await advanced.evaluate(e=>e.open),false);
-      assert.equal(await category('all').getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('.cinema-steps > div').count(),3);
+      const model=await page.locator('.cinema-model').innerText();
+      assert.ok(model.includes('質量 = 40 × 倍率³ kg')&&model.includes('身長1.5m・質量40kg')&&model.includes('骨の負担の倍率'));
       assert.equal(videoRequests.length,0,'reduced-motion should not download video automatically');
       const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'horizontal overflow at '+width);
       await noOverflow();
       await page.locator('.cinema-start').click();
+      await count.waitFor();
+      assert.equal(new URL(page.url()).hash,'#home');
+      assert.equal(await page.locator('.cinema-hero,.cinema-steps').count(),0);
+      assert.equal(await cards.count(),30);
+      assert.equal(await advanced.evaluate(e=>e.open),false);
+      assert.equal(await category('all').getAttribute('aria-pressed'),'true');
+      await noOverflow();
       assert.equal(await page.evaluate(()=>document.activeElement.tagName),'H2');
       for(const [key,n] of [['space',7],['life',7],['body',9],['nature',4],['physics',3],['all',30]]) {
         await category(key).click();
@@ -323,7 +329,7 @@ async function run() {
       await context.close();
     }
     const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
-    await page.goto(url,{waitUntil:'load'});
+    await page.goto(url+'#teachers',{waitUntil:'load'});
     await page.locator('.cinema-controls').click();
     await page.waitForFunction(()=>{const v=document.querySelector('.cinema-hero video');return v&&!v.hidden&&!v.paused&&v.readyState>=2},{},{timeout:30000});
     const meta=await page.locator('.cinema-hero video').evaluate(v=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration}));
@@ -332,7 +338,7 @@ async function run() {
     assert.ok(await page.locator('.cinema-hero video').evaluate(v=>v.paused));
     console.log('PASS: desktop banner metadata, manual play and pause');
     await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.evaluate(()=>location.hash='#s55-02');
+    await page.locator('.cinema-try').click();
     await page.locator('#model-jump-play').waitFor({state:'visible'});
     await page.locator('#values button').first().click();
     await page.locator('#model-jump-play').click();

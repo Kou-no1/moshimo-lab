@@ -1,5 +1,42 @@
-/* S55 v0.2.3 — only home; no persistence or external requests. */
-(function(g){'use strict';let dispose=()=>{};const base='assets/banner/moshimo_lab_banner_';function mount({root,items}){dispose();const old=root.querySelector('.hero');if(!old||!root.querySelector('#cards'))return;const hero=document.createElement('section');hero.className='cinema-hero';hero.setAttribute('aria-labelledby','cinema-title');hero.innerHTML='<img class="cinema-media cinema-poster" src="'+base+'poster.webp" alt="" fetchpriority="high"><video class="cinema-media" muted playsinline loop preload="none" aria-hidden="true" hidden></video><div class="cinema-copy"><p class="cinema-eyebrow">MOSHIMO SCIENCE LAB</p><h1 id="cinema-title">空想を、<span>科学で解き明かせ。</span></h1><p>もしも世界が変わったら？ 宇宙も、深海も、小さな生き物の世界も。予想して、条件を変えて、科学のしくみを発見しよう。</p><div class="cinema-actions"><button type="button" class="cinema-start">実験を探す →</button><a class="button cinema-try" href="#s55-02">月でジャンプしてみる</a></div><div class="cinema-stats"><span><strong>'+items.length+'</strong> の実験</span><span>無料・登録不要</span><span>予想・実験・考察</span></div></div><button type="button" class="cinema-controls" hidden>動画を再生</button>';old.replaceWith(hero);const steps=document.createElement('section');steps.className='cinema-steps';steps.setAttribute('aria-label','実験の進め方');steps.innerHTML='<div><b>01 / PREDICT</b><strong>予想する</strong><small>もしも？を考えよう</small></div><div><b>02 / EXPERIMENT</b><strong>実験する</strong><small>条件を動かしてみよう</small></div><div><b>03 / DISCOVER</b><strong>発見する</strong><small>科学の理由を考えよう</small></div>';hero.after(steps);const cards=root.querySelector('#cards'),panel=cards.closest('.panel'),heading=panel?.querySelector('h2');if(heading)heading.tabIndex=-1;hero.querySelector('.cinema-start').onclick=()=>{(heading||cards).scrollIntoView({block:'start',behavior:'auto'});heading?.focus({preventScroll:true})};const video=hero.querySelector('video'),poster=hero.querySelector('img'),toggle=hero.querySelector('.cinema-controls'),mobile=matchMedia('(max-width:640px)'),motion=matchMedia('(prefers-reduced-motion: reduce)');let stopped=false, mode=null, objectURL=null, controller=null, attempt=0, busy=false;video.muted=true;video.defaultMuted=true;
+/* S55 v0.4.0 — introduction for teachers and families. */
+(function(g){
+'use strict';
+let dispose=()=>{};
+const base='assets/banner/moshimo_lab_banner_';
+function mount({root,items}){
+  dispose();
+  const hero=document.createElement('section');
+  hero.className='cinema-hero';
+  hero.setAttribute('aria-labelledby','cinema-title');
+  hero.innerHTML='<img class="cinema-media cinema-poster" src="'+base+'poster.webp" alt="" fetchpriority="high">'
+    +'<video class="cinema-media" muted playsinline loop preload="none" aria-hidden="true" hidden></video>'
+    +'<div class="cinema-copy"><p class="cinema-eyebrow">先生・保護者の方へ</p>'
+    +'<h1 id="cinema-title">空想を、<span>科学で解き明かせ。</span></h1>'
+    +'<p>もしも世界が変わったら？ 宇宙も、深海も、小さな生き物の世界も。予想して、条件を変えて、科学のしくみを発見しよう。</p>'
+    +'<div class="cinema-actions"><a class="button cinema-start" href="#home">実験を探す →</a><a class="button cinema-try" href="#s55-02">月でジャンプしてみる</a></div>'
+    +'<div class="cinema-stats"><span><strong>'+items.length+'</strong> の実験</span><span>無料・登録不要</span><span>予想・実験・考察</span></div></div>'
+    +'<button type="button" class="cinema-controls" hidden>動画を再生</button>';
+  const steps=document.createElement('section');
+  steps.className='cinema-steps';
+  steps.setAttribute('aria-label','実験の進め方');
+  steps.innerHTML='<div><b>01 / PREDICT</b><strong>予想する</strong><small>もしも？を考えよう</small></div>'
+    +'<div><b>02 / EXPERIMENT</b><strong>実験する</strong><small>条件を動かしてみよう</small></div>'
+    +'<div><b>03 / DISCOVER</b><strong>発見する</strong><small>科学の理由を考えよう</small></div>';
+  const item=items.find(a=>a.id==='s55-01');
+  const model=document.createElement('section');
+  model.className='panel cinema-model';
+  model.innerHTML='<h2></h2><p></p><ul><li></li>'
+    +'<li>骨の断面積の倍率 = 身長の倍率²</li>'
+    +'<li>骨の負担の倍率 = 質量の倍率 ÷ 骨の断面積の倍率</li></ul>'
+    +'<p>「ささえきれない！」は、身長が10倍になったときの骨への負担に注目するための演出です。</p>'
+    +'<a class="button" href="#s55-01">実験と参考資料を見る →</a>';
+  model.querySelector('h2').textContent=item.title;
+  model.querySelector('p').textContent=item.limit;
+  model.querySelector('li').textContent=item.formula;
+  const footer=document.createElement('footer');
+  footer.textContent='まなびたね ｜ もしも科学ラボ　モデル教材先行版 0.4.0';
+  root.replaceChildren(hero,steps,model,footer);
+  const video=hero.querySelector('video'),poster=hero.querySelector('img'),toggle=hero.querySelector('.cinema-controls'),mobile=matchMedia('(max-width:640px)'),motion=matchMedia('(prefers-reduced-motion: reduce)');let stopped=false, mode=null, objectURL=null, controller=null, attempt=0, busy=false;video.muted=true;video.defaultMuted=true;
 function label(){toggle.textContent=busy?'読み込みを中止':!video.hidden&&!video.paused?'動画を一時停止':'動画を再生'}
 function cancel(){attempt++;controller?.abort();controller=null;busy=false;video.pause();label()}
 function clear(){video.pause();video.hidden=true;video.removeAttribute('src');video.replaceChildren();video.load();if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}mode=null}

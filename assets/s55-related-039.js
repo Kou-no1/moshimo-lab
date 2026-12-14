@@ -530,13 +530,13 @@ function recommendations(item,items){
 function element(doc,tag,cls,value){
  const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;
 }
-function mount(root,item,items,{pictures={},progressMarkup}={}){
+function mount(root,item,items,{pictures={},progressMarkup,container,heading='つながる科学ラボ'}={}){
  if(!root||root.querySelector('#related-039'))return false;
- const reason=root.querySelector('.labflow-3'),related=recommendations(item,items);
+ const reason=container||root.querySelector('.labflow-3'),related=recommendations(item,items);
  if(!reason||!related.length)return false;
  const doc=root.ownerDocument,section=element(doc,'section','related039');
  section.id='related-039';section.dataset.topic=item.id;section.setAttribute('aria-labelledby','related-039-title');
- const title=element(doc,'h3','','つながる科学ラボ');title.id='related-039-title';
+ const title=element(doc,'h3','',heading);title.id='related-039-title';
  const grid=element(doc,'div','related039-grid');grid.setAttribute('role','list');
  for(const entry of related){
    const tile=element(doc,'div','related039-tile');tile.setAttribute('role','listitem');

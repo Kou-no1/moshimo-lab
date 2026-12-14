@@ -251,7 +251,7 @@ async function browserContext(browser, width) {
   page.on('request', request => {
     if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== origin) externalRequests.push(request.url());
   });
-  await page.goto(url, { waitUntil: 'load' });
+  await page.goto(url+'#home', { waitUntil: 'load' });
   const readStorage = () => page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
   const initialStorage = await readStorage();
   return {

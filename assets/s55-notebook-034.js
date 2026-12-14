@@ -84,11 +84,10 @@
 
   const sessionStore = createStore();
 
-  function mount({root, item, getSnapshot} = {}) {
+  function mount({root, item, getSnapshot, panel} = {}) {
     if (!root || !item || !validTopic(item.id) || typeof getSnapshot !== 'function' ||
         root.querySelector('#notebook-034')) return false;
-    const controls = root.querySelector('#values') || root.querySelector('#axes');
-    const panel = controls?.closest('section.panel');
+    panel ??= root.querySelector('#values, #axes')?.closest('section.panel');
     const doc = root.ownerDocument;
     if (!panel || !doc) return false;
 
