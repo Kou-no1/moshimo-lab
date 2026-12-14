@@ -29,7 +29,7 @@ function mount(root,item){
     const label=doc.createElement('p');label.className='labflow-photo-note';label.textContent='AI生成イメージ';header.after(label);
     figure.classList.add('labflow-fullphoto');
     const sourceHeading=[...reason.querySelectorAll('h3')].find(h=>h.textContent==='参考資料');
-    if(sourceHeading)sourceHeading.before(figure);else reason.append(figure);
+    if(sourceHeading)sourceHeading.before(figure);else tryPanel.append(figure);
   }
   const question=predict.querySelector('h3');if(question)question.classList.add('labflow-prompt');
   const action=doc.createElement('button');action.type='button';action.className='button primary labflow-next';action.textContent='条件を変えて試す →';

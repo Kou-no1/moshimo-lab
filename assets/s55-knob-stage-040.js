@@ -111,9 +111,9 @@ function icon(shape) {
 }
 
 const meters = [
-  ['mass', '質量', 'massRatio', '<circle cx="12" cy="5.5" r="3"/><path d="M7 9h10l4 12H3Z"/>'],
-  ['area', '骨の断面', 'area', '<path d="M15 4a3 3 0 0 1 5.7 1.3 3 3 0 0 1-3.7 4.5L10 17a3 3 0 0 1-4.5 3.7A3 3 0 1 1 7 15l7.2-7.2A3 3 0 0 1 15 4Z"/>'],
-  ['load', '骨の負担', 'load', '<path d="M13 2 4 14h7l-1 8 10-13h-8Z"/>']
+  ['mass', '重さ', 'massRatio', '<circle cx="12" cy="5.5" r="3"/><path d="M7 9h10l4 12H3Z"/>'],
+  ['area', '骨の強さ', 'area', '<path d="M15 4a3 3 0 0 1 5.7 1.3 3 3 0 0 1-3.7 4.5L10 17a3 3 0 0 1-4.5 3.7A3 3 0 1 1 7 15l7.2-7.2A3 3 0 0 1 15 4Z"/>'],
+  ['load', '骨のつらさ', 'load', '<path d="M13 2 4 14h7l-1 8 10-13h-8Z"/>']
 ];
 
 function cubes() {
@@ -148,7 +148,7 @@ function mount({root, item, items, pictures, notebookSnapshot}) {
   root.innerHTML = `
     <section id="knob-stage-040" aria-labelledby="knob-040-title">
       <div class="k40-heading">
-        <p>空想を、科学で解き明かせ。</p>
+        <p>もしもを、科学でためそう。</p>
         <h1 id="knob-040-title">人間が身長<em>${max.height}m</em>になったら？</h1>
       </div>
       <div class="k40-lab">
@@ -162,10 +162,9 @@ function mount({root, item, items, pictures, notebookSnapshot}) {
           </div>
           <div class="k40-meters" aria-live="polite" aria-atomic="true">
             ${meters.map(([key,label,,picture])=>`
-              <div class="k40-meter k40-${key}">
+              <div class="k40-meter k40-${key}" role="group" aria-label="${label}">
                 <span>${icon(picture)}${label}</span><strong id="knob-040-${key}"></strong>
                 <div class="k40-track" aria-hidden="true"><div></div></div>
-                <small>最大${limits[key]}倍</small>
               </div>`).join('')}
           </div>
           <strong class="k40-alert" role="status" hidden>ささえきれない！</strong>
@@ -180,7 +179,7 @@ function mount({root, item, items, pictures, notebookSnapshot}) {
               <div role="group" id="knob-040-choices" aria-labelledby="knob-040-question"></div>
             </div>
             <div class="k40-compare" hidden>
-              <strong>身長が2倍のときの質量</strong>
+              <strong>2倍のときの重さ</strong>
               <div class="k40-pair">
                 <button type="button" id="knob-040-retry">予想する</button>
                 <span class="k40-guess">予想 <b></b></span>
@@ -193,7 +192,7 @@ function mount({root, item, items, pictures, notebookSnapshot}) {
           </div>
           <div class="k40-knob">
             <div class="k40-setting">
-              <label for="knob-040-slider">${ruler}身長の倍率</label>
+              <label for="knob-040-slider">${ruler}身長</label>
               <output for="knob-040-slider"></output>
             </div>
             <div class="k40-rail">
@@ -202,7 +201,7 @@ function mount({root, item, items, pictures, notebookSnapshot}) {
               <div class="k40-ticks">${item.values.map(r=>`<button type="button" aria-label="身長${r}倍">${r}倍</button>`).join('')}</div>
             </div>
           </div>
-          <div class="k40-foot"><span>単純なモデル</span><span class="k40-kg"></span></div>
+          <div class="k40-foot"><span>かんたんな計算</span><span class="k40-kg"></span></div>
         </div>
       </div>
     </section>
@@ -211,14 +210,11 @@ function mount({root, item, items, pictures, notebookSnapshot}) {
       <details id="knob-040-reason">
         <summary>${bulb}理由を知る</summary>
         <div class="k40-explain">
-          <p class="k40-why"></p><p class="k40-formula"></p>
-          <p>骨の断面積の倍率 ＝ 身長の倍率²<br>骨の負担の倍率 ＝ 質量の倍率 ÷ 骨の断面積の倍率</p>
-          <p class="k40-limit"></p>
-          <h3>参考資料</h3><div class="k40-sources"></div>
+          ${item.reasons.map(text=>`<p>${text}</p>`).join('')}
         </div>
       </details>
       <details id="knob-040-notebook"><summary>${book}くらべるノート</summary></details>
-      <p class="k40-clay">粘土で小さい球と、直径2倍の球を作って、重さをくらべよう</p>
+      <p class="k40-clay">粘土の球を2つ作って、重さをくらべよう</p>
     </div>`;
 
   const stage = find('#knob-stage-040');
@@ -233,17 +229,6 @@ function mount({root, item, items, pictures, notebookSnapshot}) {
   const choices = find('#knob-040-choices');
   const scene = find('.k40-scene');
   find('#knob-040-question').textContent = item.question.replace('何倍？', '？');
-  find('.k40-why').textContent = item.why;
-  find('.k40-formula').textContent = item.formula;
-  find('.k40-limit').textContent = item.limit;
-  for (const [name,url] of item.sources) {
-    const link = document.createElement('a');
-    link.textContent = name;
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    find('.k40-sources').append(link);
-  }
   progress.mountTopic(root,item,{flow:find('.k40-explain'),reason});
   g.S55_NOTEBOOK_034?.mount({root,item,panel:find('#knob-040-notebook'),
     getSnapshot:()=>notebookSnapshot(item,item.values[session.index])});
@@ -260,7 +245,7 @@ function mount({root, item, items, pictures, notebookSnapshot}) {
     const discovered = conditions.includes(String(result.r)) || count >= 2;
     find('.k40-outcome b').textContent = discovered ? result.massRatio+'倍' : '？';
     find('.k40-compare p').textContent = !count ? 'つまみを動かそう' :
-      !discovered ? '2倍でも試そう' : count < 2 ? 'ほかの倍率も試そう' : '';
+      !discovered ? '次は2倍！' : count < 2 ? '次は10倍！' : '';
     learn.hidden = count < 2;
     more.hidden = !count;
     find('.k40-found').hidden = count < 2;
@@ -274,7 +259,7 @@ function mount({root, item, items, pictures, notebookSnapshot}) {
     scene.setAttribute('aria-label', '木と家の間に立つ人の身長は'+d.height+'メートル。');
     scene.style.setProperty('--size', (75*d.height/max.height)+'%');
     find('.k40-height').textContent = d.height+' m';
-    find('.k40-kg').textContent = '質量 '+d.mass.toLocaleString('ja-JP')+' kg';
+    find('.k40-kg').textContent = '重さ '+d.mass.toLocaleString('ja-JP')+' kg';
     find('.k40-setting output').textContent = d.r+'倍';
     stage.style.setProperty('--position', (100*index/(item.values.length-1))+'%');
     ticks.forEach((button,i)=>button.setAttribute('aria-pressed', String(index===i)));

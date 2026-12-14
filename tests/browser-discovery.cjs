@@ -21,6 +21,8 @@ async function run() {
       assert.equal(await page.locator('.cinema-steps > div').count(),3);
       const model=await page.locator('.cinema-model').innerText();
       assert.ok(model.includes('質量 = 40 × 倍率³ kg')&&model.includes('身長1.5m・質量40kg')&&model.includes('骨の負担の倍率'));
+      const teacherSources=await page.locator('.cinema-sources a').evaluateAll(nodes=>nodes.map(a=>a.href));
+      assert.ok(model.includes('直径がその2倍')&&model.includes('強度を判定しない'));
       assert.equal(videoRequests.length,0,'reduced-motion should not download video automatically');
       const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'horizontal overflow at '+width);
       await noOverflow();
@@ -283,12 +285,17 @@ async function run() {
         if(t.hasPhoto){
           assert.equal(await predict.locator('.labflow-preview').count(),1);
           assert.equal(await predict.locator('.labphoto').count(),0);
-          assert.equal(await reason.locator('.labphoto img').count(),1);
-          assert.ok(await reason.locator('.labphoto img').getAttribute('alt'));
-          assert.ok((await reason.locator('.labphoto figcaption').innerText()).includes('AI生成イメージ'));
+          const photoPanel=t.id==='s55-01'?trial:reason;
+          assert.equal(await photoPanel.locator('.labphoto img').count(),1);
+          assert.ok(await photoPanel.locator('.labphoto img').getAttribute('alt'));
+          assert.ok((await photoPanel.locator('.labphoto figcaption').innerText()).includes('AI生成イメージ'));
         }
         const links=await reason.locator('a[href^="https://"]').evaluateAll(ns=>ns.map(n=>n.getAttribute('href')));
-        assert.ok(t.sources.every(s=>links.includes(s[1])));
+        if(t.id==='s55-01'){
+          assert.equal(links.length,0);
+          assert.ok(t.sources.every(s=>teacherSources.includes(s[1])));
+          assert.equal(await reason.locator(':scope > p').count(),3);
+        }else assert.ok(t.sources.every(s=>links.includes(s[1])));
         await flow.locator('[data-stage="1"]').click();
         assert.equal(await page.evaluate(()=>document.activeElement.textContent),t.title);
         for(let i=0;i<t.choices.length;i++){

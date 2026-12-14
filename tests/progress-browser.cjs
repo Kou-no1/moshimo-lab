@@ -31,9 +31,13 @@ async function run(){
    assert.ok(await earn.isDisabled());
    await page.locator('#values button').nth(0).click();
    await page.locator('#values button').nth(0).click();
-   assert.equal(await page.locator('[data-step="2"] .progress038-step-detail').innerText(),'1 / 5 条件を体験');
+   assert.equal(await page.evaluate(()=>S55_PROGRESS_038.get('s55-29').count),1);
+   assert.deepEqual(await page.locator('.progress038-step strong').allTextContents(),['予想する','ためす','理由を読む']);
+   const hint=page.locator('#progress-038-hint');
+   assert.equal(await hint.innerText(),'まず予想しよう。まちがえてもOK。');
    assert.equal(await done(),0);
    await page.locator('#choices button').first().click(); // intentionally incorrect
+   assert.equal(await hint.innerText(),'あと1つためそう。');
    assert.equal(await done(),1);assert.ok(await earn.isDisabled());
    await page.locator('#values button').nth(1).click();
    assert.equal(await done(),2);assert.ok(await earn.isEnabled());
@@ -41,7 +45,10 @@ async function run(){
    await page.locator('#labflow [data-stage="3"]').click();
    assert.equal(await state(),'false','scrolling to reason alone does not award a stamp');
    assert.ok(await earn.evaluate(n=>n.getBoundingClientRect().height>=44));
+   assert.equal(await hint.innerText(),'読んだら押そう。');
+   assert.equal(await earn.innerText(),'読んだ！ スタンプをもらう');
    await earn.focus();await page.keyboard.press('Enter');
+   assert.equal(await hint.innerText(),'スタンプゲット！ まだためせるよ。');
    assert.equal(await done(),3);assert.equal(await state(),'true');assert.ok(await earn.isDisabled());
    await page.locator('#values button').nth(2).click();
    assert.equal(await state(),'true');

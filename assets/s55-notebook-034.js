@@ -101,10 +101,9 @@
     section.id = 'notebook-034';
     section.setAttribute('aria-labelledby', 'notebook-034-title');
     section.dataset.topic = item.id;
-    const eyebrow = make('p', 'notebook034-eyebrow', '条件を変えて、発見を残そう');
     const heading = make('h3', '', 'くらべるノート');
     heading.id = 'notebook-034-title';
-    const help = make('p', 'notebook034-help', '今の結果を3つまで記録できます。条件を変えて、同じ項目どうしを見くらべよう。');
+    const help = make('p', 'notebook034-help', '3つまで記録して、くらべよう。');
     const save = make('button', 'notebook034-save', '今の結果を記録');
     save.id = 'notebook-034-save';
     save.type = 'button';
@@ -116,30 +115,28 @@
     const cards = make('div', 'notebook034-cards');
     cards.setAttribute('role', 'list');
     cards.setAttribute('aria-label', '記録した条件と結果');
-    const empty = make('p', 'notebook034-empty', 'まず1つ記録しよう。次に条件を変えて記録すると、違いが見つけやすくなるよ。');
+    const empty = make('p', 'notebook034-empty', 'まず1つ記録しよう。');
 
     const reflection = make('div', 'notebook034-reflection');
     const label = make('label', 'notebook034-note-label', '気づいたこと');
     label.htmlFor = 'notebook-034-note';
-    const hint = make('p', 'notebook034-hint', '「どの条件を変えた？」「何が変わった？」「変わらなかったことは？」を言葉にしてみよう。');
+    const hint = make('p', 'notebook034-hint', '何をかえたら、何がかわった？');
     hint.id = 'notebook-034-hint';
     const note = make('textarea', 'notebook034-note');
     note.id = 'notebook-034-note';
     note.rows = 4;
     note.maxLength = MAX_NOTE_LENGTH;
-    note.placeholder = '条件を変えると、結果は……';
     note.value = sessionStore.get(item.id).note;
-    const privacy = make('p', 'notebook034-privacy', '記録とメモは、このページを開いている間だけ残ります。一覧や別の実験から戻っても続けられますが、再読み込みやページを閉じると消えます。名前の入力は不要です。');
+    const privacy = make('p', 'notebook034-privacy', 'とじると消えるよ。');
     privacy.id = 'notebook-034-privacy';
     const counter = make('p', 'notebook034-counter');
     counter.id = 'notebook-034-counter';
     note.setAttribute('aria-describedby', 'notebook-034-hint notebook-034-counter notebook-034-privacy');
     save.setAttribute('aria-describedby', 'notebook-034-privacy');
     reflection.append(label, hint, note, counter);
-    section.append(eyebrow, heading, help, save, status, empty, cards, reflection, privacy);
+    section.append(heading, help, save, status, empty, cards, reflection, privacy);
     panel.append(section);
     const exportController = g.S55_NOTEBOOK_EXPORT_035?.mount({root: section, item, getState: () => sessionStore.get(item.id)});
-    if (exportController) privacy.textContent += ' 残したい記録は、印刷やテキスト保存で持ち帰れます。';
 
     function updateCounter() {
       counter.textContent = note.value.length + ' / ' + MAX_NOTE_LENGTH + ' 文字';
@@ -176,7 +173,7 @@
         remove.addEventListener('click', () => {
           if (!sessionStore.remove(item.id, entry.key)) return;
           renderRecords();
-          status.textContent = '記録 ' + letter + ' を外しました。新しい条件を記録できます。';
+          status.textContent = '記録 ' + letter + ' を外したよ。';
           save.focus({preventScroll: true});
         });
         top.append(title, remove);
@@ -196,19 +193,18 @@
       }
       const result = sessionStore.record(item.id, snapshot);
       if (result.status === 'invalid') {
-        status.textContent = '今の結果を読み取れませんでした。条件を選び直してから、もう一度記録してください。';
+        status.textContent = 'うまく記録できなかったよ。もう一度押してね。';
         return;
       }
       if (result.status === 'full') {
-        status.textContent = '記録は3つまでです。どれか1つを外してから、新しい条件を記録しよう。今ある記録は残っています。';
+        status.textContent = '記録は3つまで。1つ外してから記録しよう。';
         return;
       }
       renderRecords();
       const letter = labels[result.index];
-      const count = sessionStore.get(item.id).records.length;
       status.textContent = result.status === 'updated'
-        ? '同じ条件の記録 ' + letter + ' を今の結果に更新しました。'
-        : '記録 ' + letter + ' に残しました。' + (count < MAX_RECORDS ? '条件を変えて、もう一度記録してみよう。' : '3つの結果を見くらべよう。');
+        ? '記録 ' + letter + ' を更新したよ。'
+        : '記録 ' + letter + ' に残したよ。'
     });
     note.addEventListener('input', () => {
       sessionStore.setNote(item.id, note.value);
