@@ -74,17 +74,13 @@
     const downloadButton = make('button', 'notebook035-download', 'テキストで保存');
     downloadButton.id = 'notebook-035-download';
     downloadButton.type = 'button';
-    const hint = make('p', 'notebook035-hint');
-    hint.id = 'notebook-035-export-hint';
-    printButton.setAttribute('aria-describedby', hint.id);
-    downloadButton.setAttribute('aria-describedby', hint.id);
     const status = make('p', 'notebook035-export-status');
     status.id = 'notebook-035-export-status';
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     status.setAttribute('aria-atomic', 'true');
     actions.append(printButton, downloadButton);
-    box.append(actions, hint, status);
+    box.append(actions, status);
     root.append(box);
     let disposed = false;
     let cleanupPrint = null;
@@ -108,9 +104,6 @@
       const enabled = hasContent(readState());
       printButton.disabled = !enabled;
       downloadButton.disabled = !enabled;
-      hint.textContent = enabled
-        ? '今の記録とメモを、モデルの仮定・式・出典と一緒にまとめます。'
-        : '結果を1つ記録するか、気づいたことを書くと、保存や印刷ができます。';
     }
 
     function appendPairs(parent, values, className) {
@@ -172,7 +165,7 @@
       const state = readState();
       if (disposed || !hasContent(state)) { update(); return; }
       if (typeof view.print !== 'function') {
-        status.textContent = 'このブラウザでは印刷を開けません。テキスト保存をご利用ください。';
+        status.textContent = 'テキストで保存してね。';
         return;
       }
       cleanupPrint?.();
@@ -203,10 +196,10 @@
       doc.body.classList.add('notebook035-printing');
       try {
         view.print();
-        status.textContent = '印刷画面を開きました。印刷を取りやめても、記録は残ります。';
+        status.textContent = '印刷画面を開いたよ。';
       } catch (_) {
         finish();
-        status.textContent = '印刷画面を開けませんでした。テキスト保存も利用できます。';
+        status.textContent = '印刷できないときは、テキストで保存してね。';
       }
     });
 
@@ -227,9 +220,9 @@
         link.hidden = true;
         doc.body.append(link);
         link.click();
-        status.textContent = 'テキストファイルの保存を開始しました。保存先はブラウザで確認できます。';
+        status.textContent = '保存を始めたよ。';
       } catch (_) {
-        status.textContent = 'テキスト保存を開始できませんでした。印刷・PDF保存も利用できます。';
+        status.textContent = '保存できないときは、印刷をためしてね。';
       } finally {
         link?.remove();
         if (objectUrl) {

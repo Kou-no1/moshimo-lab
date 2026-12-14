@@ -29,8 +29,8 @@ function render(d){
   const aria=(human?'身長':'半径')+'の比較。基準 '+fmt(ref)+unit+'、選んだ条件 '+fmt(value)+unit+'。同じ縮尺。';
   const grid=human?
     card('身長',fmt(d.r)+' 倍',fmt(d.height)+' m')+
-    card('骨の断面積',fmt(d.area)+' 倍','長さの倍率の2乗')+
-    card('質量',fmt(d.massRatio)+' 倍',fmt(d.mass,0)+' kg'):
+    card('骨の強さ',fmt(d.area)+' 倍','')+
+    card('重さ',fmt(d.massRatio)+' 倍',fmt(d.mass,0)+' kg'):
     card('半径',fmt(d.r)+' 倍','長さの倍率')+
     card('質量',fmt(d.massRatio)+' 倍','半径の倍率の3乗')+
     card('地表の重力加速度',fmt(d.gravityRatio)+' 倍','同じ平均密度の場合');
@@ -39,7 +39,7 @@ function render(d){
     +'<div class="scale026-compare" role="img" aria-label="'+aria+'"><div class="scale026-stage '+d.kind+'">'+lane(d.kind,d.reference)+lane(d.kind,d.chosen)+'</div>'
     +'<div class="scale026-labels"><div>基準<strong>'+fmt(ref)+unit+'</strong></div><div>選んだ条件<strong>'+fmt(value)+unit+'</strong></div></div></div>'
     +'<h4>基準を1としたとき</h4><div class="scale026-stats" role="status">'+grid+'</div>'
-    +'<p class="model025-sub">'+(human?'同じ体形・密度の相似模型です。骨の断面積は2乗、質量は3乗で変わります。人体の骨の強さや生存を判定する模型ではありません。':'球形・同じ平均密度・回転なしの架空の惑星模型です。丸の直径は半径の倍率に比例しています。現実の惑星の予測ではありません。')+'</p>';
+    +'<p class="model025-sub">'+(human?'かんたんな計算':'球形・同じ平均密度・回転なしの架空の惑星模型です。丸の直径は半径の倍率に比例しています。現実の惑星の予測ではありません。')+'</p>';
 }
 function draw(root,item,r){
   const d=scaleData(item,r);if(!d)return;

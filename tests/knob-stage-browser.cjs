@@ -65,6 +65,10 @@ async function check(browser, width, height) {
   assert.equal(await slider.inputValue(), '0');
   assert.equal(await choices.count(), 3);
   assert.deepEqual(await readings(), ['1倍', '1倍', '1倍']);
+  assert.equal(await stage.locator('#knob-040-question').innerText(), '身長が2倍になると、重さは？');
+  assert.deepEqual(await stage.locator('.k40-meter span').allTextContents(), ['重さ','骨の強さ','骨のつらさ']);
+  assert.deepEqual(await stage.locator('.k40-meter').evaluateAll(nodes => nodes.map(n=>n.getAttribute('aria-label'))), ['重さ','骨の強さ','骨のつらさ']);
+  assert.equal(await stage.locator('.k40-meter small').count(),0);
   await checkMeters(0.1, 0.1, 10);
   await checkFigure();
   assert.equal(await page.locator('header a').count(), 3);
@@ -101,7 +105,7 @@ async function check(browser, width, height) {
     await page.mouse.move(box.x + box.width - 24, y, {steps: 16});
     await page.mouse.up();
     assert.deepEqual(await readings(), ['1000倍', '100倍', '10倍']);
-    assert.equal(await page.locator('[data-step="2"] .progress038-step-detail').textContent(), '1 / 5 条件を体験',
+    assert.equal(await page.evaluate(() => S55_PROGRESS_038.get('s55-01').count), 1,
       'do not count positions traversed in a single drag');
     await page.reload();
     await stage.waitFor();
@@ -112,6 +116,7 @@ async function check(browser, width, height) {
   await slider.tap({ position: { x: track.width - 4, y: track.height / 2 } });
   assert.deepEqual(await readings(), ['1000倍', '100倍', '10倍']);
   assert.ok(await stage.getByText('ささえきれない！', { exact: true }).isVisible());
+  assert.equal(await stage.locator('.k40-kg').innerText(), '重さ 40,000 kg');
   await checkMeters(100, 10, 100);
   await noOverflow();
   await checkFigure();
@@ -122,6 +127,12 @@ async function check(browser, width, height) {
   }, { w: base.width, h: base.height });
 
   await reason.click();
+  assert.deepEqual(await page.locator('.k40-explain p').allTextContents(), [
+    'たて・横・高さが、ぜんぶ2倍。重さは2×2×2＝8倍。',
+    '骨の強さは、切り口の広さで決まる。2×2＝4倍だけ。',
+    'だから大きくなるほど、骨がつらくなる。'
+  ]);
+  assert.equal(await page.locator('#progress-038-hint').innerText(),'あと1つためそう。');
   assert.ok(await earn.isDisabled(), 'the initial automatic 1x display does not count');
   await slider.tap({ position: { x: track.width / 4, y: track.height / 2 } });
   assert.deepEqual(await readings(), ['8倍', '4倍', '2倍']);
@@ -134,6 +145,8 @@ async function check(browser, width, height) {
   await earn.click();
   assert.ok(await earn.isDisabled());
   await page.locator('#knob-040-notebook > summary').click();
+  assert.equal(await page.locator('.notebook034-help').innerText(), '3つまで記録して、くらべよう。');
+  assert.equal(await page.locator('.notebook034-privacy').innerText(), 'とじると消えるよ。');
   await page.locator('#notebook-034-save').click();
   const record = page.locator('.notebook034-card dd');
   assert.deepEqual(await record.allTextContents(), ['2 倍', '320 kg', '4 倍']);

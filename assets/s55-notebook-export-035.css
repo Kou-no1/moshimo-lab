@@ -4,7 +4,6 @@
 .notebook035-actions button:enabled:hover{border-color:#006a78;background:#e4f2f5}
 .notebook035-actions button:disabled{background:#eef2f3;color:#647781;border-color:#bbcbd1;cursor:default}
 .notebook035-export-status{margin:8px 0;font-size:13px;line-height:1.7;color:#345569;min-height:1.7em}
-.notebook035-hint{font-size:13px;line-height:1.7;color:#345569;margin:8px 0}
 #notebook-035-print-sheet{display:none}
 @media(max-width:480px){.notebook035-actions{grid-template-columns:minmax(0,1fr);gap:8px}}
 

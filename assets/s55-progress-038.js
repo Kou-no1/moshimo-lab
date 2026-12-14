@@ -64,39 +64,36 @@ function mountTopic(root,item,{flow=root.querySelector('#labflow'),reason=root.q
   if(!flow||!reason)return false;
   const doc=root.ownerDocument,node=element(doc,'section','progress038-topic');
   node.id='progress-038-topic';node.setAttribute('aria-labelledby','progress-038-title');
-  const title=element(doc,'h3','','科学発見スタンプ');title.id='progress-038-title';
+  const title=element(doc,'h3','','発見スタンプ');title.id='progress-038-title';
   const status=element(doc,'p','progress038-status');status.id='progress-038-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');
   const steps=element(doc,'div','progress038-steps');
-  const stages=['予想に答える','異なる条件を2つ試す','理由を確かめる'].map((label,index)=>{
+  const stages=['予想する','ためす','理由を読む'].map((label,index)=>{
     const s=element(doc,'div','progress038-step');s.dataset.step=String(index+1);
     const icon=element(doc,'span','progress038-symbol');icon.setAttribute('aria-hidden','true');
     const text=element(doc,'strong','',label);
-    const detail=element(doc,'span','progress038-step-detail');
-    s.append(icon,text,detail);steps.append(s);return {s,icon,detail};
+    s.setAttribute('role','group');
+    s.append(icon,text);steps.append(s);return {s,icon,label};
   });
   node.append(title,status,steps);
   flow.after(node);
   const finish=element(doc,'div','progress038-finish');finish.id='progress-038-finish';
-  const finishTitle=element(doc,'h3','','今日の発見を残そう');
-  const hint=element(doc,'p','progress038-hint');hint.id='progress-038-hint';
-  const button=element(doc,'button','progress038-earn','理由を確かめた！ スタンプをもらう');button.type='button';button.id='progress-038-earn';
+  const hint=element(doc,'p','progress038-hint');hint.id='progress-038-hint';hint.setAttribute('role','status');
+  const button=element(doc,'button','progress038-earn');button.type='button';button.id='progress-038-earn';
   button.setAttribute('aria-describedby',hint.id);
-  const message=element(doc,'p','progress038-local','このページを開いている間の記録です。再読み込みやページを閉じると消えます。正解数・成績・理解度の評価ではありません。');
-  finish.append(finishTitle,hint,button,message);
+  finish.append(hint,button);
   const next=reason.querySelector('a[href="#home"]');if(next)next.before(finish);else reason.append(finish);
   function render(){
     const state=store.get(item.id);
     const completed=[state.predicted,state.count>=2,state.earned];
-    const details=[state.predicted?'回答した（正誤は問わない）':'まず予想してみよう',state.count+' / '+state.total+' 条件を体験',state.earned?'発見を記録した':'理由を読んだら自分で記録'];
-    stages.forEach(({s,icon,detail},i)=>{
+    stages.forEach(({s,icon,label},i)=>{
+      s.setAttribute('aria-label',label+(completed[i]?'、できた':'、まだ'));
       s.dataset.done=String(completed[i]);icon.textContent=completed[i]?'✓':String(i+1);
-      detail.textContent=details[i];
     });
     node.dataset.earned=String(state.earned);
-    status.textContent=state.earned?'★ 発見スタンプ獲得！':completed.filter(Boolean).length+' / 3 ステップ';
-    hint.textContent=state.earned?'このテーマの発見スタンプを獲得しました。条件はさらに試せます。':state.ready?'科学の理由や参考資料を確かめたら、下のボタンを押そう。':!state.predicted?'まず予想に答えよう。正解でなくても大丈夫。':'異なる条件をあと'+Math.max(0,2-state.count)+'つ試してみよう。';
+    status.textContent=completed.filter(Boolean).length+' / 3 ステップ';
+    hint.textContent=state.earned?'スタンプゲット！ まだためせるよ。':state.ready?'読んだら押そう。':!state.predicted?'まず予想しよう。まちがえてもOK。':'あと'+(2-state.count)+'つためそう。';
     button.disabled=!state.ready||state.earned;
-    button.textContent=state.earned?'★ 発見スタンプ獲得済み':'理由を確かめた！ スタンプをもらう';
+    button.textContent=state.earned?'★ 獲得済み':'読んだ！ スタンプをもらう';
   }
   button.addEventListener('click',()=>{if(store.complete(item.id))render();});
   active={id:item.id,node,render};render();return true;
@@ -108,10 +105,10 @@ function mountHome(root,items,categories=[]){
   const doc=root.ownerDocument,overall=store.summary(items.map(item=>item.id));
   const section=element(doc,'section','progress038-home');section.id='progress-038-home';section.setAttribute('aria-labelledby','progress-038-home-title');
   const label=element(doc,'p','progress038-eyebrow','MY DISCOVERIES');
-  const title=element(doc,'h3','','科学発見スタンプ');title.id='progress-038-home-title';
+  const title=element(doc,'h3','','発見スタンプ');title.id='progress-038-home-title';
   const count=element(doc,'p','progress038-overall','★ '+overall.earned+' / '+overall.total+' テーマ');count.id='progress-038-total';
   const bar=element(doc,'progress','progress038-bar');bar.max=overall.total||1;bar.value=overall.earned;bar.setAttribute('aria-label','発見スタンプの獲得数');
-  const ongoing=element(doc,'p','progress038-hint','体験中 '+overall.started+' テーマ。予想・条件比較・理由の確認でスタンプが増えるよ。');ongoing.id='progress-038-ongoing';
+  const ongoing=element(doc,'p','progress038-hint','体験中 '+overall.started+' テーマ');ongoing.id='progress-038-ongoing';
   const groups=element(doc,'div','progress038-groups');
   for(const category of categories.filter(c=>c.key!=='all')){
     const s=store.summary(category.ids);if(!s.total)continue;
@@ -119,8 +116,7 @@ function mountHome(root,items,categories=[]){
     const name=element(doc,'span','',category.label),result=element(doc,'strong','',s.earned+' / '+s.total);
     group.append(name,result);groups.append(group);
   }
-  const privacy=element(doc,'p','progress038-local','発見スタンプはこのページを開いている間だけ残ります。名前・アカウント・外部送信・自動保存はありません。');
-  section.append(label,title,count,bar,ongoing,groups,privacy);filters.before(section);return true;
+  section.append(label,title,count,bar,ongoing,groups);filters.before(section);return true;
 }
 g.S55_PROGRESS_038=Object.freeze({createStore,conditionKeys,configure,get:id=>store?.get(id),predict,observe,cardMarkup,mountTopic,mountHome});
 })(globalThis);
