@@ -171,7 +171,7 @@ async function check(browser, width, height) {
     for (let i = 1; i <= 30; i++) {
       const id = 's55-' + String(i).padStart(2, '0');
       await page.goto(url + '#' + id);
-      await page.locator('#labflow[data-topic="' + id + '"]').waitFor();
+      await page.locator(':is(#labflow,#knob-stage-040)[data-topic="' + id + '"]').waitFor();
       await noOverflow();
     }
   }

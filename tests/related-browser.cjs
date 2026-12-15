@@ -19,18 +19,25 @@ async function run(){
    const initial=await storage();
    const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);
    const links=()=>page.locator('#related-039 .related039-card');
-   const waitTopic=async id=>{await page.locator('#labflow[data-topic="'+id+'"]').waitFor();await page.locator('#related-039[data-topic="'+id+'"]').waitFor();};
+   const waitTopic=async id=>{
+    const view=id==='s55-28'||id==='s55-29'?'#knob-stage-040':'#labflow';
+    await page.locator(view+'[data-topic="'+id+'"]').waitFor();
+    await page.locator('#related-039[data-topic="'+id+'"]').waitFor({state:'attached'});
+   };
    await page.locator('#cards a[href="#s55-29"]').click();await waitTopic('s55-29');
    assert.equal(await links().count(),3);
-   await page.locator('#choices button').first().click();
-   await page.locator('#values button').first().click();await page.locator('#notebook-034-save').click();
-   await page.locator('#values button').nth(1).click();await page.locator('#notebook-034-save').click();
+   await page.locator('#knob-040-choices button').first().click();
+   await page.locator('.k40-ticks button').first().click();
+   await page.locator('#knob-040-notebook > summary').click();
+   await page.locator('#notebook-034-save').click();
+   await page.locator('.k40-ticks button').nth(1).click();await page.locator('#notebook-034-save').click();
    await page.locator('#notebook-034-note').fill('心臓の回数を比べた。');
+   await page.locator('.k40-learn').click();
    await page.locator('#progress-038-earn').click();
    const before=await page.locator('.notebook034-card').allTextContents();
    const target=links().first();
    assert.equal(await target.getAttribute('href'),'#s55-28');
-   assert.ok(await target.evaluate(n=>n.getBoundingClientRect().height>=44));
+   assert.ok(await target.evaluate(n=>n.getBoundingClientRect().height>=48));
    assert.ok(await target.locator('.related039-question').innerText());
    await noOverflow();
    if(process.env.S55_SCREENSHOT_DIR&&(width===390||width===1440)){
@@ -38,7 +45,8 @@ async function run(){
     await page.locator('#related-039').screenshot({path:path.join(process.env.S55_SCREENSHOT_DIR,'related-'+width+'.png'),animations:'disabled'});
    }
    await target.focus();await page.keyboard.press('Enter');await waitTopic('s55-28');
-   assert.equal(await page.locator('.labflow-1 h2').innerText(),'人間の血管を全部つなげたら？');
+   assert.equal(await page.locator('#knob-040-title').innerText(),'人間の血管を全部つなげたら？');
+   await page.locator('.k40-ticks button').first().click();
    assert.equal(await page.locator('.notebook034-card').count(),0);
    assert.equal(await page.locator('#notebook-034-note').inputValue(),'');
    assert.equal(await page.locator('#progress-038-topic').getAttribute('data-earned'),'false');
@@ -51,7 +59,7 @@ async function run(){
    await page.goBack();await waitTopic('s55-28');
    await page.goBack();await waitTopic('s55-29');
    assert.deepEqual(await page.locator('.notebook034-card').allTextContents(),before);
-   await page.locator('nav a[href="#home"]').click();
+   await page.locator('header a[href="#home"]').click();
    await page.locator('#progress-038-total').waitFor();
    assert.equal(await page.locator('#progress-038-total').innerText(),'★ 1 / 30 テーマ');
    assert.equal(await page.locator('#related-039').count(),0);

@@ -16,8 +16,8 @@ async function run(){
    await page.goto(url+'#home',{waitUntil:'load'});
    const storage=()=>page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));
    const originalStorage=await storage();
-   const home=async()=>{await page.locator('nav a[href="#home"]').click();await page.locator('#progress-038-total').waitFor();};
-   const topic=async id=>{await page.locator('#cards a[href="#'+id+'"]').click();await page.locator('#progress-038-topic').waitFor();};
+   const home=async()=>{await page.locator('header a[href="#home"]').click();await page.locator('#progress-038-total').waitFor();};
+   const topic=async id=>{await page.locator('#cards a[href="#'+id+'"]').click();await page.locator('#progress-038-topic').waitFor({state:'attached'});};
    const mark=id=>page.locator('#cards a[href="#'+id+'"] .progress038-card-mark');
    const state=()=>page.locator('#progress-038-topic').getAttribute('data-earned');
    const done=()=>page.locator('.progress038-step[data-done="true"]').count();
@@ -29,28 +29,32 @@ async function run(){
    await topic('s55-29');
    assert.equal(await done(),0);
    assert.ok(await earn.isDisabled());
-   await page.locator('#values button').nth(0).click();
-   await page.locator('#values button').nth(0).click();
+   await page.locator('.k40-ticks button').nth(0).click();
+   await page.locator('.k40-ticks button').nth(0).click();
    assert.equal(await page.evaluate(()=>S55_PROGRESS_038.get('s55-29').count),1);
+   await page.locator('#knob-040-reason > summary').click();
    assert.deepEqual(await page.locator('.progress038-step strong').allTextContents(),['予想する','ためす','理由を読む']);
    const hint=page.locator('#progress-038-hint');
    assert.equal(await hint.innerText(),'まず予想しよう。まちがえてもOK。');
    assert.equal(await done(),0);
-   await page.locator('#choices button').first().click(); // intentionally incorrect
+   await page.locator('#knob-040-retry').click();
+   await page.locator('#knob-040-choices button').first().click(); // intentionally incorrect
    assert.equal(await hint.innerText(),'あと1つためそう。');
    assert.equal(await done(),1);assert.ok(await earn.isDisabled());
-   await page.locator('#values button').nth(1).click();
+   await page.locator('.k40-ticks button').nth(1).click();
    assert.equal(await done(),2);assert.ok(await earn.isEnabled());
    assert.equal(await state(),'false');
-   await page.locator('#labflow [data-stage="3"]').click();
+   await page.locator('#knob-040-reason > summary').click();
+   await page.locator('.k40-learn').click();
+   assert.ok(await earn.isVisible());
    assert.equal(await state(),'false','scrolling to reason alone does not award a stamp');
-   assert.ok(await earn.evaluate(n=>n.getBoundingClientRect().height>=44));
+   assert.ok(await earn.evaluate(n=>n.getBoundingClientRect().height>=48));
    assert.equal(await hint.innerText(),'読んだら押そう。');
    assert.equal(await earn.innerText(),'読んだ！ スタンプをもらう');
    await earn.focus();await page.keyboard.press('Enter');
    assert.equal(await hint.innerText(),'スタンプゲット！ まだためせるよ。');
    assert.equal(await done(),3);assert.equal(await state(),'true');assert.ok(await earn.isDisabled());
-   await page.locator('#values button').nth(2).click();
+   await page.locator('.k40-ticks button').nth(2).click();
    assert.equal(await state(),'true');
    if(process.env.S55_SCREENSHOT_DIR&&width===390){
     fs.mkdirSync(process.env.S55_SCREENSHOT_DIR,{recursive:true});

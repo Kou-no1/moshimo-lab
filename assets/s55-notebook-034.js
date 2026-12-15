@@ -84,7 +84,7 @@
 
   const sessionStore = createStore();
 
-  function mount({root, item, getSnapshot, panel} = {}) {
+  function mount({root, item, getSnapshot, panel, displayRecord} = {}) {
     if (!root || !item || !validTopic(item.id) || typeof getSnapshot !== 'function' ||
         root.querySelector('#notebook-034')) return false;
     panel ??= root.querySelector('#values, #axes')?.closest('section.panel');
@@ -177,8 +177,9 @@
           save.focus({preventScroll: true});
         });
         top.append(title, remove);
-        card.append(top, make('h5', 'notebook034-subtitle', '条件'), pairsList(entry.conditions, 'notebook034-conditions'),
-          make('h5', 'notebook034-subtitle', '結果'), pairsList(entry.rows, 'notebook034-results'));
+        const view = displayRecord ? displayRecord(entry) : entry;
+        card.append(top, make('h5', 'notebook034-subtitle', '条件'), pairsList(view.conditions, 'notebook034-conditions'),
+          make('h5', 'notebook034-subtitle', '結果'), pairsList(view.rows, 'notebook034-results'));
         cards.append(card);
       });
       exportController?.update();

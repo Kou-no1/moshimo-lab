@@ -545,7 +545,8 @@ function mount(root,item,items,{pictures={},progressMarkup,container,heading='�
    if(typeof pic==='string'&&/^data:image\/(?:webp|png|jpeg);base64,/.test(pic)){
      const img=element(doc,'img','related039-image');img.src=pic;img.alt='';img.width=1279;img.height=720;img.loading='lazy';img.decoding='async';a.append(img);
    }else{
-     const visual=element(doc,'div','related039-visual',entry.topic.visual||'科学実験');visual.setAttribute('aria-hidden','true');a.append(visual);
+     const label = container && item.kid ? entry.topic.kid?.label : null;
+     const visual=element(doc,'div','related039-visual',label||entry.topic.visual||'科学実験');visual.setAttribute('aria-hidden','true');a.append(visual);
    }
    const body=element(doc,'div','related039-body');
    body.append(element(doc,'span','related039-concept',entry.concept),element(doc,'strong','related039-name',entry.topic.title),element(doc,'p','related039-question',entry.question));
