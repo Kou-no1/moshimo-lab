@@ -1,0 +1,145 @@
+/* B compares the existing model artwork inside the fixed-height knob stage. */
+.k42-scene :is(.eye-demo, .drop-demo, .ice-model, .sun-model, .flight-model, .lightning-model) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-width: none;
+  border: 0;
+  margin: 0;
+  border-radius: 0;
+}
+.k42-scene[data-diagram="s55-05"] {
+  background: linear-gradient(#102d41a8, #0d2738d4), var(--photo) center/cover;
+}
+.k42-scene .scale026-stage {
+  position: absolute;
+  inset: 42px 8% 35px;
+  height: auto;
+  grid-template-rows: minmax(0, 1fr);
+}
+.k42-scene .scale026-lane { border-color: white; }
+.k42-scene .scale026-lane b { top: calc(100% + 6px); }
+.k42-scene .scale026-lane .scale026-object.human {
+  color: #97ebff;
+  filter: drop-shadow(0 1px 3px #082644);
+}
+.k42-scene .scale026-lane:last-child .scale026-object.human { color: #ffdd67; }
+
+.k42-scene[data-diagram="s55-07"] {
+  background: linear-gradient(90deg, #0c213e8c, transparent 40% 60%, #0c213e8c), var(--photo) center/cover;
+}
+.k42-wings {
+  position: absolute;
+  inset: 48px 0 39px;
+  display: flex;
+  justify-content: space-between;
+}
+.k42-wings .lift028-lane { position: relative; width: 30%; height: 100%; filter: drop-shadow(0 1px 3px #082644); }
+.k42-wings .lift028-arrow { width: clamp(20px, 8cqw, 40px); }
+.k42-wings .lift028-lane:is(.up, .down) b {
+  position: absolute;
+  top: calc(100% + 4px);
+  background: #0e2945ed;
+  border-radius: 12px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+.k42-wings .lift028-lane.down b { bottom: auto; }
+.k42-wings .up b { color: #adf6ff; }
+.k42-wings .down b { color: #ffda91; }
+.k42-scene .ice-model { background: #eef6fa; }
+.k42-scene .sun-model { background: #122b44; }
+.k42-scene .sun-model text { font-size: 15px; font-weight: 700; }
+.k42-scene .sun-model circle:last-child { filter: drop-shadow(0 0 5px #fff6a4); }
+
+.k42-scene[data-diagram="s55-11"] {
+  background: linear-gradient(90deg, #082436ed, #0b324833 55%, transparent), var(--photo) center/cover;
+}
+.k42-ranking {
+  position: absolute;
+  inset: 0 auto 0 7%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  text-shadow: 0 2px 4px #102b44;
+}
+.k42-ranking strong {
+  font-size: clamp(50px, 33cqh, 90px);
+  color: #ffe58c;
+  line-height: 1;
+}
+.k42-ranking b:last-child { color: #ffe58c; font-size: 1.2em; }
+
+.k42-scene .eye-demo { justify-items: end; padding: 30px 7% 0 0; }
+.k42-scene .eye-demo::before {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 0;
+  background: var(--photo) center/cover;
+  mask-image: linear-gradient(to right, black 70%, transparent);
+}
+.k42-scene .dim::before { filter: brightness(.62); }
+.k42-scene .dark::before { filter: brightness(.32); }
+.k42-scene .dark .iris { filter: brightness(.65); }
+.k42-scene .iris {
+  width: min(36cqw, 75cqh);
+  height: min(27cqw, 56cqh);
+}
+.k42-scene .pupil { height: 100%; width: 60%; }
+.k42-scene .bright .pupil { width: 12%; }
+.k42-scene .k42-reflect .pupil {
+  background: radial-gradient(ellipse, #e4ffbb 5%, #9cb85b 47%, #172819 76%);
+}
+.k42-scene .orbit.attached .surface-model {
+  inset: 0 auto 0 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--photo) center/cover;
+}
+.k42-scene .drop-demo .waterdrop {
+  width: min(18cqw, 34cqh);
+  height: min(18cqw, 34cqh);
+}
+.k42-scene .orbit.attached .waterdrop {
+  left: 74%;
+  top: 32%;
+  width: min(10cqw, 17cqh);
+  height: min(10cqw, 17cqh);
+  border-radius: 50%;
+  opacity: .85;
+}
+.k42-scene .earth.attached .waterdrop { height: 42%; }
+.k42-scene .earth .lift028-arrow {
+  position: absolute;
+  left: 68%;
+  top: 37%;
+  width: 7%;
+  height: 41%;
+  background: #0c5982;
+}
+@keyframes k42-fall {
+  from { transform: translateY(-75%); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .k42-scene .earth .waterdrop { animation: k42-fall .58s ease-in; }
+}
+
+.k42-scene .lightning-model { background: #192d48; padding-top: 33px; }
+.k42-scene .lightning-model text { font-size: 21px; font-weight: 700; }
+.k42-scene .lightning-model path[stroke="#fff"] {
+  filter: drop-shadow(0 0 5px #b6fcff);
+  stroke-width: 6px;
+}
+.k42-scene .lightning-model + b {
+  position: absolute;
+  top: 8px;
+  left: 15px;
+  color: #ffdc88;
+  font-size: 1.2em;
+}
+.k42-scene .flight-model { background: #e7f3f8; }
+.k42-scene .flight-model text { font-weight: 800; font-size: 19px; }

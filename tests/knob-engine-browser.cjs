@@ -60,6 +60,7 @@ async function verify(browser, width, height) {
     await ticks.nth(first).tap();
     await ticks.nth(first).tap();
     assert.equal((await progress()).count,1);
+    assert.equal(await $('.k40-compare p').innerText(),'もう1つ ためそう');
     assert.ok(await earn.isDisabled());
     const diagrams = new Set();
     for (const i of (first===4?[4,3,2,1,0]:[0,1,2,3,4])) {

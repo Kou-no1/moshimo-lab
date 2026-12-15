@@ -1,4 +1,4 @@
-/* S55 v0.5.0 — introduction and model notes for teachers and families. */
+/* S55 v0.5.1 — introduction and model notes for teachers and families. */
 (function(g){
 'use strict';
 let dispose=()=>{};
@@ -9,11 +9,20 @@ const displayNotes={
   's55-02':'「とぶ速さ」は真上への初速度です。地球と月で同じ高さの目盛りを使います。',
   's55-03':'「地球の大きさ」は半径の倍率です。「地球の重さ」は質量、「引っぱる強さ」は地表の重力加速度を、それぞれ元の地球の何倍かで示します。',
   's55-04':'38.44万kmは384,400kmです。片道は約1.28秒、往復は約2.56秒です。',
+  's55-05':'「重さ」は質量、「皮ふの広さ」は体表面積を表します。どちらも身長1.5mのときを基準にしています。',
+  's55-07':'「持ち上げる力」は揚力（N）を9.81で割り、何kg分の重さに相当するかで示します。翼面積8m²、速さ15m/sでは864 N（約88kg分）で、体に働く重力588.6 N（60kg分）を上回ります。',
+  's55-08':'水面の高さは水槽の底から測ります。陸の氷が全部とけると100cm³の水が加わり、水深は5cmから5.5cmになります。水に浮く氷では5cmのままです。',
+  's55-09':'光の伝達時間は149,600,000km ÷ 299,792.458km/sで約499.01秒です。8分19秒（499秒）にはまだ光が届くため○、8分20秒（500秒）には最後の光が通り過ぎているため×と表示します。',
   's55-10':'「指先に のる重さ」は、水による圧力（ゲージ圧、Pa）× 0.0001 m² ÷ 9.81 で求めます。指先の面積を1 cm²とし、そこにかかる力を同じ重さの物体の質量（kg）に換算しています。「地上の何倍」は絶対圧（Pa）÷ 101,325 です。探査機や人の安全性を示す図ではありません。',
+  's55-11':'AとCでは、引く力はC（100 N）がA（1 N）を上回ります。自分に働く重力に対する比ではA（約50.97倍）がC（約0.51倍）を上回ります。',
   's55-13':'つまみは片道の所要時間に対する割合です。4分の1の時点で、距離の4分の1まで進んでいるわけではありません。現実に実現できる移動ではありません。',
   's55-14':'つまみは近くの時計の半径を選びます。「とても遠い」でも比較の基準となる無限遠とは別の位置です。',
   's55-19':'「kg分」は力（N）を9.81で割った値です。物体は外から支えて静止させる条件であり、クジラの形・実測値・安全性を示す模型ではありません。',
+  's55-21':'「目のおくの鏡」は網膜の奥の反射層です。明るいときは反射層の有無にかかわらず○、うす暗いときは反射層があれば○、なければ△、光がゼロならどちらも×です。○△×は見え方の目安で、視力の測定値ではない。',
+  's55-22':'「落ちない！」は、ISSの中で顔や周囲の物に対して水滴が下へ落ちにくい様子を指します。顔についているときと離れたときで、水滴の位置や形を比べられます。',
+  's55-23':'1から4の順に電荷のかたより、先行放電、経路の接続、帰還雷撃を示します。通り道A・Bは経路の異なる模式例です。',
   's55-24':'約42°の基準は太陽と正反対の方向（反太陽点）です。そこから主虹の赤い外縁までの角度を表します。太陽を直接見ないでください。',
+  's55-25':'「持ち上げる力」は揚力（8・10・12 kN）、「進む力」は推力（2・4・6 kN）です。上下の合力は揚力から重力10 kNを、前後の合力は推力から抗力4 kNを引いて求めます。「上がる」「下がる」は上下の合力が生む加速度の向きです。現在の移動方向は速度によって決まります。',
   's55-26':'矢印は加速度の向きです。「体重計の数字」は体重計が支える力（N）を9.81で割った値です。質量と重力は変わらず、実際の機器の安全性を判定する模型ではありません。',
   's55-28':'予想の8万kmは、つまみの5条件とは別に考える仮の長さです。どの選択肢も実測値や正常範囲ではありません。',
   's55-29':'模式図です。実際の心拍数は変化します。測定値・正常範囲・健康判定ではありません。'
@@ -44,8 +53,13 @@ function teacherDetails(item,photo){
     link.className='button';link.textContent=label;link.href=href;
     actions.append(link);
   }
-  add('h3','式');
-  add('p',item.formula).className='cinema-formula';
+  if(item.formula){
+    add('h3','式');
+    add('p',item.formula).className='cinema-formula';
+  }else{
+    add('h3','科学のしくみ');
+    add('p',item.intro);
+  }
   add('h3','子どもの画面の読み方');
   add('p',displayNotes[item.id]);
   if(['s55-13','s55-14','s55-26'].includes(item.id)){
@@ -54,6 +68,7 @@ function teacherDetails(item,photo){
   }
   add('h3','モデルの前提と注意');
   add('p',item.limit);
+  if(item.id==='s55-23'&&photo?.observe)add('p',photo.observe);
   if(item.kid.safety&&!item.limit.includes(item.kid.safety))add('p',item.kid.safety);
   add('h3',item.question);
   add('p',item.why);
@@ -120,7 +135,7 @@ function mount({root,items,selectedId,photoInfo}){
   model.querySelector('p').textContent=item.limit;
   model.querySelector('li').textContent=item.formula;
   const footer=document.createElement('footer');
-  footer.textContent='まなびたね ｜ もしも科学ラボ　モデル教材先行版 0.5.0';
+  footer.textContent='まなびたね ｜ もしも科学ラボ　モデル教材先行版 0.5.1';
   root.replaceChildren(hero,steps,model,guide,notes,footer);
   if(selected){
     selected.focus({preventScroll:true});

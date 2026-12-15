@@ -549,7 +549,8 @@ function mount(root,item,items,{pictures={},progressMarkup,container,heading='�
      const visual=element(doc,'div','related039-visual',label||entry.topic.visual||'科学実験');visual.setAttribute('aria-hidden','true');a.append(visual);
    }
    const body=element(doc,'div','related039-body');
-   body.append(element(doc,'span','related039-concept',entry.concept),element(doc,'strong','related039-name',entry.topic.title),element(doc,'p','related039-question',entry.question));
+   const question=container && item.id==='s55-11' && entry.id==='s55-01' ? entry.topic.kid.question : entry.question;
+   body.append(element(doc,'span','related039-concept',entry.concept),element(doc,'strong','related039-name',entry.topic.title),element(doc,'p','related039-question',question));
    if(typeof progressMarkup==='function'){
      const mark=progressMarkup(entry.topic);
      if(typeof mark==='string'&&mark){const wrap=element(doc,'span','related039-progress');wrap.innerHTML=mark;body.append(wrap);}

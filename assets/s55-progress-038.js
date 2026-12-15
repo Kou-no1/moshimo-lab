@@ -91,7 +91,7 @@ function mountTopic(root,item,{flow=root.querySelector('#labflow'),reason=root.q
     });
     node.dataset.earned=String(state.earned);
     status.textContent=completed.filter(Boolean).length+' / 3 ステップ';
-    hint.textContent=state.earned?'スタンプゲット！ まだためせるよ。':state.ready?'読んだら押そう。':!state.predicted?'まず予想しよう。まちがえてもOK。':'あと'+(2-state.count)+'つためそう。';
+    hint.textContent=state.earned?'スタンプゲット！ まだためせるよ。':state.ready?'読んだら押そう。':!state.predicted?'まず予想しよう。まちがえてもOK。':state.count===1?'もう1つ ためそう':'あと2つためそう。';
     button.disabled=!state.ready||state.earned;
     button.textContent=state.earned?'★ 獲得済み':'読んだ！ スタンプをもらう';
   }

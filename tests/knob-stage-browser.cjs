@@ -132,7 +132,7 @@ async function check(browser, width, height) {
     '骨の強さは、切り口の広さで決まる。2×2＝4倍だけ。',
     'だから大きくなるほど、骨がつらくなる。'
   ]);
-  assert.equal(await page.locator('#progress-038-hint').innerText(),'あと1つためそう。');
+  assert.equal(await page.locator('#progress-038-hint').innerText(),'もう1つ ためそう');
   assert.ok(await earn.isDisabled(), 'the initial automatic 1x display does not count');
   await slider.tap({ position: { x: track.width / 4, y: track.height / 2 } });
   assert.deepEqual(await readings(), ['8倍', '4倍', '2倍']);

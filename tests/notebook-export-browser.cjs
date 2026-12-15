@@ -74,23 +74,31 @@ async function observation(page) {
 
 // Compare exports from the child stage with the corresponding unconverted
 // readings in a separate teacher tab, isolated from the child's session.
-async function recordNumeric({ page, teacher }) {
+async function recordStage({ page, teacher }) {
   const id = await page.locator('#knob-stage-040').getAttribute('data-topic');
   await teacher.goto(url + '#teachers/' + id, { waitUntil: 'domcontentloaded' });
   await teacher.locator('#labflow[data-topic="' + id + '"]').waitFor();
   const meta = await metadata(teacher);
   assert.equal(meta.id, id);
-  assert.ok(meta.limit && meta.formula && meta.sources.length, id + ': reference metadata complete');
+  assert.ok(meta.limit && meta.sources.length, id + ': reference metadata complete');
+  if (await teacher.locator('#values').count()) assert.ok(meta.formula, id + ': numeric formula retained');
   const records = await recordThree(page, teacher);
   return { meta, records };
 }
 
 async function recordThree(page, teacher) {
   const result = [];
-  const groups = page.locator('#axes .buttons');
+  const groups = (teacher || page).locator('#axes .buttons');
   const lengths = await groups.evaluateAll(nodes => nodes.map(node => node.querySelectorAll('button').length));
+  const controls = [page.locator('.k40-ticks button'), page.locator('.k42-switch button')];
+  if (teacher && lengths.length) {
+    // Speed and melt fraction are second in the model, first on the stage.
+    const id = await page.locator('.k42-stage').getAttribute('data-topic');
+    if (id === 's55-07' || id === 's55-08') controls.reverse();
+    for (const [axis, length] of lengths.entries()) assert.equal(await controls[axis].count(), length);
+  }
   for (let index = 0; index < 3; index++) {
-    if (teacher) {
+    if (!lengths.length) {
       await page.locator('.k40-ticks button').nth(index).click();
       await teacher.locator('#values button').nth(index).click();
     } else {
@@ -100,7 +108,13 @@ async function recordThree(page, teacher) {
         choice[axis] = remainder % lengths[axis];
         remainder = Math.floor(remainder / lengths[axis]);
       }
+      // Vary both controls in the three available slots, even on a 3×3 stage.
+      if (teacher && lengths.length === 2 && index === 2) {
+        choice[0] = lengths[0] - 1;
+        choice[1] = lengths[1] - 1;
+      }
       for (let axis = 0; axis < lengths.length; axis++) {
+        if (teacher) await controls[axis].nth(choice[axis]).click();
         await groups.nth(axis).locator('button').nth(choice[axis]).click();
       }
     }
@@ -290,7 +304,7 @@ async function exportLifecycle(browser) {
   const { page } = session;
   await openTopic(page, 's55-10');
   await disabled(page, true);
-  const { meta: numericMeta, records: numericRecords } = await recordNumeric(session);
+  const { meta: numericMeta, records: numericRecords } = await recordStage(session);
   const numericNote = '深さを変えると、水による圧力が変わった。\n<img src=x onerror="window.__s55ExportXss=1"> & <script>window.__s55ExportXss=1</script>';
   await page.locator('#notebook-034-note').fill(numericNote);
   await disabled(page, false);
@@ -340,14 +354,16 @@ async function exportLifecycle(browser) {
   await disabled(page, false); // A memo by itself is still exportable.
   await page.locator('#notebook-034-note').fill('');
   await disabled(page, true);
-  for (const id of ['s55-02', 's55-03', 's55-04', 's55-13', 's55-14', 's55-19', 's55-24', 's55-26', 's55-28', 's55-29']) {
+  const otherNumeric = ['s55-02', 's55-03', 's55-04', 's55-13', 's55-14', 's55-19', 's55-24', 's55-26', 's55-28', 's55-29'];
+  const comparisons = ['s55-05', 's55-07', 's55-08', 's55-09', 's55-11', 's55-21', 's55-22', 's55-23', 's55-25'];
+  for (const id of [...otherNumeric, ...comparisons]) {
     await openTopic(page, id);
     await disabled(page, true);
-    const { meta, records } = await recordNumeric(session);
+    const { meta, records } = await recordStage(session);
     await downloadReport(page, meta, records, '');
     await printReport(page, meta, records, '');
   }
-  console.log('PASS: 390px print and text exports match full model metadata and values for all 11 knob topics');
+  console.log('PASS: 390px print and text exports match full model metadata and values for 11 numeric and 9 comparison stages');
   console.log('PASS: 390px UTF-8 downloads and print content, numeric/qualitative records, memo-only export, disabled states, safe text, repeated printing, cancellation/error cleanup and route retention');
   await session.finish();
 }
@@ -357,7 +373,7 @@ async function responsiveAndLongReport(browser, width) {
   const { page } = session;
   await openTopic(page, 's55-28');
   await disabled(page, true);
-  const { meta, records } = await recordNumeric(session);
+  const { meta, records } = await recordStage(session);
   assert.ok(meta.sources.length >= 3, 'long-report fixture includes multiple sources');
   const tail = '【メモの末尾・ここまで記録】';
   const note = ('条件を一つずつ変えて、変わった結果と変わらない結果を比べた。\n'.repeat(40)).slice(0, 1000 - tail.length) + tail;

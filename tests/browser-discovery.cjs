@@ -9,10 +9,10 @@ async function openTeacherModel(page,id){
   const details=page.locator('details[data-teacher="'+id+'"]');
   assert.ok(await details.evaluate(el=>el.open),id+' opens the corresponding teacher section');
   const original=await page.evaluate(id=>{
-    const {formula,limit,sources,kid}=items.find(t=>t.id===id);
-    return {formula,limit,sources,safety:kid.safety};
+    const {kind,formula,limit,sources,kid}=items.find(t=>t.id===id);
+    return {kind,formula,limit,sources,safety:kid.safety};
   },id);
-  assert.equal(await details.locator('.cinema-formula').textContent(),original.formula);
+  if(original.kind!=='visual')assert.equal(await details.locator('.cinema-formula').textContent(),original.formula);
   const notes=await details.locator('p').allTextContents();
   assert.ok(notes.includes(original.limit),id+' keeps the original assumptions and cautions');
   if(original.safety)assert.ok(notes.some(note=>note.includes(original.safety)));
@@ -301,10 +301,11 @@ async function run() {
       console.log('PASS: '+width+'px plant vibration study, all eight conditions and evidence labels');
       const topics=await page.evaluate(()=>items.map(a=>({id:a.id,title:a.title,kind:a.kind||'number',correct:a.correct,choices:a.choices,why:a.why,axes:a.axes||[],sources:a.sources,hasPhoto:Boolean(pictures[a.id])})));
       assert.equal(topics.length,30);
+      const comparisonStages=new Set(['s55-05','s55-07','s55-08','s55-09','s55-11','s55-21','s55-22','s55-23','s55-25']);
       let comparisons=0,answers=0;
       for(const t of topics){
         await page.evaluate(id=>location.hash='#'+id,t.id);
-        const knob=t.kind==='number'&&t.id!=='s55-01';
+        const knob=(t.kind==='number'&&t.id!=='s55-01')||comparisonStages.has(t.id);
         const view=knob?'#knob-stage-040':'#labflow';
         await page.locator(view+'[data-topic="'+t.id+'"]').waitFor();
         if(knob){
