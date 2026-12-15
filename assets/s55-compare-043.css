@@ -49,7 +49,11 @@
 .k43-stage[data-topic="s55-27"] #knob-040-choices { grid-template-columns: 1fr 1.55fr 1fr; }
 .k43-stage :is(#knob-040-question,.k40-compare > strong) { font-size: min(4.85cqw,19px); }
 .k43-stage[data-topic="s55-27"] :is(#knob-040-question,.k40-compare > strong) { font-size: min(3.65cqw,17px); }
-.k43-stage[data-topic="s55-30"] :is(#knob-040-question,.k40-compare > strong) { font-size: min(3.42cqw,17px); }
+.k43-stage[data-topic="s55-30"] :is(#knob-040-question,.k40-compare > strong) {
+  /* Leave room for CJK fonts that round each glyph to a whole pixel. */
+  font-size: min(3.42cqw,17px);
+  letter-spacing: -.06em;
+}
 .k43-stage[data-topic="s55-16"] .k40-meter span { white-space: normal; }
 @media (max-width:899px) and (min-height:930px), (max-width:699px) {
   .k43-stage .k40-heading h1 { font-size: clamp(18px,5vw,27px); }
