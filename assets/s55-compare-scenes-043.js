@@ -53,14 +53,13 @@ function navigation(scene, {model}) {
 }
 
 function muscle({state, conditions, meters}) {
-  const [balance, period] = state;
-  // A short observation alone leaves the long-term outcome unknown.
+  const [balance] = state;
   return `<div class="k43-period">${conditions[1][1]}</div>
     <div class="muscle032-pair">
       <div class="muscle032-card">作る</div><b>${['＞','＝','＜'][balance]}</b>
       <div class="muscle032-card">こわす</div>
     </div>
-    <div class="k43-trend">長い間 <strong>${period ? meters[0].text : '？'}</strong></div>`;
+    <div class="k43-trend">長い間 <strong>${meters[0].text}</strong></div>`;
 }
 
 function plant({model, conditions}) {

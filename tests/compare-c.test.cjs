@@ -41,7 +41,7 @@ function symbols(no, i, j, k) {
     case '17': return [['小','中','大'][i]];
     case '18': return [i<2 ? '少ない' : '多い'];
     case '20': return []; // The stage itself highlights the four cues.
-    case '27': return [['ふえる','変わらない','へる'][i]];
+    case '27': return [j === 0 ? 'まだ分からない' : ['ふえる','変わらない','へる'][i]];
     case '30': return [i===0 && j===1 ? '強い' : 'ふつう'];
   }
 }
@@ -71,12 +71,6 @@ for (const [no, lengths, trigger, message] of cases) {
         assert.equal(meter.value,undefined);
         assert.equal(meter.max,undefined);
       }
-      if(no==='27') {
-        assert.equal(read(item,i,j,[i,1-j,0]).alert,message);
-        assert.equal(read(item,i,j,[i,j,0]).alert,'');
-        assert.equal(read(item,i,j,[(i+1)%a,j,0]).alert,'');
-        if(!j) assert.equal(d.model.rows[2][1],'長期の変化はまだ分からない');
-      }
     }
     assert.equal(keys.size,a*b*c);
     assert.deepEqual(keys,new Set(ctx.S55_PROGRESS_038.conditionKeys(item)));
@@ -92,3 +86,23 @@ for (const [no, lengths, trigger, message] of cases) {
     assert.ok(store.complete(id));
   });
 }
+
+test('s55-27 — short observations are inconclusive, only a switch to long shows the alert',()=>{
+  const item = items.find(a=>a.id==='s55-27');
+  for (const [i,trend] of ['ふえる','変わらない','へる'].entries()) {
+    const short = read(item,i,0);
+    assert.equal(short.model.rows[2][1],'長期の変化はまだ分からない');
+    assert.equal(short.meters[0].text,'まだ分からない');
+    const long = read(item,i,1,short.state);
+    assert.equal(long.meters[0].text,trend);
+    assert.equal(long.alert,'長い間で見ると ちがう！');
+    const back = read(item,i,0,long.state);
+    assert.equal(back.meters[0].text,'まだ分からない');
+    assert.equal(back.alert,'');
+    for (const reading of [short,long]) {
+      const period = reading.state[1];
+      assert.equal(read(item,i,period,reading.state).alert,'');
+      assert.equal(read(item,(i+1)%3,period,reading.state).alert,'');
+    }
+  }
+});

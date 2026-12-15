@@ -119,7 +119,8 @@ async function check(browser,width,height) {
       if(c>1) await buttons[2].nth(k).click();
       for(let j=0;j<b;j++){
         if(b>1) await buttons[1].nth(j).click();
-        if(no==='27') assert.ok(await alert.isVisible(),'switching the period triggers the alert in both directions');
+        // 27 starts this loop on long. Returning to short must dismiss the alert.
+        if(no==='27') assert.equal(await alert.isVisible(),j===1);
         for(let i=0;i<a;i++){
           await buttons[0].nth(i).click();
           const expected=await page.evaluate(({id,i,j,k})=>{
@@ -130,6 +131,12 @@ async function check(browser,width,height) {
           assert.deepEqual(await $('.k40-meter strong').allTextContents(),expected.texts);
           assert.equal(await $('.k40-track:visible,.muscle032-bar,.plant037-signal').count(),0);
           assert.equal(await alert.isVisible(),Boolean(expected.alert));
+          if(no==='27') {
+            const result = j===0 ? 'まだ分からない' : ['ふえる','変わらない','へる'][i];
+            assert.equal(await $('.k40-meter strong').innerText(),result);
+            assert.equal(await scene.locator('.k43-trend strong').innerText(),result);
+            assert.ok((await scene.getAttribute('aria-label')).includes('筋肉のたんぱく質'+result));
+          }
           await checkIllustration(scene,['06','12','16','17','18'].includes(no));
           if(no==='06') assert.deepEqual(await flags(scene.locator('.k43-checks > span')),[!i,!j,!k].map(String));
           if(no==='12') {
@@ -144,6 +151,19 @@ async function check(browser,width,height) {
     }
     assert.equal((await state()).count,(await state()).total);
     assert.deepEqual(await card.locator('.notebook034-conditions dd').allTextContents(),selected);
+    if(no==='27') {
+      await tap([1,0]);
+      assert.ok(await alert.isHidden());
+      assert.equal(await $('.k40-meter strong').innerText(),'まだ分からない');
+      await $('#notebook-034-save').tap();
+      await tap([1,1]);
+      assert.equal(await $('.k40-meter strong').innerText(),'へる');
+      assert.equal(await alert.innerText(),'長い間で見ると ちがう！');
+      assert.ok(await alert.isVisible());
+      await tap([1,0]);
+      assert.ok(await alert.isHidden());
+      assert.deepEqual(await card.locator('.notebook034-results dd').allTextContents(),['ふえる','まだ分からない']);
+    }
     if(c>1) {
       await $('header a[href="#home"]').click();
       await $('#cards a[href="#'+id+'"]').click();

@@ -97,9 +97,9 @@ const experiments = {
     compactHints: true,
     label: '作る と こわす', ticks: ['作るが多い', '同じ', 'こわすが多い'],
     secondary: {label: '見る期間', options: ['少しの間', '長い間']},
-    // A balance within the selected period, never a long-term forecast.
-    results: (_,i) => [symbol('筋肉のたんぱく質', ['ふえる', '変わらない', 'へる'][i])],
-    discover: (i,j,k,previous) => previous && previous[1] !== j,
+    results: (_,balance,period) => [symbol('筋肉のたんぱく質',
+      period === 0 ? 'まだ分からない' : ['ふえる', '変わらない', 'へる'][balance])],
+    discover: (i,period,k,previous) => previous?.[1] === 0 && period === 1,
     question: '運動の後だけ作る働きがふえたら、必ず筋肉は大きくなる？',
     choices: ['必ず大きくなる', '長い間のつり合いも関係する', 'まったく変わらない'], correct: 1,
     alert: '長い間で見ると ちがう！',
@@ -134,7 +134,7 @@ function configure(items, qualitative) {
       const conditions = [[spec.label,tick]];
       if (spec.secondary) conditions.push([spec.secondary.label,spec.secondary.options[j]]);
       if (spec.tertiary) conditions.push([spec.tertiary.label,spec.tertiary.options[k]]);
-      return {state, model, tick, conditions, meters: spec.results(model.measures,i),
+      return {state, model, tick, conditions, meters: spec.results(model.measures,i,j),
         alert: spec.discover(i,j,k,previous) ? spec.alert : ''};
     }
     const initial = spec.initial || 0;
