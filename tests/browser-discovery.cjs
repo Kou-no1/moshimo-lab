@@ -237,18 +237,18 @@ async function run() {
       console.log('PASS: '+width+'px black hole clocks, all five ratios and elapsed time bars');
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-27"]').click();
+      await openTeacherModel(page,'s55-27');
       await page.locator('.muscle032-model').waitFor();
       for(let i=0;i<3;i++)for(let j=0;j<2;j++){
         await page.locator('button[data-axis="0"][data-option="'+i+'"]').click();
         await page.locator('button[data-axis="1"][data-option="'+j+'"]').click();
         const trend=j===0?'長期の変化はまだ分からない':['たんぱく質の量が増える方向','たんぱく質の量の差は0','たんぱく質の量が減る方向'][i];
         assert.equal(await page.locator('.muscle032-result strong').innerText(),trend);
-        const widths=await page.locator('.muscle032-bar span').evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().width));
-        assert.ok(widths.every(w=>w>0));
-        assert.ok(i===0?widths[0]>widths[1]:i===2?widths[0]<widths[1]:Math.abs(widths[0]-widths[1])<1);
+        assert.equal(await page.locator('.muscle032-symbol').innerText(),['＞','＝','＜'][i]);
+        assert.equal(await page.locator('.muscle032-bar').count(),0);
         await noOverflow();
       }
-      console.log('PASS: '+width+'px muscle protein turnover, all six conditions and symbolic bar comparison');
+      console.log('PASS: '+width+'px muscle protein turnover, all six conditions and comparison symbols');
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-28"]').click();
       await openTeacherModel(page,'s55-28');
@@ -286,6 +286,7 @@ async function run() {
       console.log('PASS: '+width+'px heartbeat time progression, all five assumptions and output values');
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-30"]').click();
+      await openTeacherModel(page,'s55-30');
       await page.locator('.plant037-model').waitFor();
       const plantExpected=['振動だけによる増加は確認されなかった','食害への反応が対照群より強かった','食害への反応を比べる対照群'];
       for(let i=0;i<4;i++)for(let j=0;j<2;j++){
@@ -301,11 +302,10 @@ async function run() {
       console.log('PASS: '+width+'px plant vibration study, all eight conditions and evidence labels');
       const topics=await page.evaluate(()=>items.map(a=>({id:a.id,title:a.title,kind:a.kind||'number',correct:a.correct,choices:a.choices,why:a.why,axes:a.axes||[],sources:a.sources,hasPhoto:Boolean(pictures[a.id])})));
       assert.equal(topics.length,30);
-      const comparisonStages=new Set(['s55-05','s55-07','s55-08','s55-09','s55-11','s55-21','s55-22','s55-23','s55-25']);
       let comparisons=0,answers=0;
       for(const t of topics){
         await page.evaluate(id=>location.hash='#'+id,t.id);
-        const knob=(t.kind==='number'&&t.id!=='s55-01')||comparisonStages.has(t.id);
+        const knob=t.id!=='s55-01';
         const view=knob?'#knob-stage-040':'#labflow';
         await page.locator(view+'[data-topic="'+t.id+'"]').waitFor();
         if(knob){
@@ -321,6 +321,11 @@ async function run() {
         assert.equal(new Set(targetIds).size,3);
         assert.ok(targetIds.every(id=>id!==t.id&&topics.some(candidate=>candidate.id===id)));
         assert.ok((await related.locator('.related039-question').allTextContents()).every(q=>q.trim()));
+        // Giving 27 and 30 their own controls must not rename their thumbnails on earlier stages.
+        if(['s55-11','s55-28','s55-29'].includes(t.id))
+          assert.equal(await page.locator('#related-039 a[href="#s55-27"] .related039-visual').textContent(),'筋肉のしくみ');
+        if(t.id==='s55-09')
+          assert.equal(await page.locator('#related-039 a[href="#s55-30"] .related039-visual').textContent(),'葉に伝わる振動');
         if(knob)await openTeacherModel(page,t.id);
         const flow=page.locator('#labflow'),predict=page.locator('.labflow-1'),trial=page.locator('.labflow-2'),reason=page.locator('.labflow-3');
         assert.deepEqual(await flow.locator('button span:last-child').allTextContents(),['予想する','試す','理由を知る']);

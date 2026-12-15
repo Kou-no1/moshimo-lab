@@ -20,7 +20,7 @@ async function run(){
    const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);
    const links=()=>page.locator('#related-039 .related039-card');
    const waitTopic=async id=>{
-    const view=['s55-11','s55-28','s55-29'].includes(id)?'#knob-stage-040':'#labflow';
+    const view=id==='s55-01'?'#labflow':'#knob-stage-040';
     await page.locator(view+'[data-topic="'+id+'"]').waitFor();
     await page.locator('#related-039[data-topic="'+id+'"]').waitFor({state:'attached'});
    };
@@ -76,8 +76,9 @@ async function run(){
    await page.locator('header a[href="#home"]').click();await page.locator('#topic-count').waitFor();
    await page.locator('button[data-filter="category"][data-value="life"]').click();
    await page.locator('#cards a[href="#s55-30"]').click();await waitTopic('s55-30');
+   await page.locator('.k40-ticks button').first().click();
    await page.locator('#related-039 a[href="#s55-17"]').click();await waitTopic('s55-17');
-   await page.locator('nav a[href="#home"]').click();await page.locator('#topic-count').waitFor();
+   await page.locator('header a[href="#home"]').click();await page.locator('#topic-count').waitFor();
    assert.equal(await page.locator('#topic-count').innerText(),'7 / 30 件の実験');
    assert.equal(await page.locator('button[data-filter="category"][data-value="life"]').getAttribute('aria-pressed'),'true');
    await noOverflow();assert.deepEqual(await storage(),initial);

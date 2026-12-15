@@ -157,7 +157,7 @@
       const state = sessionStore.get(item.id);
       cards.replaceChildren();
       cards.dataset.count = String(state.records.length);
-      empty.hidden = state.records.length > 0;
+      empty.hidden = item.kid?.compactHints || state.records.length > 0;
       state.records.forEach((entry, index) => {
         const letter = labels[index];
         const card = make('article', 'notebook034-card');

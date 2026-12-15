@@ -26,7 +26,7 @@ function qualitative(a,i,j){
  const d=vibrationData(i,j);if(!d)return null;
  const glyph=['🐛','🍃','🪲','—'][i],sub=['かじる振動','風の振動','ヨコバイの振動','振動を伝えない'][i];
  const diagram='<div class="plant037-model"><h3>葉に伝わる振動と、その後の反応</h3><div class="plant037-flow"><div class="plant037-card"><span class="plant037-step">1　先に</span><span class="plant037-icon" aria-hidden="true">'+glyph+'</span><strong>'+sub+'</strong><div class="plant037-signal '+d.pattern+'" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div></div><div class="plant037-arrow" aria-hidden="true">→</div><div class="plant037-card"><span class="plant037-step">2　その後</span><span class="plant037-icon" aria-hidden="true">'+(j?'🐛':'🌱')+'</span><strong>'+d.after+'</strong></div><div class="plant037-arrow" aria-hidden="true">→</div><div class="plant037-card plant037-result" data-primed="'+String(d.primed)+'"><span class="plant037-step">3　研究結果</span><strong class="plant037-status">'+d.status+'</strong><span class="plant037-small">アントシアニンの反応</span></div></div><p class="plant037-caption">シロイヌナズナを使った研究の条件と結果の模式表示。波形・物質の量・効果の大きさを測った図ではありません。</p></div>';
- return {diagram,rows:[['先に伝えた振動',d.stimulus],['その後の食害',d.after],['アントシアニンの反応',d.status]],reason:d.reason};
+ return {measures:{primed:d.primed},diagram,rows:[['先に伝えた振動',d.stimulus],['その後の食害',d.after],['アントシアニンの反応',d.status]],reason:d.reason};
 }
 g.S55_PLANT_037=Object.freeze({item,vibrationData,qualitative});
 })(globalThis);

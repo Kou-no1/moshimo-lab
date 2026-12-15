@@ -11,16 +11,17 @@ const bulb = icon('<path d="M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9ZM10 2
 const book = icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v18m4-13h3m-3 4h3"/>');
 const sessions = new Map();
 
-function read(item, index, option = 0, previous) {
+function read(item, index, option = 0, previous, third = 0) {
   const {kid} = item;
   if (!kid || !Number.isInteger(index) || index < 0 || index >= kid.ticks.length) return null;
   if (!Number.isInteger(option) || option < 0 || option >= (kid.secondary?.options.length || 1)) return null;
-  return kid.read(index, option, previous);
+  if (!Number.isInteger(third) || third < 0 || third >= (kid.tertiary?.options.length || 1)) return null;
+  return kid.read(index, option, previous, third);
 }
 
-function switches(secondary) {
+function switches(secondary, className = 'k42-switch') {
   if (!secondary) return '';
-  return `<div class="k42-switch" role="group" aria-label="${secondary.label}">
+  return `<div class="${className}" role="group" aria-label="${secondary.label}">
     <span>${secondary.label}</span>
     ${secondary.options.map(text=>`<button type="button">${text}</button>`).join('')}
   </div>`;
@@ -30,7 +31,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
   const {kid} = item;
   const comparison = item.kind === 'visual';
   const length = kid.ticks.length;
-  if (!sessions.has(item.id)) sessions.set(item.id, {index: kid.initial, option: 0, skipped: false});
+  if (!sessions.has(item.id)) sessions.set(item.id, {index: kid.initial, option: 0, third: 0, skipped: false});
   const session = sessions.get(item.id);
   const progress = g.S55_PROGRESS_038;
   const find = selector => root.querySelector(selector);
@@ -87,6 +88,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
             </div>
           </div>
           ${switches(kid.secondary)}
+          ${switches(kid.tertiary, 'k43-third')}
           <div class="k40-foot"><span>${kid.caption || 'かんたんな計算'}</span>${kid.safety ? '<strong class="k41-safety">'+kid.safety+'</strong>' : '<span class="k40-kg"></span>'}</div>
         </div>
       </div>
@@ -104,11 +106,13 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     </div>`;
 
   const stage = find('#knob-stage-040');
+  if (kid.stageClass) stage.classList.add(kid.stageClass);
   const slider = find('#knob-040-slider');
   const prompt = find('.k40-prompt');
   const compare = find('.k40-compare');
   const ticks = [...root.querySelectorAll('.k40-ticks button')];
   const options = [...root.querySelectorAll('.k42-switch button')];
+  const thirdOptions = [...root.querySelectorAll('.k43-third button')];
   const control = slider || ticks[0];
   const more = find('.k40-more');
   const reason = find('#knob-040-reason');
@@ -133,11 +137,11 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
   function displayRecord(entry) {
     const state = entry.key.split(':').map(Number);
     const index = comparison ? state[kid.axis] : item.values.indexOf(state[0]);
-    const reading = read(item, index, comparison ? state[1-kid.axis] : 0);
+    const reading = read(item, index, comparison ? state[1-kid.axis] : 0, undefined, state[2]);
     const conditions = reading.conditions || [[kid.label, reading.tick]];
     const rows = reading.meters.map(m => [m.label, m.text]);
     if (rows.length) return {conditions, rows};
-    // The drop and lightning experiments express their results in pictures.
+    // Some experiments express their results using diagrams alone.
     const diagram = document.createElement('div');
     diagram.className = 'k40-scene k41-scene k42-scene k42-record';
     diagram.setAttribute('role','img');
@@ -149,7 +153,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
   g.S55_NOTEBOOK_034?.mount({
     root, item, panel:find('#knob-040-notebook'),
     getSnapshot:()=>notebookSnapshot(item, comparison ?
-      read(item,session.index,session.option).state : item.values[session.index]),
+      read(item,session.index,session.option,undefined,session.third).state : item.values[session.index]),
     displayRecord: kid.scene ? undefined : displayRecord
   });
   g.S55_RELATED_039?.mount(root,item,items,{pictures,container:more,heading:'ほかのもしも',progressMarkup:progress.cardMarkup});
@@ -182,8 +186,8 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     stage.classList.toggle('k40-waiting', !count);
   }
 
-  function draw(index, option = session.option, previous) {
-    const reading = read(item, index, option, previous);
+  function draw(index, option = session.option, third = session.third, previous) {
+    const reading = read(item, index, option, previous, third);
     if (slider) {
       slider.value = index;
       slider.setAttribute('aria-valuetext', reading.aria || reading.tick);
@@ -196,6 +200,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     stage.style.setProperty('--position', (100*index/(length-1))+'%');
     ticks.forEach((button,i)=>button.setAttribute('aria-pressed', String(index===i)));
     options.forEach((button,i)=>button.setAttribute('aria-pressed',String(option===i)));
+    thirdOptions.forEach((button,i)=>button.setAttribute('aria-pressed',String(third===i)));
     reading.meters.forEach(({label,text,value,max}, i)=>{
       const meter = bars[i];
       meter.querySelector('strong').textContent = text;
@@ -214,10 +219,15 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     return reading;
   }
 
-  function commit(index, option = session.option) {
-    const reading = draw(index, option, [session.index, session.option]);
+  function previousSelection() {
+    return [session.index, session.option, session.third];
+  }
+
+  function commit(index, option = session.option, third = session.third) {
+    const reading = draw(index, option, third, previousSelection());
     session.index = index;
     session.option = option;
+    session.third = third;
     session.skipped = true;
     const key = comparison ? reading.state.join(':') : String(item.values[index]);
     progress.observe(item.id, key);
@@ -225,10 +235,11 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
   }
 
   // Only explicit changes count. Keep the other axis fixed during a drag.
-  slider?.addEventListener('input',()=>draw(slider.valueAsNumber,session.option,[session.index,session.option]));
+  slider?.addEventListener('input',()=>draw(slider.valueAsNumber,session.option,session.third,previousSelection()));
   slider?.addEventListener('change',()=>commit(slider.valueAsNumber));
   ticks.forEach((button,i)=>button.addEventListener('click',()=>commit(i)));
   options.forEach((button,i)=>button.addEventListener('click',()=>commit(session.index,i)));
+  thirdOptions.forEach((button,i)=>button.addEventListener('click',()=>commit(session.index,session.option,i)));
 
   kid.choices.forEach((label,i)=>{
     const button = document.createElement('button');

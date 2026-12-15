@@ -23,7 +23,7 @@
 .k42-stage .k40-foot { justify-content: start; column-gap: 14px; }
 .k42-toggle .k40-ticks, .k42-switch { display: flex; align-items: center; gap: 5px; }
 .k42-switch > span { margin-right: 4px; font-weight: 800; font-size: clamp(14px,1.5vw,18px); }
-.k42-stage :is(.k42-toggle,.k42-switch) button {
+.k42-stage :is(.k42-toggle,.k42-switch,.k43-third) button {
   flex: 1 1 0;
   min-width: 48px;
   min-height: 48px;
@@ -38,7 +38,7 @@
   text-wrap: balance;
   -webkit-tap-highlight-color: transparent;
 }
-.k42-stage :is(.k42-toggle,.k42-switch) button[aria-pressed=true] {
+.k42-stage :is(.k42-toggle,.k42-switch,.k43-third) button[aria-pressed=true] {
   background: #006d70;
   color: #fff;
   border-color: #00595d;

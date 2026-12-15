@@ -74,7 +74,7 @@ async function observation(page) {
 
 // Compare exports from the child stage with the corresponding unconverted
 // readings in a separate teacher tab, isolated from the child's session.
-async function recordStage({ page, teacher }) {
+async function teacherMetadata({ page, teacher }) {
   const id = await page.locator('#knob-stage-040').getAttribute('data-topic');
   await teacher.goto(url + '#teachers/' + id, { waitUntil: 'domcontentloaded' });
   await teacher.locator('#labflow[data-topic="' + id + '"]').waitFor();
@@ -82,22 +82,29 @@ async function recordStage({ page, teacher }) {
   assert.equal(meta.id, id);
   assert.ok(meta.limit && meta.sources.length, id + ': reference metadata complete');
   if (await teacher.locator('#values').count()) assert.ok(meta.formula, id + ': numeric formula retained');
-  const records = await recordThree(page, teacher);
+  return meta;
+}
+
+async function recordStage(session) {
+  const meta = await teacherMetadata(session);
+  const records = await recordConditions(session);
   return { meta, records };
 }
 
-async function recordThree(page, teacher) {
+async function recordConditions({ page, teacher }) {
   const result = [];
-  const groups = (teacher || page).locator('#axes .buttons');
+  const groups = teacher.locator('#axes .buttons');
   const lengths = await groups.evaluateAll(nodes => nodes.map(node => node.querySelectorAll('button').length));
-  const controls = [page.locator('.k40-ticks button'), page.locator('.k42-switch button')];
-  if (teacher && lengths.length) {
-    // Speed and melt fraction are second in the model, first on the stage.
+  const controls = ['.k40-ticks', '.k42-switch', '.k43-third'].map(selector => page.locator(selector + ' button'));
+  if (lengths.length) {
+    // Speed, melt fraction and the new card are second in the model, first on the stage.
     const id = await page.locator('.k42-stage').getAttribute('data-topic');
-    if (id === 's55-07' || id === 's55-08') controls.reverse();
+    if (['s55-07', 's55-08', 's55-15'].includes(id)) [controls[0], controls[1]] = [controls[1], controls[0]];
     for (const [axis, length] of lengths.entries()) assert.equal(await controls[axis].count(), length);
   }
-  for (let index = 0; index < 3; index++) {
+  // Sleep has just two states. Every other topic has at least three.
+  const count = lengths.length ? Math.min(3, lengths.reduce((a, b) => a * b, 1)) : 3;
+  for (let index = 0; index < count; index++) {
     if (!lengths.length) {
       await page.locator('.k40-ticks button').nth(index).click();
       await teacher.locator('#values button').nth(index).click();
@@ -108,20 +115,17 @@ async function recordThree(page, teacher) {
         choice[axis] = remainder % lengths[axis];
         remainder = Math.floor(remainder / lengths[axis]);
       }
-      // Vary both controls in the three available slots, even on a 3×3 stage.
-      if (teacher && lengths.length === 2 && index === 2) {
-        choice[0] = lengths[0] - 1;
-        choice[1] = lengths[1] - 1;
-      }
+      // Vary every axis in the three available slots, including the 2×2×2 stages.
+      if (index === 2) lengths.forEach((length, axis) => { choice[axis] = length - 1; });
       for (let axis = 0; axis < lengths.length; axis++) {
-        if (teacher) await controls[axis].nth(choice[axis]).click();
+        await controls[axis].nth(choice[axis]).click();
         await groups.nth(axis).locator('button').nth(choice[axis]).click();
       }
     }
-    result.push(await observation(teacher || page));
+    result.push(await observation(teacher));
     await page.locator('#notebook-034-save').click();
   }
-  assert.equal(await page.locator('.notebook034-card').count(), 3, 'three unique conditions retained');
+  assert.equal(await page.locator('.notebook034-card').count(), count, 'all selected conditions retained');
   return result;
 }
 
@@ -316,7 +320,7 @@ async function exportLifecycle(browser) {
 
   await openTopic(page, 's55-20');
   await disabled(page, true);
-  const qualitativeMeta = await metadata(page);
+  const qualitativeMeta = await teacherMetadata(session);
   const noteOnly = '星が見えないときの手がかりを、これから調べたい。';
   await page.locator('#notebook-034-note').fill(noteOnly);
   await disabled(page, false);
@@ -324,7 +328,7 @@ async function exportLifecycle(browser) {
   await printReport(page, qualitativeMeta, [], noteOnly);
   await page.locator('#notebook-034-note').fill('');
   await disabled(page, true);
-  const qualitativeRecords = await recordThree(page);
+  const qualitativeRecords = await recordConditions(session);
   const qualitativeNote = '空の状態や場所を変えて、見える手がかりを比べた。';
   await page.locator('#notebook-034-note').fill(qualitativeNote);
   await downloadReport(page, qualitativeMeta, qualitativeRecords, qualitativeNote);
@@ -355,7 +359,10 @@ async function exportLifecycle(browser) {
   await page.locator('#notebook-034-note').fill('');
   await disabled(page, true);
   const otherNumeric = ['s55-02', 's55-03', 's55-04', 's55-13', 's55-14', 's55-19', 's55-24', 's55-26', 's55-28', 's55-29'];
-  const comparisons = ['s55-05', 's55-07', 's55-08', 's55-09', 's55-11', 's55-21', 's55-22', 's55-23', 's55-25'];
+  const comparisons = [
+    's55-05', 's55-07', 's55-08', 's55-09', 's55-11', 's55-21', 's55-22', 's55-23', 's55-25',
+    's55-06', 's55-12', 's55-15', 's55-16', 's55-17', 's55-18', 's55-27', 's55-30'
+  ]; // 20 was checked with the memo-only and three-record cases above.
   for (const id of [...otherNumeric, ...comparisons]) {
     await openTopic(page, id);
     await disabled(page, true);
@@ -363,7 +370,7 @@ async function exportLifecycle(browser) {
     await downloadReport(page, meta, records, '');
     await printReport(page, meta, records, '');
   }
-  console.log('PASS: 390px print and text exports match full model metadata and values for 11 numeric and 9 comparison stages');
+  console.log('PASS: 390px print and text exports match full model metadata and values for 11 numeric and 18 comparison stages');
   console.log('PASS: 390px UTF-8 downloads and print content, numeric/qualitative records, memo-only export, disabled states, safe text, repeated printing, cancellation/error cleanup and route retention');
   await session.finish();
 }
