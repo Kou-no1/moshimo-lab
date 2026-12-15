@@ -1,4 +1,5 @@
 'use strict';
+const checkIllustration = require('./check-illustration.cjs');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const path = require('node:path');
@@ -71,6 +72,7 @@ async function verify(browser, width, height) {
       assert.equal(await $('.k40-alert').isVisible(),!!data.alerts[i]);
       const bars = await $('.k40-track').evaluateAll(tracks=>tracks.map(t=>t.firstElementChild.getBoundingClientRect().width/t.getBoundingClientRect().width));
       if(width!==1280) bars.forEach((b,j)=>assert.ok(Math.abs(b-d.meters[j].value/d.meters[j].max)<0.001,id+' linear scale'));
+      await checkIllustration($('.k41-scene'), no==='10'||no==='19');
       diagrams.add(await $('.k41-scene').innerHTML());
       if (data.alerts[i]) {
         assert.equal(await $('.k40-alert').innerText(),data.alerts[i]);

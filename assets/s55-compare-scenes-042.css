@@ -142,4 +142,5 @@
   font-size: 1.2em;
 }
 .k42-scene .flight-model { background: #e7f3f8; }
-.k42-scene .flight-model text { font-weight: 800; font-size: 19px; }
+.k42-scene .flight-model text { font-weight: 800; font-size: 16px; }
+.k42-scene .flight-model tspan { font-size: 19px; }

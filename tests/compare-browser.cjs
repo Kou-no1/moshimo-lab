@@ -1,4 +1,5 @@
 'use strict';
+const checkIllustration = require('./check-illustration.cjs');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const fs = require('node:fs');
@@ -43,6 +44,7 @@ async function check(browser,width,height) {
     assert.deepEqual(await ticks.allTextContents(),spec.ticks);
     assert.deepEqual(await buttons.allTextContents(),spec.secondary?.options||[]);
     assert.equal(await $('#knob-040-slider').count(),no==='11'?0:1);
+    assert.equal(await $('.k40-prompt-line b').innerText(),'予想しよう');
     assert.equal(await $('#knob-040-question').innerText(),spec.question);
     assert.deepEqual(await $('#knob-040-choices button').allTextContents(),spec.choices);
     assert.ok(await $('#knob-040-question').evaluate(el=>el.clientHeight<=parseFloat(getComputedStyle(el).lineHeight)+1),id+' question wraps at '+width);
@@ -89,6 +91,7 @@ async function check(browser,width,height) {
     assert.deepEqual(await card.locator('.notebook034-conditions dd').allTextContents(),conditions);
     if(no==='22'||no==='23') assert.ok(await card.locator('.k42-record').isVisible());
     else assert.deepEqual(await card.locator('.notebook034-results dd').allTextContents(),await $('.k40-meter strong').allTextContents());
+    if(no==='22') await checkIllustration(card.locator('.k42-record'), true);
     assert.doesNotMatch(await $('main').innerText(),forbidden);
     await layout(id);
     // Visit all combinations, retaining the previous pair for the ranking reversal.
@@ -101,6 +104,12 @@ async function check(browser,width,height) {
           return {key:d.state.join(':'),bars:d.meters.map(m=>m.max?100*m.value/m.max:null),
             texts:d.meters.map(m=>m.text),alert:d.alert};
         },{id,i,j});
+        const illustrated = ['05','07','11','21'].includes(no) || (no==='22' && i===1 && j===0);
+        await checkIllustration($('.k40-display .k42-scene'), illustrated);
+        if(no==='25'){
+          const labels=await $('.flight-model text').evaluateAll(nodes=>nodes.map(n=>n.firstChild.textContent));
+          assert.deepEqual(labels,['持ち上げる力','重さ','進む力','空気が止める力']);
+        }
         assert.ok((await state()).conditions.includes(expected.key));
         const values=await $('.k40-meter strong').allTextContents();
         assert.deepEqual(values,expected.texts);

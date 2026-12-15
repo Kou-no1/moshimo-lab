@@ -56,7 +56,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
         <div class="k40-controls">
           <div class="k40-predict">
             <div class="k40-prompt">
-              <div class="k40-prompt-line"><b>${bulb}${comparison ? '予想' : '予想しよう'}</b>
+              <div class="k40-prompt-line"><b>${bulb}予想しよう</b>
                 <button id="knob-040-skip" type="button">とばす <span aria-hidden="true">›</span></button>
               </div>
               <p id="knob-040-question"></p>
@@ -119,6 +119,17 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
   const bars = root.querySelectorAll('.k40-meter');
   find('#knob-040-question').textContent = kid.question;
   progress.mountTopic(root,item,{flow:find('.k40-explain'),reason});
+  // The diagram renderer sets --photo only when the current view uses an illustration.
+  function renderScene(target, index, reading) {
+    drawScene(target, item, index, reading, pictures);
+    if (!target.style.getPropertyValue('--photo')) return;
+    const credit = document.createElement('span');
+    credit.className = 'k41-credit';
+    credit.textContent = 'AI生成イメージ';
+    target.append(credit);
+    target.setAttribute('aria-label', target.getAttribute('aria-label')+'、'+credit.textContent);
+  }
+
   function displayRecord(entry) {
     const state = entry.key.split(':').map(Number);
     const index = comparison ? state[kid.axis] : item.values.indexOf(state[0]);
@@ -131,7 +142,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     diagram.className = 'k40-scene k41-scene k42-scene k42-record';
     diagram.setAttribute('role','img');
     diagram.setAttribute('aria-label',conditions.map(pair=>pair.join(' ')).join('、'));
-    drawScene(diagram, item, index, reading, pictures);
+    renderScene(diagram, index, reading);
     return {conditions, diagram};
   }
 
@@ -153,11 +164,11 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     find('.k40-guess b').textContent = kid.choices[prediction] || '';
     const {answer, hint} = kid.compare ? kid.compare({count,conditions}) : {
       answer: count >= 2 ? kid.choices[kid.correct] : '？',
-      hint: count < 2 ? 'ためす' : ''
+      hint: count === 1 ? 'もう1つ ためそう' : count < 2 ? 'ためす' : ''
     };
     find('.k40-outcome b').textContent = answer;
     const status = find('.k40-compare p');
-    status.textContent = count === 1 ? 'もう1つ ためそう' : hint;
+    status.textContent = hint;
     if (!kid.compare && count < 2) {
       const steps = document.createElement('progress');
       steps.max = 2;
@@ -179,7 +190,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     }
     const names = (reading.conditions || [[kid.label, reading.tick]]).map(pair=>pair.join(' '));
     scene.setAttribute('aria-label', [...names, ...reading.meters.map(m=>m.label+m.text)].join('、'));
-    drawScene(scene, item, index, reading, pictures);
+    renderScene(scene, index, reading);
     if (reading.foot) find('.k40-kg').textContent = reading.foot;
     find('.k40-setting output').textContent = reading.tick;
     stage.style.setProperty('--position', (100*index/(length-1))+'%');

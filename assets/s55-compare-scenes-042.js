@@ -44,7 +44,7 @@ function draw(scene, item, index, reading, pictures) {
   if (!scene.dataset.diagram) {
     scene.classList.add('k42-scene');
     scene.dataset.diagram = item.id;
-    if (['s55-05','s55-07','s55-11','s55-21','s55-22'].includes(item.id) && pictures?.[item.id]) {
+    if (['s55-05','s55-07','s55-11','s55-21'].includes(item.id) && pictures?.[item.id]) {
       scene.style.setProperty('--photo', 'url("' + pictures[item.id] + '")');
     }
   }
@@ -56,13 +56,34 @@ function draw(scene, item, index, reading, pictures) {
     scene.innerHTML = ranking(reading);
   } else {
     const view = diagram(reading);
+    if (item.id === 's55-22') {
+      if (view.matches('.orbit.attached') && pictures?.[item.id]) {
+        scene.style.setProperty('--photo', 'url("' + pictures[item.id] + '")');
+      } else {
+        scene.style.removeProperty('--photo');
+      }
+    }
     for (const text of view.querySelectorAll('text')) {
       const word = text.textContent;
       if (item.id === 's55-23' && ['−', '+'].includes(word)) continue;
       if (item.id === 's55-09' && /^(地球|太陽)/.test(word)) {
         text.textContent = word.slice(0, 2);
       } else if (item.id === 's55-25' && /^\D+ \d+$/.test(word)) {
-        text.textContent = word.split(' ').pop();
+        const [force, value] = word.split(' ');
+        const [name, x, y] = {
+          揚力: ['持ち上げる力', 77, 36],
+          重力: ['重さ', 204, 197],
+          推力: ['進む力', 259, 90],
+          抗力: ['空気が止める力', 62, 90]
+        }[force];
+        text.setAttribute('x', x);
+        text.setAttribute('y', y);
+        text.textContent = name;
+        const number = document.createElementNS(view.namespaceURI, 'tspan');
+        number.setAttribute('x', x);
+        number.setAttribute('dy', 22);
+        number.textContent = value;
+        text.append(number);
       } else {
         text.remove();
       }

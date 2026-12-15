@@ -48,7 +48,10 @@ for (const [no,total,trigger,message] of cases) {
           case '05': {
             const n = [1,10,100,300,1000][i];
             assert.deepEqual(Array.from(meters,m=>m.value),[1/n**3,1/n**2]);
-            if(i===1) assert.deepEqual(text,['1000分の1','100分の1']);
+            assert.deepEqual(text,[
+              ['1','1'], ['1000分の1','100分の1'], ['100万分の1','1万分の1'],
+              ['2700万分の1','9万分の1'], ['10億分の1','100万分の1']
+            ][i]);
             break;
           }
           case '07':
@@ -64,6 +67,8 @@ for (const [no,total,trigger,message] of cases) {
             assert.deepEqual(text,[i<4?'○':'×']);
             break;
           case '11':
+            if(i===1) assert.deepEqual(text,[['約51倍','約5倍'],['約5倍','約1倍'],['約51倍','約1倍']][j]);
+            assert.deepEqual(Array.from(meters,m=>m.value),Array.from(model.measures.values));
             assert.equal(meters.find(m=>m.label.includes('1位')).label,model.rows[6][1]+' 1位');
             assert.equal(read(item,i,j,[1-i,j]).alert,j===2?message:'');
             assert.equal(read(item,i,j,[i,j]).alert,'');

@@ -86,6 +86,7 @@ async function check(browser, width, height) {
   // At 2×, 3× and 5× the first two bars share a maximum of 1000, the last one 10.
   for (const proportions of [[0.8, 0.4, 20], [2.7, 0.9, 30], [12.5, 2.5, 50]]) {
     await slider.press('ArrowRight');
+    if (proportions[0]===0.8) assert.equal(await stage.locator('.k40-compare p').innerText(),'次は10倍！');
     await checkMeters(...proportions);
   }
   await slider.press('End');
@@ -132,7 +133,8 @@ async function check(browser, width, height) {
     '骨の強さは、切り口の広さで決まる。2×2＝4倍だけ。',
     'だから大きくなるほど、骨がつらくなる。'
   ]);
-  assert.equal(await page.locator('#progress-038-hint').innerText(),'もう1つ ためそう');
+  assert.equal(await stage.locator('.k40-compare p').innerText(),'次は2倍！');
+  assert.equal(await page.locator('#progress-038-hint').innerText(),'次は2倍！');
   assert.ok(await earn.isDisabled(), 'the initial automatic 1x display does not count');
   await slider.tap({ position: { x: track.width / 4, y: track.height / 2 } });
   assert.deepEqual(await readings(), ['8倍', '4倍', '2倍']);

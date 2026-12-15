@@ -117,6 +117,13 @@ const experiments = {
   },
 };
 
+function fraction(n) {
+  if (n === 1) return '1';
+  if (n % 100000000 === 0) return n/100000000+'億分の1';
+  if (n % 10000 === 0) return n/10000+'万分の1';
+  return n+'分の1';
+}
+
 // Keep numbers unrounded until the label is formatted. Symbolic comparisons
 // have no bar and never turn a yes/no observation into a measurement.
 function meters(id, labels, model, i, j) {
@@ -126,7 +133,7 @@ function meters(id, labels, model, i, j) {
   switch (id) {
     case 's55-05':
       return [data.n**3, data.n**2].map((denominator,k)=>
-        bar(labels[k], denominator === 1 ? '1' : denominator+'分の1', 1/denominator, 1));
+        bar(labels[k], fraction(denominator), 1/denominator, 1));
     case 's55-07':
       return [data.lift, data.weight].map((force,k)=>{
         const kg = force / 9.81;
@@ -140,7 +147,7 @@ function meters(id, labels, model, i, j) {
       return data.pair.map(({name},k)=>{
         const value = data.values[k];
         const label = name === data.winner ? name+' 1位' : name;
-        return bar(label, value.toLocaleString('ja-JP',{maximumFractionDigits:2})+(i ? '倍' : ''), value, data.max);
+        return bar(label, i ? '約'+Math.round(value)+'倍' : String(value), value, data.max);
       });
     case 's55-21':
       // The marks describe the display only. The original model and export
