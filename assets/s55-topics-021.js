@@ -14,7 +14,7 @@ globalThis.S55_QUALITATIVE_021=function(a,i,j,k){
  }
  if(a.id==='s55-12'){
   const light=i===0,receive=j===0,focus=k===0,signal=light&&receive,sharp=signal&&focus,stages=[['物から来る光',light?'光あり':'光なし'],['ピント',focus?'網膜に合う設定':'網膜に合わない設定'],['網膜',receive?'光を受け取る設定':'光をそのまま通す設定'],['脳へ送る信号',signal?'信号を作れる':'信号を作れない']],result=sharp?'像を見るための条件がそろう':signal?'光の信号はあるが、像がぼける':'この模型では物を見る信号を作れない',nodes=stages.map(([name,value],n)=>'<div class="brain-cell"><strong>'+name+'</strong><span>'+value+'</span></div>'+(n<3?'<div class="flow-arrow" aria-hidden="true">↓</div>':'')).join('');
-  return {diagram:'<div class="brain-model"><div class="brain-title">光から視覚までの流れ</div>'+nodes+'<div class="scale-result"><span>結果（定性的な模型）</span><strong>'+result+'</strong></div></div>',rows:[['物から来る光',light?'あり':'なし'],['網膜が光を受け取る働き',receive?'あり':'なし'],['脳へ送る光の信号',signal?'あり':'なし'],['像を見る条件',result]],reason:!light?'物から来る光がないので、光の信号を作れない。':!receive?'ピントが合う設定でも、光が網膜と全く相互作用しなければ信号を作れないよ。':!focus?'光は感じられても、ピントが合わなければ像はぼけるよ。':'物からの光、網膜での受光、ピントという模型の3条件がそろったよ。実際の視覚には脳なども関わる。'};
+  return {measures:{signal,sharp},diagram:'<div class="brain-model"><div class="brain-title">光から視覚までの流れ</div>'+nodes+'<div class="scale-result"><span>結果（定性的な模型）</span><strong>'+result+'</strong></div></div>',rows:[['物から来る光',light?'あり':'なし'],['網膜が光を受け取る働き',receive?'あり':'なし'],['脳へ送る光の信号',signal?'あり':'なし'],['像を見る条件',result]],reason:!light?'物から来る光がないので、光の信号を作れない。':!receive?'ピントが合う設定でも、光が網膜と全く相互作用しなければ信号を作れないよ。':!focus?'光は感じられても、ピントが合わなければ像はぼけるよ。':'物からの光、網膜での受光、ピントという模型の3条件がそろったよ。実際の視覚には脳なども関わる。'};
  }
  return null;
 };

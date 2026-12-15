@@ -1,0 +1,63 @@
+/* Wave C keeps the three switches aligned, including when the slider is absent. */
+.k43-stage .k43-third {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.k43-stage .k43-third > span {
+  font-weight: 800;
+  font-size: clamp(14px,1.5vw,18px);
+}
+.k43-stage:has(.k43-third) .k40-knob {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  gap: 5px;
+}
+.k43-stage:has(.k43-third) .k40-rail { flex: 1; margin: 0; }
+.k43-stage:has(.k43-third) .k40-ticks { margin: 0; }
+.k43-stage:has(.k43-third) .k40-setting svg { display: none; }
+.k43-stage:has(.k43-third) :is(.k40-setting, .k42-switch > span, .k43-third > span) {
+  width: 25%;
+  margin: 0;
+  text-wrap: balance;
+}
+.k43-stage:has(.k43-third) .k40-setting label { font-size: clamp(14px,1.5vw,18px); }
+.k43-stage[data-topic="s55-12"] :is(.k40-setting,.k42-switch > span,.k43-third > span) { width: 30%; }
+.k43-stage .k40-ticks button { width: var(--tick); text-wrap: balance; }
+.k43-stage[data-topic="s55-30"] .k40-ticks button:first-child { flex-grow: 1.6; }
+.k43-stage .k40-meter:only-child {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+.k43-stage #knob-040-choices { gap: 6px; }
+.k43-stage #knob-040-choices button {
+  padding-inline: 3px;
+  font-size: clamp(14px, 4.5cqw, 18px);
+  text-wrap: balance;
+}
+.k43-stage .k40-pair b {
+  font-size: clamp(14px, 4.5cqw, 19px);
+  overflow-wrap: anywhere;
+}
+.k43-stage .k40-pair span { flex-direction: column; gap: 2px; }
+.k43-stage .k40-pair > [aria-hidden] { flex: 0 0 auto; }
+.k43-stage[data-topic="s55-17"] #knob-040-choices { grid-template-columns: 1.4fr .75fr 1fr; }
+.k43-stage[data-topic="s55-20"] #knob-040-choices { grid-template-columns: 1fr 1fr 2fr; }
+.k43-stage[data-topic="s55-27"] #knob-040-choices { grid-template-columns: 1fr 1.55fr 1fr; }
+.k43-stage :is(#knob-040-question,.k40-compare > strong) { font-size: min(4.85cqw,19px); }
+.k43-stage[data-topic="s55-27"] :is(#knob-040-question,.k40-compare > strong) { font-size: min(3.65cqw,17px); }
+.k43-stage[data-topic="s55-30"] :is(#knob-040-question,.k40-compare > strong) { font-size: min(3.42cqw,17px); }
+.k43-stage[data-topic="s55-16"] .k40-meter span { white-space: normal; }
+@media (max-width:899px) and (min-height:930px), (max-width:699px) {
+  .k43-stage .k40-heading h1 { font-size: clamp(18px,5vw,27px); }
+  .k43-stage .k40-compare { padding-top: 4px; }
+  .k43-stage .k40-controls { padding-inline: 1px; }
+  .k43-stage .k40-predict { padding-inline: 5px; }
+  .k43-stage .k40-meters { margin-block: 6px; }
+  .k43-stage .k40-pair { gap: 6px; }
+  .k43-stage .k40-setting output { font-size: 16px; }
+  .k43-stage .k40-ticks button { font-size: 14px; }
+}

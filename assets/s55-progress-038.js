@@ -84,6 +84,7 @@ function mountTopic(root,item,{flow=root.querySelector('#labflow'),reason=root.q
   const next=reason.querySelector('a[href="#home"]');if(next)next.before(finish);else reason.append(finish);
   function render(){
     const state=store.get(item.id);
+    const compact=item.kid?.compactHints;
     const completed=[state.predicted,state.count>=2,state.earned];
     stages.forEach(({s,icon,label},i)=>{
       s.setAttribute('aria-label',label+(completed[i]?'、できた':'、まだ'));
@@ -91,11 +92,12 @@ function mountTopic(root,item,{flow=root.querySelector('#labflow'),reason=root.q
     });
     node.dataset.earned=String(state.earned);
     status.textContent=completed.filter(Boolean).length+' / 3 ステップ';
-    if(state.earned)hint.textContent='スタンプゲット！ まだためせるよ。';
-    else if(state.ready)hint.textContent='読んだら押そう。';
+    if(state.earned)hint.textContent=compact?'スタンプゲット！':'スタンプゲット！ まだためせるよ。';
+    else if(state.ready)hint.textContent=compact?'':'読んだら押そう。';
     else if(!state.predicted)hint.textContent='まず予想しよう。まちがえてもOK。';
     else if(state.count===1)hint.textContent=item.kid?.compare?.(state).hint ?? 'もう1つ ためそう';
     else hint.textContent='あと2つためそう。';
+    hint.hidden=!hint.textContent;
     button.disabled=!state.ready||state.earned;
     button.textContent=state.earned?'★ 獲得済み':'読んだ！ スタンプをもらう';
   }

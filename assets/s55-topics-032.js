@@ -27,7 +27,7 @@ function turnover(i,j){
 function qualitative(a,i,j){
   if(a.id!==item.id)return null;
   const d=turnover(i,j);if(!d)return null;
-  const compare='<div class="muscle032-pair"><div class="muscle032-card"><strong>つくる（合成）</strong><div class="muscle032-bar" aria-hidden="true"><span class="'+d.synthesis+'"></span></div></div><div class="muscle032-card"><strong>分解する</strong><div class="muscle032-bar" aria-hidden="true"><span class="'+d.breakdown+'"></span></div></div></div>';
+  const compare='<div class="muscle032-pair"><div class="muscle032-card"><strong>つくる（合成）</strong></div><span class="muscle032-symbol" aria-hidden="true">'+['＞','＝','＜'][i]+'</span><div class="muscle032-card"><strong>分解する</strong></div></div>';
   return {
     diagram:'<div class="muscle032-model"><h3>筋肉のたんぱく質の出入り</h3><p class="muscle032-period">'+d.period+'</p>'+compare+'<p class="muscle032-relation">'+d.relation+'</p><div class="muscle032-result"><strong>'+d.trend+'</strong></div><p class="muscle032-note">大小関係を示す記号。実測値・倍率・成長予測ではありません。</p></div>',
     rows:[['見る期間',d.period],['合成と分解',d.relation],['分かること',d.trend]],
