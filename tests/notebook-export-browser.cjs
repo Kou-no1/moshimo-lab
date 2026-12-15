@@ -17,14 +17,18 @@ async function noOverflow(page, label) {
 }
 
 async function home(page) {
-  const back = page.locator('nav a[href="#home"]');
-  if (await back.count()) await back.click();
+  if (!(await page.locator('#cards').count())) await page.locator('header a[href="#home"]').click();
   await page.locator('#cards .card').first().waitFor();
 }
 
 async function openTopic(page, id) {
   await home(page);
   await page.locator('#cards a[href="#' + id + '"]').click();
+  await page.locator('#notebook-034[data-topic="' + id + '"]').waitFor({ state: 'attached' });
+  if (await page.locator('#knob-stage-040').count()) {
+    await page.locator('.k40-ticks button[aria-pressed="true"]').click();
+    await page.locator('#knob-040-notebook > summary').click();
+  }
   await page.locator('#notebook-035-print').waitFor();
   assert.equal(await page.locator('#notebook-035-print-sheet').count(), 0, id + ': old print sheet must not leak into a new route');
 }
@@ -68,14 +72,28 @@ async function observation(page) {
   });
 }
 
-async function recordThree(page) {
+// Compare exports from the child stage with the corresponding unconverted
+// readings in a separate teacher tab, isolated from the child's session.
+async function recordNumeric({ page, teacher }) {
+  const id = await page.locator('#knob-stage-040').getAttribute('data-topic');
+  await teacher.goto(url + '#teachers/' + id, { waitUntil: 'domcontentloaded' });
+  await teacher.locator('#labflow[data-topic="' + id + '"]').waitFor();
+  const meta = await metadata(teacher);
+  assert.equal(meta.id, id);
+  assert.ok(meta.limit && meta.formula && meta.sources.length, id + ': reference metadata complete');
+  const records = await recordThree(page, teacher);
+  return { meta, records };
+}
+
+async function recordThree(page, teacher) {
   const result = [];
-  const numeric = page.locator('#values button');
   const groups = page.locator('#axes .buttons');
   const lengths = await groups.evaluateAll(nodes => nodes.map(node => node.querySelectorAll('button').length));
   for (let index = 0; index < 3; index++) {
-    if (await numeric.count()) await numeric.nth(index).click();
-    else {
+    if (teacher) {
+      await page.locator('.k40-ticks button').nth(index).click();
+      await teacher.locator('#values button').nth(index).click();
+    } else {
       let remainder = index;
       const choice = lengths.map(() => 0);
       for (let axis = lengths.length - 1; axis >= 0; axis--) {
@@ -86,7 +104,7 @@ async function recordThree(page) {
         await groups.nth(axis).locator('button').nth(choice[axis]).click();
       }
     }
-    result.push(await observation(page));
+    result.push(await observation(teacher || page));
     await page.locator('#notebook-034-save').click();
   }
   assert.equal(await page.locator('.notebook034-card').count(), 3, 'three unique conditions retained');
@@ -241,6 +259,7 @@ async function printLayout(page, meta, records, note, suffix = '') {
 
 async function browserContext(browser, width) {
   const context = await browser.newContext({ viewport: { width, height: 850 }, reducedMotion: 'reduce', acceptDownloads: true });
+  const teacher = await context.newPage();
   const page = await context.newPage();
   const errors = [], failedAssets = [], externalRequests = [];
   const origin = new URL(url).origin;
@@ -255,7 +274,7 @@ async function browserContext(browser, width) {
   const readStorage = () => page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
   const initialStorage = await readStorage();
   return {
-    page,
+    page, teacher,
     async finish() {
       assert.deepEqual(errors, [], width + 'px: no unhandled browser errors');
       assert.deepEqual(failedAssets, [], width + 'px: no missing assets');
@@ -271,8 +290,7 @@ async function exportLifecycle(browser) {
   const { page } = session;
   await openTopic(page, 's55-10');
   await disabled(page, true);
-  const numericMeta = await metadata(page);
-  const numericRecords = await recordThree(page);
+  const { meta: numericMeta, records: numericRecords } = await recordNumeric(session);
   const numericNote = '深さを変えると、水による圧力が変わった。\n<img src=x onerror="window.__s55ExportXss=1"> & <script>window.__s55ExportXss=1</script>';
   await page.locator('#notebook-034-note').fill(numericNote);
   await disabled(page, false);
@@ -322,6 +340,14 @@ async function exportLifecycle(browser) {
   await disabled(page, false); // A memo by itself is still exportable.
   await page.locator('#notebook-034-note').fill('');
   await disabled(page, true);
+  for (const id of ['s55-02', 's55-03', 's55-04', 's55-13', 's55-14', 's55-19', 's55-24', 's55-26', 's55-28', 's55-29']) {
+    await openTopic(page, id);
+    await disabled(page, true);
+    const { meta, records } = await recordNumeric(session);
+    await downloadReport(page, meta, records, '');
+    await printReport(page, meta, records, '');
+  }
+  console.log('PASS: 390px print and text exports match full model metadata and values for all 11 knob topics');
   console.log('PASS: 390px UTF-8 downloads and print content, numeric/qualitative records, memo-only export, disabled states, safe text, repeated printing, cancellation/error cleanup and route retention');
   await session.finish();
 }
@@ -331,8 +357,7 @@ async function responsiveAndLongReport(browser, width) {
   const { page } = session;
   await openTopic(page, 's55-28');
   await disabled(page, true);
-  const meta = await metadata(page);
-  const records = await recordThree(page);
+  const { meta, records } = await recordNumeric(session);
   assert.ok(meta.sources.length >= 3, 'long-report fixture includes multiple sources');
   const tail = '【メモの末尾・ここまで記録】';
   const note = ('条件を一つずつ変えて、変わった結果と変わらない結果を比べた。\n'.repeat(40)).slice(0, 1000 - tail.length) + tail;
@@ -342,7 +367,7 @@ async function responsiveAndLongReport(browser, width) {
   await disabled(page, false);
   for (const id of ['print', 'download']) {
     const button = page.locator('#notebook-035-' + id);
-    assert.ok(await button.evaluate(node => node.getBoundingClientRect().height >= 44), id + ': accessible target size at ' + width);
+    assert.ok(await button.evaluate(node => node.getBoundingClientRect().height >= 48 && node.getBoundingClientRect().width >= 48), id + ': accessible target size at ' + width);
   }
   await noOverflow(page, width + 'px export controls and long content');
   if (width === 1440) {

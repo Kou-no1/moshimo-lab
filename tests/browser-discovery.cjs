@@ -2,6 +2,26 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const url = process.env.S55_URL || 'http://127.0.0.1:4173/';
+// Detailed models and their original controls remain accessible from each new stage.
+async function openTeacherModel(page,id){
+  await page.locator('#knob-stage-040[data-topic="'+id+'"]').waitFor();
+  await page.locator('header a[href="#teachers"]').click();
+  const details=page.locator('details[data-teacher="'+id+'"]');
+  assert.ok(await details.evaluate(el=>el.open),id+' opens the corresponding teacher section');
+  const original=await page.evaluate(id=>{
+    const {formula,limit,sources,kid}=items.find(t=>t.id===id);
+    return {formula,limit,sources,safety:kid.safety};
+  },id);
+  assert.equal(await details.locator('.cinema-formula').textContent(),original.formula);
+  const notes=await details.locator('p').allTextContents();
+  assert.ok(notes.includes(original.limit),id+' keeps the original assumptions and cautions');
+  if(original.safety)assert.ok(notes.some(note=>note.includes(original.safety)));
+  const sources=await details.locator('.cinema-sources a').evaluateAll(links=>links.map(link=>[link.textContent,link.getAttribute('href')]));
+  assert.ok(original.sources.every(([name,url])=>sources.some(([label,href])=>name===label&&url===href)),id+' retains all references');
+  await details.locator('a[href="#teachers/'+id+'"]').click();
+  await page.locator('#labflow[data-topic="'+id+'"]').waitFor();
+}
+
 async function run() {
   const browser = await chromium.launch({headless:true,executablePath:process.env.S55_CHROMIUM_EXECUTABLE || undefined});
   try {
@@ -21,7 +41,7 @@ async function run() {
       assert.equal(await page.locator('.cinema-steps > div').count(),3);
       const model=await page.locator('.cinema-model').innerText();
       assert.ok(model.includes('質量 = 40 × 倍率³ kg')&&model.includes('身長1.5m・質量40kg')&&model.includes('骨の負担の倍率'));
-      const teacherSources=await page.locator('.cinema-sources a').evaluateAll(nodes=>nodes.map(a=>a.href));
+      const teacherSources=await page.locator('.cinema-model .cinema-sources a').evaluateAll(nodes=>nodes.map(a=>a.href));
       assert.ok(model.includes('直径がその2倍')&&model.includes('強度を判定しない'));
       assert.equal(videoRequests.length,0,'reduced-motion should not download video automatically');
       const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'horizontal overflow at '+width);
@@ -50,7 +70,10 @@ async function run() {
       assert.ok(await page.locator('.discovery-empty').isVisible());
       await query.fill('うちゅう ひかり');
       await page.locator('#cards a[href="#s55-04"]').click();
-      await page.locator('#values button').first().waitFor();
+      await page.locator('.k40-ticks button').last().click();
+      assert.match(await page.locator('.k40-setting output').innerText(),/41万/);
+      await noOverflow();
+      await openTeacherModel(page,'s55-04');
       await page.locator('#values button').last().click();
       assert.ok((await page.locator('#selected').innerText()).includes('410,000'));
       await noOverflow();
@@ -69,6 +92,7 @@ async function run() {
       assert.equal(await cards.count(),30);
       await noOverflow();
       await page.locator('#cards a[href="#s55-02"]').click();
+      await openTeacherModel(page,'s55-02');
       await page.locator('#model-025').waitFor();
       assert.equal(await page.locator('.jump-lane').count(),2);
       assert.equal(await page.locator('#model-jump-play').isVisible(),false,'reduced motion');
@@ -81,6 +105,7 @@ async function run() {
       }
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-10"]').click();
+      await openTeacherModel(page,'s55-10');
       await page.locator('#model-025').waitFor();
       for(let i=0;i<5;i++){
         const depth=[0,10,100,1000,11000][i];
@@ -93,6 +118,7 @@ async function run() {
       for(const [id,kind,conditions,max] of [['s55-01','human',[1,2,3,5,10],10],['s55-03','planet',[0.5,1,1.5,2,3],3]]){
         await page.locator('nav a[href="#home"]').click();
         await page.locator('#cards a[href="#'+id+'"]').click();
+        if(kind==='planet')await openTeacherModel(page,id);
         await page.locator('#model-026').waitFor();
         for(let i=0;i<conditions.length;i++){
           const r=conditions[i];
@@ -116,6 +142,7 @@ async function run() {
       console.log('PASS: '+width+'px human and planet size ratios, all conditions, output labels');
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-04"]').click();
+      await openTeacherModel(page,'s55-04');
       await page.locator('#model-027').waitFor();
       assert.equal(await page.locator('#light027-play').isVisible(),false);
       for(let i=0;i<5;i++){
@@ -127,6 +154,7 @@ async function run() {
       }
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-19"]').click();
+      await openTeacherModel(page,'s55-19');
       await page.locator('#model-027').waitFor();
       for(let i=0;i<5;i++){
         await page.locator('#values button').nth(i).click();
@@ -142,6 +170,7 @@ async function run() {
       console.log('PASS: '+width+'px light times and buoyancy force and immersion conditions');
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-24"]').click();
+      await openTeacherModel(page,'s55-24');
       await page.locator('#model-028').waitFor();
       for(let i=0;i<5;i++){
         await page.locator('#values button').nth(i).click();
@@ -155,6 +184,7 @@ async function run() {
       }
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-26"]').click();
+      await openTeacherModel(page,'s55-26');
       await page.locator('#model-028').waitFor();
       for(let i=0;i<5;i++){
         await page.locator('#values button').nth(i).click();
@@ -173,6 +203,7 @@ async function run() {
       console.log('PASS: '+width+'px rainbow angles and elevator force arrows, all conditions');
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-13"]').click();
+      await openTeacherModel(page,'s55-13');
       await page.locator('#model-030').waitFor();
       for(let i=0;i<5;i++){
         await page.locator('#values button').nth(i).click();
@@ -189,6 +220,7 @@ async function run() {
       console.log('PASS: '+width+'px gravity tunnel, all five time conditions and speed profile');
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-14"]').click();
+      await openTeacherModel(page,'s55-14');
       await page.locator('#model-031').waitFor();
       for(let i=0;i<5;i++){
         await page.locator('#values button').nth(i).click();
@@ -219,6 +251,7 @@ async function run() {
       console.log('PASS: '+width+'px muscle protein turnover, all six conditions and symbolic bar comparison');
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-28"]').click();
+      await openTeacherModel(page,'s55-28');
       await page.locator('#model-033').waitFor();
       for(let i=0;i<5;i++){
         await page.locator('#values button').nth(i).click();
@@ -237,6 +270,7 @@ async function run() {
       console.log('PASS: '+width+'px vessel-length comparison, all five assumptions and lap rings');
       await page.locator('nav a[href="#home"]').click();
       await page.locator('#cards a[href="#s55-29"]').click();
+      await openTeacherModel(page,'s55-29');
       await page.locator('#model-036').waitFor();
       for(let i=0;i<5;i++){
         const rate=[50,60,75,90,100][i];
@@ -270,7 +304,14 @@ async function run() {
       let comparisons=0,answers=0;
       for(const t of topics){
         await page.evaluate(id=>location.hash='#'+id,t.id);
-        await page.locator('#labflow[data-topic="'+t.id+'"]').waitFor();
+        const knob=t.kind==='number'&&t.id!=='s55-01';
+        const view=knob?'#knob-stage-040':'#labflow';
+        await page.locator(view+'[data-topic="'+t.id+'"]').waitFor();
+        if(knob){
+          assert.equal(await page.evaluate(()=>document.activeElement.id),'knob-040-title');
+          await page.locator('.k40-ticks button').first().click();
+          await noOverflow();
+        }
         assert.equal(await page.locator('#progress-038-topic').count(),1);
         assert.equal(await page.locator('#progress-038-earn').count(),1);
         const related=page.locator('#related-039 .related039-card');
@@ -279,6 +320,7 @@ async function run() {
         assert.equal(new Set(targetIds).size,3);
         assert.ok(targetIds.every(id=>id!==t.id&&topics.some(candidate=>candidate.id===id)));
         assert.ok((await related.locator('.related039-question').allTextContents()).every(q=>q.trim()));
+        if(knob)await openTeacherModel(page,t.id);
         const flow=page.locator('#labflow'),predict=page.locator('.labflow-1'),trial=page.locator('.labflow-2'),reason=page.locator('.labflow-3');
         assert.deepEqual(await flow.locator('button span:last-child').allTextContents(),['予想する','試す','理由を知る']);
         assert.equal(await predict.locator('h2').textContent(),t.title);
@@ -346,6 +388,7 @@ async function run() {
     console.log('PASS: desktop banner metadata, manual play and pause');
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.locator('.cinema-try').click();
+    await openTeacherModel(page,'s55-02');
     await page.locator('#model-jump-play').waitFor({state:'visible'});
     await page.locator('#values button').first().click();
     await page.locator('#model-jump-play').click();
@@ -354,7 +397,7 @@ async function run() {
     await page.locator('#model-jump-reset').click();
     assert.ok(await page.locator('.jump-marker').last().evaluate(n=>parseFloat(n.style.bottom)>0));
     console.log('PASS: jump playback, landing and peak reset');
-    await page.evaluate(()=>location.hash='#s55-04');
+    await page.evaluate(()=>location.hash='#teachers/s55-04');
     await page.locator('#light027-play').waitFor({state:'visible'});
     await page.locator('#values button').first().click();
     await page.locator('#light027-play').click();

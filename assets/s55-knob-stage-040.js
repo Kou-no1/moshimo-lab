@@ -106,10 +106,6 @@ function person() {
   </svg>`;
 }
 
-function icon(shape) {
-  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shape}</svg>`;
-}
-
 const meters = [
   ['mass', '重さ', 'massRatio', '<circle cx="12" cy="5.5" r="3"/><path d="M7 9h10l4 12H3Z"/>'],
   ['area', '骨の強さ', 'area', '<path d="M15 4a3 3 0 0 1 5.7 1.3 3 3 0 0 1-3.7 4.5L10 17a3 3 0 0 1-4.5 3.7A3 3 0 1 1 7 15l7.2-7.2A3 3 0 0 1 15 4Z"/>'],
@@ -132,186 +128,47 @@ function cubes() {
   </svg>`;
 }
 
-const ruler = icon('<path d="m3 16 13-13 5 5L8 21ZM8 11l3 3m0-6 2 2m1-5 3 3"/>');
-const bulb = icon('<path d="M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9ZM10 21h4"/>');
-const book = icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v18m4-13h3m-3 4h3"/>');
-const session = {index: 0, skipped: false};
-
-function mount({root, item, items, pictures, notebookSnapshot}) {
-  const progress = g.S55_PROGRESS_038;
-  const find = selector => root.querySelector(selector);
-  const state = () => progress.get(item.id);
+// The original stage supplies its own diagram, prompts and meter scales.
+function configure(item) {
   const result = read(item, item.values.indexOf(2));
   const max = read(item, item.values.length - 1);
-  // Mass and bone area share a linear scale. Load has its own full scale.
   const limits = {mass: max.massRatio, area: max.massRatio, load: max.load};
-  root.innerHTML = `
-    <section id="knob-stage-040" aria-labelledby="knob-040-title">
-      <div class="k40-heading">
-        <p>もしもを、科学でためそう。</p>
-        <h1 id="knob-040-title">人間が身長<em>${max.height}m</em>になったら？</h1>
-      </div>
-      <div class="k40-lab">
-        <div class="k40-display">
-          <div class="k40-scene" role="img">
-            ${landscape()}
-            <div class="scale026-object human k40-target"></div>
-            <div class="k40-shadow"></div>
-            ${person()}
-            <strong class="k40-height"></strong>
-          </div>
-          <div class="k40-meters" aria-live="polite" aria-atomic="true">
-            ${meters.map(([key,label,,picture])=>`
-              <div class="k40-meter k40-${key}" role="group" aria-label="${label}">
-                <span>${icon(picture)}${label}</span><strong id="knob-040-${key}"></strong>
-                <div class="k40-track" aria-hidden="true"><div></div></div>
-              </div>`).join('')}
-          </div>
-          <strong class="k40-alert" role="status" hidden>ささえきれない！</strong>
-        </div>
-        <div class="k40-controls">
-          <div class="k40-predict">
-            <div class="k40-prompt">
-              <div class="k40-prompt-line"><b>${bulb}予想しよう</b>
-                <button id="knob-040-skip" type="button">とばす <span aria-hidden="true">›</span></button>
-              </div>
-              <p id="knob-040-question"></p>
-              <div role="group" id="knob-040-choices" aria-labelledby="knob-040-question"></div>
-            </div>
-            <div class="k40-compare" hidden>
-              <strong>2倍のときの重さ</strong>
-              <div class="k40-pair">
-                <button type="button" id="knob-040-retry">予想する</button>
-                <span class="k40-guess">予想 <b></b></span>
-                <span aria-hidden="true">→</span>
-                <span class="k40-outcome">結果 <b></b></span>
-              </div>
-              <p role="status"></p>
-              <button type="button" class="k40-learn" aria-controls="knob-040-reason">理由を知る ↓</button>
-            </div>
-          </div>
-          <div class="k40-knob">
-            <div class="k40-setting">
-              <label for="knob-040-slider">${ruler}身長</label>
-              <output for="knob-040-slider"></output>
-            </div>
-            <div class="k40-rail">
-              <div class="k40-line" aria-hidden="true">${item.values.map(()=>'<i></i>').join('')}</div>
-              <input type="range" id="knob-040-slider" min="0" max="${item.values.length-1}" step="1" value="0">
-              <div class="k40-ticks">${item.values.map(r=>`<button type="button" aria-label="身長${r}倍">${r}倍</button>`).join('')}</div>
-            </div>
-          </div>
-          <div class="k40-foot"><span>かんたんな計算</span><span class="k40-kg"></span></div>
-        </div>
-      </div>
-    </section>
-    <div class="k40-more" hidden>
-      <section class="k40-found" hidden>${cubes()}<div><h2>わかった！</h2><p>長さが2倍なら、重さは8倍。</p></div></section>
-      <details id="knob-040-reason">
-        <summary>${bulb}理由を知る</summary>
-        <div class="k40-explain">
-          ${item.reasons.map(text=>`<p>${text}</p>`).join('')}
-        </div>
-      </details>
-      <details id="knob-040-notebook"><summary>${book}くらべるノート</summary></details>
-      <p class="k40-clay">粘土の球を2つ作って、重さをくらべよう</p>
-    </div>`;
-
-  const stage = find('#knob-stage-040');
-  const slider = find('#knob-040-slider');
-  const prompt = find('.k40-prompt');
-  const compare = find('.k40-compare');
-  const ticks = [...root.querySelectorAll('.k40-ticks button')];
-  const more = find('.k40-more');
-  const reason = find('#knob-040-reason');
-  const learn = find('.k40-learn');
-  const retry = find('#knob-040-retry');
-  const choices = find('#knob-040-choices');
-  const scene = find('.k40-scene');
-  find('#knob-040-question').textContent = item.question.replace('何倍？', '？');
-  progress.mountTopic(root,item,{flow:find('.k40-explain'),reason});
-  g.S55_NOTEBOOK_034?.mount({root,item,panel:find('#knob-040-notebook'),
-    getSnapshot:()=>notebookSnapshot(item,item.values[session.index])});
-  g.S55_RELATED_039?.mount(root,item,items,{pictures,container:more,heading:'ほかのもしも',progressMarkup:progress.cardMarkup});
-
-  function updateSteps() {
-    const {prediction,predicted,count,conditions} = state();
-    const answered = predicted || session.skipped;
-    prompt.hidden = answered;
-    compare.hidden = !answered;
-    retry.hidden = predicted;
-    find('.k40-guess').hidden = !predicted;
-    find('.k40-guess b').textContent = item.choices[prediction] || '';
-    const discovered = conditions.includes(String(result.r)) || count >= 2;
-    find('.k40-outcome b').textContent = discovered ? result.massRatio+'倍' : '？';
-    find('.k40-compare p').textContent = !count ? 'つまみを動かそう' :
-      !discovered ? '次は2倍！' : count < 2 ? '次は10倍！' : '';
-    learn.hidden = count < 2;
-    more.hidden = !count;
-    find('.k40-found').hidden = count < 2;
-    stage.classList.toggle('k40-waiting', !count);
-  }
-
-  function draw(index) {
-    const d = read(item,index);
-    slider.value = index;
-    slider.setAttribute('aria-valuetext', d.r+'倍、身長'+d.height+'メートル');
-    scene.setAttribute('aria-label', '木と家の間に立つ人の身長は'+d.height+'メートル。');
-    scene.style.setProperty('--size', (75*d.height/max.height)+'%');
-    find('.k40-height').textContent = d.height+' m';
-    find('.k40-kg').textContent = '重さ '+d.mass.toLocaleString('ja-JP')+' kg';
-    find('.k40-setting output').textContent = d.r+'倍';
-    stage.style.setProperty('--position', (100*index/(item.values.length-1))+'%');
-    ticks.forEach((button,i)=>button.setAttribute('aria-pressed', String(index===i)));
-    for (const [key,,field] of meters) {
-      find('#knob-040-'+key).textContent = d[field]+'倍';
-      find('.k40-'+key+' .k40-track div').style.width = 100*d[field]/limits[key]+'%';
+  item.kid = {
+    catchphrase: 'もしもを、科学でためそう。',
+    label: '身長', initial: 0, ticks: item.values.map(v => v+'倍'),
+    title: '人間が身長<em>'+max.height+'m</em>になったら？',
+    question: item.question.replace('何倍？', '？'), choices: item.choices,
+    comparison: '2倍のときの重さ', correct: item.correct,
+    found: '長さが2倍なら、重さは8倍。', reasons: item.reasons,
+    real: '粘土の球を2つ作って、重さをくらべよう',
+    scene: landscape()+'<div class="scale026-object human k40-target"></div>'+
+      '<div class="k40-shadow"></div>'+person()+'<strong class="k40-height"></strong>',
+    figure: cubes(),
+    meters: meters.map(([key,label,,picture])=>({key,label,picture})),
+    compare({conditions, count}) {
+      const discovered = conditions.includes(String(result.r)) || count >= 2;
+      const hint = !count ? 'つまみを動かそう' : !discovered ? '次は2倍！' : count < 2 ? '次は10倍！' : '';
+      return {answer: discovered ? result.massRatio+'倍' : '？', hint};
+    },
+    read(index) {
+      const d = read(item,index);
+      return {value: d.r, tick: d.r+'倍', height: d.height, size: 75*d.height/max.height,
+        aria: d.r+'倍、身長'+d.height+'メートル',
+        foot: '重さ '+d.mass.toLocaleString('ja-JP')+' kg',
+        alert: d.r === max.r ? 'ささえきれない！' : '',
+        meters: meters.map(([key,label,field])=>({label, text: d[field]+'倍', value:d[field], max:limits[key]}))};
     }
-    stage.classList.toggle('k40-max', d.r===max.r);
-    find('.k40-alert').hidden = d.r!==max.r;
-  }
-
-  function commit(index) {
-    session.index = index;
-    session.skipped = true;
-    progress.observe(item.id, String(item.values[index]));
-    updateSteps();
-  }
-
-  // Preview every movement. Only a committed value counts as a condition.
-  slider.addEventListener('input',()=>draw(slider.valueAsNumber));
-  slider.addEventListener('change',()=>commit(slider.valueAsNumber));
-  ticks.forEach((button,i)=>button.addEventListener('click',()=>{draw(i);commit(i)}));
-
-  item.choices.forEach((label,i)=>{
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click',()=>{
-      progress.predict(item.id,i);
-      updateSteps();
-      slider.focus({preventScroll:true});
-    });
-    choices.append(button);
-  });
-  find('#knob-040-skip').addEventListener('click',()=>{
-    session.skipped = true;
-    updateSteps();
-    slider.focus({preventScroll:true});
-  });
-  retry.addEventListener('click',()=>{
-    session.skipped = false;
-    updateSteps();
-    choices.firstElementChild.focus({preventScroll:true});
-  });
-  learn.addEventListener('click',()=>{
-    reason.open = true;
-    reason.querySelector('summary').focus({preventScroll:true});
-    more.scrollIntoView({block:'start'});
-  });
-  draw(session.index);
-  updateSteps();
+  };
 }
 
-g.S55_KNOB_STAGE_040 = Object.freeze({read,mount});
+function draw(scene, item, index, reading) {
+  scene.setAttribute('aria-label', '木と家の間に立つ人の身長は'+reading.height+'メートル。');
+  scene.style.setProperty('--size', reading.size+'%');
+  scene.querySelector('.k40-height').textContent = reading.height+' m';
+}
+
+function mount(options) {
+  return g.S55_KNOB_ENGINE_041.mount({...options, drawScene: draw});
+}
+g.S55_KNOB_STAGE_040 = Object.freeze({read, configure, mount});
 })(globalThis);

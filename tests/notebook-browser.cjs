@@ -28,6 +28,12 @@ async function noOverflow(page, label) {
 async function observation(page) {
   return page.evaluate(() => {
     const text = node => node.textContent.trim();
+    if (document.querySelector('#knob-stage-040')) {
+      return {
+        conditions: [[text(document.querySelector('.k40-setting label')), text(document.querySelector('.k40-setting output'))]],
+        rows: [...document.querySelectorAll('.k40-meter')].map(meter => [text(meter.querySelector('span')), text(meter.querySelector('strong'))])
+      };
+    }
     const values = document.querySelector('#values');
     if (values) {
       return {
@@ -51,29 +57,32 @@ async function matchesObservation(card, expected, label) {
 }
 
 async function home(page) {
-  const back = page.locator('nav a[href="#home"]');
-  if (await back.count()) await back.click();
-  else if (!(await page.locator('#cards').count())) await page.goto(url+'#home', { waitUntil: 'load' });
+  if (!(await page.locator('#cards').count())) await page.locator('header a[href="#home"]').click();
   await page.locator('#cards .card').first().waitFor();
 }
 
 async function openTopic(page, id) {
   await home(page);
   await page.locator('#cards a[href="#' + id + '"]').click();
+  await page.locator('#notebook-034[data-topic="' + id + '"]').waitFor({ state: 'attached' });
+  if (await page.locator('#knob-stage-040').count()) {
+    await page.locator('.k40-ticks button[aria-pressed="true"]').click();
+    await page.locator('#knob-040-notebook > summary').click();
+  }
   await page.locator('#notebook-034').waitFor();
 }
 
 async function selectDifferentCondition(page) {
-  const numeric = page.locator('#values button');
+  const numeric = page.locator('#values button, .k40-ticks button');
   if (await numeric.count()) {
-    await page.locator('#values button:not([aria-pressed="true"])').first().click();
+    await page.locator(':is(#values, .k40-ticks) button:not([aria-pressed="true"])').first().click();
   } else {
     await page.locator('#axes button:not([aria-pressed="true"])').first().click();
   }
 }
 
 async function chooseFirstConditions(page, count) {
-  const numeric = page.locator('#values button');
+  const numeric = page.locator('#values button, .k40-ticks button');
   if (await numeric.count()) {
     for (let i = 0; i < count; i++) {
       await numeric.nth(i).click();
@@ -138,7 +147,7 @@ async function allTopicsAndLifecycle(browser) {
     assert.equal(await page.locator('#notebook-034-status').getAttribute('role'), 'status');
     assert.equal(await page.locator('#notebook-034-note').getAttribute('maxlength'), '1000');
     assert.ok(await page.locator('#notebook-034-note').evaluate(node => [...node.labels].some(label => label.textContent.trim())), id + ': note has a visible label');
-    (await page.locator('#values').count()) ? numeric++ : qualitative++;
+    (await page.locator('#values, .k40-ticks').count()) ? numeric++ : qualitative++;
     const first = await observation(page);
     const cards = page.locator('.notebook034-card');
     assert.equal(await cards.count(), 0, id + ': fresh theme is empty');
@@ -154,6 +163,8 @@ async function allTopicsAndLifecycle(browser) {
     await matchesObservation(cards.nth(1), second, id + ' second');
     await noOverflow(page, id + ' at 390px');
   }
+  assert.equal(numeric, 12);
+  assert.equal(qualitative, 18);
   console.log('PASS: 390px notebook observations match ' + ids.length + ' published topics (' + numeric + ' numeric / ' + qualitative + ' qualitative), two conditions each');
 
   await page.reload({ waitUntil: 'load' });
@@ -162,7 +173,7 @@ async function allTopicsAndLifecycle(browser) {
   const save = page.locator('#notebook-034-save');
   const note = page.locator('#notebook-034-note');
   assert.equal(await cards.count(), 0, 'reload clears observations');
-  await page.locator('#values button').nth(0).click();
+  await page.locator('.k40-ticks button').nth(0).click();
   await save.focus();
   await page.keyboard.press('Enter');
   assert.equal(await cards.count(), 1, 'keyboard can save');
@@ -171,13 +182,13 @@ async function allTopicsAndLifecycle(browser) {
   await save.click();
   assert.equal(await cards.count(), 1, 'same condition does not create a duplicate');
   assert.deepEqual(await cards.allTextContents(), original, 'same condition does not alter observations');
-  await page.locator('#values button').nth(1).click();
+  await page.locator('.k40-ticks button').nth(1).click();
   await save.click();
-  await page.locator('#values button').nth(2).click();
+  await page.locator('.k40-ticks button').nth(2).click();
   await save.click();
   assert.equal(await cards.count(), 3, 'three different conditions saved');
   const full = await cards.allTextContents();
-  await page.locator('#values button').nth(3).click();
+  await page.locator('.k40-ticks button').nth(3).click();
   await save.click();
   assert.equal(await cards.count(), 3, 'fourth condition does not silently drop an observation');
   assert.deepEqual(await cards.allTextContents(), full, 'capacity preserves all observations');
@@ -229,8 +240,12 @@ async function responsive(browser, width) {
     assert.equal(await page.locator('.notebook034-card').count(), 3, id + ': three cards at ' + width);
     await page.locator('#notebook-034-note').fill('長い観察メモ '.repeat(80) + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.repeat(8));
     await noOverflow(page, id + ' at ' + width + 'px');
-    assert.ok(await page.locator('#notebook-034-save').evaluate(node => node.getBoundingClientRect().height >= 44), 'save target is large enough');
-    assert.ok(await page.locator('.notebook034-remove').evaluateAll(nodes => nodes.every(node => node.getBoundingClientRect().height >= 44)), 'remove targets are large enough');
+    const minSize = id === 's55-20' ? 44 : 48;
+    assert.ok(await page.locator('#notebook-034-save, .notebook034-remove').evaluateAll((nodes, size) =>
+      nodes.length === 4 && nodes.every(node => {
+        const { width, height } = node.getBoundingClientRect();
+        return width >= size && height >= size;
+      }), minSize), id + ': save and remove targets are large enough');
     if (width === 1440 && id === 's55-10') {
       await page.locator('#notebook-034-note').fill(reflectionExample);
       await savePreview(page, width, id);

@@ -1,9 +1,71 @@
-/* S55 v0.4.1 — introduction for teachers and families. */
+/* S55 v0.5.0 — introduction and model notes for teachers and families. */
 (function(g){
 'use strict';
 let dispose=()=>{};
 const base='assets/banner/moshimo_lab_banner_';
-function mount({root,items}){
+// The original formula, limits and references always come from the experiment.
+// These notes explain the labels and units on the child-facing meters.
+const displayNotes={
+  's55-02':'「とぶ速さ」は真上への初速度です。地球と月で同じ高さの目盛りを使います。',
+  's55-03':'「地球の大きさ」は半径の倍率です。「地球の重さ」は質量、「引っぱる強さ」は地表の重力加速度を、それぞれ元の地球の何倍かで示します。',
+  's55-04':'38.44万kmは384,400kmです。片道は約1.28秒、往復は約2.56秒です。',
+  's55-10':'「指先に のる重さ」は、水による圧力（ゲージ圧、Pa）× 0.0001 m² ÷ 9.81 で求めます。指先の面積を1 cm²とし、そこにかかる力を同じ重さの物体の質量（kg）に換算しています。「地上の何倍」は絶対圧（Pa）÷ 101,325 です。探査機や人の安全性を示す図ではありません。',
+  's55-13':'つまみは片道の所要時間に対する割合です。4分の1の時点で、距離の4分の1まで進んでいるわけではありません。現実に実現できる移動ではありません。',
+  's55-14':'つまみは近くの時計の半径を選びます。「とても遠い」でも比較の基準となる無限遠とは別の位置です。',
+  's55-19':'「kg分」は力（N）を9.81で割った値です。物体は外から支えて静止させる条件であり、クジラの形・実測値・安全性を示す模型ではありません。',
+  's55-24':'約42°の基準は太陽と正反対の方向（反太陽点）です。そこから主虹の赤い外縁までの角度を表します。太陽を直接見ないでください。',
+  's55-26':'矢印は加速度の向きです。「体重計の数字」は体重計が支える力（N）を9.81で割った値です。質量と重力は変わらず、実際の機器の安全性を判定する模型ではありません。',
+  's55-28':'予想の8万kmは、つまみの5条件とは別に考える仮の長さです。どの選択肢も実測値や正常範囲ではありません。',
+  's55-29':'模式図です。実際の心拍数は変化します。測定値・正常範囲・健康判定ではありません。'
+};
+
+function addSources(list,sources){
+  for(const [name,url] of sources){
+    const entry=document.createElement('li'),link=document.createElement('a');
+    link.textContent=name;link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+    entry.append(link);list.append(entry);
+  }
+}
+
+function teacherDetails(item,photo){
+  const details=document.createElement('details');
+  details.dataset.teacher=item.id;
+  function add(tag,text){
+    const node=document.createElement(tag);
+    if(text)node.textContent=text;
+    details.append(node);
+    return node;
+  }
+  add('summary',item.title);
+  const actions=add('div');
+  actions.className='cinema-actions';
+  for(const [label,href] of [['子どもの実験に戻る','#'+item.id],['元の単位と図で見る','#teachers/'+item.id]]){
+    const link=document.createElement('a');
+    link.className='button';link.textContent=label;link.href=href;
+    actions.append(link);
+  }
+  add('h3','式');
+  add('p',item.formula).className='cinema-formula';
+  add('h3','子どもの画面の読み方');
+  add('p',displayNotes[item.id]);
+  if(['s55-13','s55-14','s55-26'].includes(item.id)){
+    const ticks=item.kid.ticks.map((tick,i)=>tick+'（'+item.values[i]+item.unit+'）');
+    add('p',item.label+'　'+ticks.join('、'));
+  }
+  add('h3','モデルの前提と注意');
+  add('p',item.limit);
+  if(item.kid.safety&&!item.limit.includes(item.kid.safety))add('p',item.kid.safety);
+  add('h3',item.question);
+  add('p',item.why);
+  add('h3','参考資料');
+  const list=add('ul');
+  list.className='cinema-sources';
+  addSources(list,item.sources);
+  if(photo?.source&&!item.sources.some(([,url])=>url===photo.source[1]))addSources(list,[photo.source]);
+  return details;
+}
+
+function mount({root,items,selectedId,photoInfo}){
   dispose();
   const hero=document.createElement('section');
   hero.className='cinema-hero';
@@ -34,10 +96,19 @@ function mount({root,items}){
     +'<p>同じ粘土で、小さな球と直径がその2倍の球を作って重さを比べてください。</p>'
     +'<h3>参考資料</h3><ul class="cinema-sources"></ul>'
     +'<a class="button" href="#s55-01">実験を見る →</a>';
-  for(const [name,url] of item.sources){
-    const entry=document.createElement('li'),link=document.createElement('a');
-    link.textContent=name;link.href=url;link.target='_blank';link.rel='noopener noreferrer';
-    entry.append(link);model.querySelector('.cinema-sources').append(entry);
+  addSources(model.querySelector('.cinema-sources'),item.sources);
+  const guide=document.createElement('section');
+  guide.className='panel cinema-guide';
+  guide.innerHTML='<h2>実験ごとの式と参考資料</h2>';
+  let selected;
+  const topics=items.filter(a=>a.kid&&a.id!=='s55-01').sort((a,b)=>a.id.localeCompare(b.id));
+  for(const topic of topics){
+    const details=teacherDetails(topic,photoInfo?.[topic.id]);
+    guide.append(details);
+    if(topic.id===selectedId){
+      details.open=true;
+      selected=details.querySelector('summary');
+    }
   }
   const notes=document.createElement('section');
   notes.className='panel';
@@ -49,8 +120,12 @@ function mount({root,items}){
   model.querySelector('p').textContent=item.limit;
   model.querySelector('li').textContent=item.formula;
   const footer=document.createElement('footer');
-  footer.textContent='まなびたね ｜ もしも科学ラボ　モデル教材先行版 0.4.1';
-  root.replaceChildren(hero,steps,model,notes,footer);
+  footer.textContent='まなびたね ｜ もしも科学ラボ　モデル教材先行版 0.5.0';
+  root.replaceChildren(hero,steps,model,guide,notes,footer);
+  if(selected){
+    selected.focus({preventScroll:true});
+    selected.scrollIntoView({block:'start'});
+  }
   const video=hero.querySelector('video'),poster=hero.querySelector('img'),toggle=hero.querySelector('.cinema-controls'),mobile=matchMedia('(max-width:640px)'),motion=matchMedia('(prefers-reduced-motion: reduce)');let stopped=false, mode=null, objectURL=null, controller=null, attempt=0, busy=false;video.muted=true;video.defaultMuted=true;
 function label(){toggle.textContent=busy?'読み込みを中止':!video.hidden&&!video.paused?'動画を一時停止':'動画を再生'}
 function cancel(){attempt++;controller?.abort();controller=null;busy=false;video.pause();label()}

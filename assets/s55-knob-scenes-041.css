@@ -1,0 +1,175 @@
+/* Fit each existing model to the shared stage. The top edge stays clear for
+   the discovery label; only the experiment's five ticks drive these views. */
+.k40-scene.k41-scene {
+  container-type: size;
+  background: radial-gradient(ellipse at 20% 0, #25496a, #0c2035 80%);
+  color: #f1faff;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  font-size: clamp(14px, 2vw, 18px);
+}
+.k41-scene :is(.jump-stage, .rain028-stage) {
+  height: calc(100% - 102px);
+  margin: 63px 13px 0 5px;
+  gap: 9px;
+}
+.k41-scene :is(.jump-lane, .rain028-sky, .scale026-lane) b {
+  position: absolute;
+  top: calc(100% + 11px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.k41-scene .jump-marker {
+  width: 17px;
+  height: 17px;
+  top: -1px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: currentColor;
+  border: 2px solid #112a42;
+}
+.k41-scene .jump-lane.earth { background: linear-gradient(#256e9a,#2a81b3); }
+.k41-scene .jump-lane.moon { background: linear-gradient(#0b172d,#323c58); }
+
+.k41-scene .scale026-stage.planet {
+  height: min(45cqw, 100% - 77px);
+  position: absolute;
+  inset: 42px 3% 35px;
+  margin: auto;
+}
+.k41-scene .scale026-stage.planet .scale026-lane { background: none; }
+.k41-scene .scale026-lane b { top: calc(100% + 4px); }
+.k41-scene .light027-stage {
+  display: flex;
+  width: 92%;
+  height: 100%;
+  margin: auto;
+  padding: 0;
+  background: none;
+}
+.k41-scene .light027-body.earth { flex: 0 0 22%; }
+.k41-scene .light027-body.moon { flex: 0 0 13%; }
+.k41-scene .light027-body span { font-size: inherit; font-weight: 700; }
+.k41-scene .light027-track {
+  flex: none;
+  max-width: 63%;
+}
+.k41-scene .light027-track b {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffe18b;
+  white-space: nowrap;
+}
+.k41-scene .light027-dot { left: 100%; }
+@keyframes k41-light { from {left: 0%} to {left: 100%} }
+@media (prefers-reduced-motion:no-preference) {
+  .k41-scene .light027-dot { animation: k41-light var(--trip) linear 2 alternate forwards; }
+}
+
+.k41-scene .pressure-stage {
+  height: calc(100% - 40px);
+  margin: 20px 0;
+  grid-template-columns: 70px 1fr;
+}
+.k41-scene .pressure-water {
+  background:
+    linear-gradient(#2183b04d,#07101f66),
+    var(--photo, linear-gradient(#2183b0,#07101f)) center/cover;
+  border-bottom: 0;
+}
+.k41-scene .pressure-marker:after { left: 46%; }
+.k41-scene .tunnel030-earth {
+  width: min(70%, 100cqh - 60px);
+  margin-top: 42px;
+}
+.k41-scene .tunnel030-labels {
+  position: absolute;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  margin: 0;
+  top: calc(50% + 16px);
+  color: white;
+  font-weight: 800;
+  text-shadow: 0 1px 3px #09263e, 0 0 6px #09263e;
+}
+.k41-scene .tunnel030-labels span:first-child { transform: translateX(-50%); }
+.k41-scene .tunnel030-labels span:last-child { transform: translateX(50%); }
+.k41-scene .tunnel030-marker { width: 20px; height: 20px; }
+.k41-scene .clock031-pair { margin: 55px 4% 0; }
+.k41-scene .clock031-card { background: none; padding: 0; border: 0; gap: 5px; }
+.k41-scene .clock031-ring { width: min(38cqw, 100cqh - 92px); }
+.k41-scene .clock031-ring strong { font-size: clamp(16px, 5cqw, 28px); }
+
+.k41-scene .float027-stage {
+  height: 100%;
+  border: 0;
+  background:
+    linear-gradient(#d3f0ff7a, #d3f0ff4d),
+    var(--photo, linear-gradient(#97cff1,#e2f7ff)) center/cover;
+}
+.k41-scene .float027-water { background: linear-gradient(#318bb27a,#124d74bf); }
+.k41-scene .float027-object { background: #ffcd63ed; border-color: #694712; }
+.k41-scene .rain028-point.sun span { box-shadow: 0 0 15px #ffed79; }
+.k41-scene .rain028-point.apex span {
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(#df493a 16%,#ff9d35 16% 32%,#ffed4a 32% 48%,#26b373 48% 64%,#3395ce 64% 80%,#7a4eba 80%);
+}
+
+.k41-scene .lift028-stage {
+  height: 100%;
+  grid-template-columns: 1fr 25% 1fr;
+  grid-template-rows: 1fr;
+  align-items: center;
+  padding: 60px 12px 20px;
+  border: 0;
+}
+.k41-scene .lift028-lane { position: relative; height: 71%; }
+.k41-scene .lift028-lane b { position: absolute; white-space: nowrap; }
+.k41-scene .lift028-lane.up b { top: 100%; color: #9befef; }
+.k41-scene .lift028-lane.down b { bottom: 100%; color: #ffe49d; }
+.k41-scene .scale026-object.human { height: 85%; color: #effcff; }
+
+.k41-scene .vessel033-laps {
+  height: 100%;
+  align-items: center;
+  margin: 0;
+  padding: 30px 4% 0;
+}
+.k41-scene .vessel033-ring { width: min(100%, 100cqh - 61px); }
+.k41-scene .vessel033-ring strong { text-shadow: 0 1px 4px #061620; }
+
+.k41-scene[data-diagram="s55-29"] {
+  background: #fff0ed;
+  color: #87143d;
+  padding: 0;
+}
+.k41-scene .k41-beats {
+  display: grid;
+  grid-template-columns: repeat(20,1fr);
+  grid-template-rows: repeat(5,1fr);
+  position: absolute;
+  inset: 54px 3% 40%;
+  justify-items: center;
+  align-items: center;
+}
+.k41-beats i {
+  width: min(3cqw, 60%);
+  max-height: 78%;
+  max-width: calc(12cqh - 11px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #c83256;
+}
+.k41-scene .pulse036-steps {
+  position: absolute;
+  inset: auto 3% 5%;
+  grid-template-columns: repeat(3,1fr);
+  gap: 5px;
+  margin: 0;
+}
+.k41-scene .pulse036-step { padding: 3px 0; gap: 0; border-color: #f7c8ce; }
+.k41-scene .pulse036-value { font-size: clamp(14px, 4.35cqw, 23px); color: #922142; }
