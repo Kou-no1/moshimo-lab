@@ -14,7 +14,7 @@ globalThis.S55_QUALITATIVE_019=function(a,i,j,k){
  }
  if(a.id==='s55-07'){
   const area=[2,4,8][i],speed=[5,10,15][j],lift=.5*1.2*speed**2*area*.8,weight=60*9.81,diff=lift-weight,fmt=n=>n.toLocaleString('ja-JP',{maximumFractionDigits:1}),bar=(label,value)=>'<div class="row"><strong>'+label+'</strong><strong>'+fmt(value)+' N</strong></div><div class="bar" aria-hidden="true"><div class="fill" style="width:'+100*value/864+'%"></div></div>';
-  return {diagram:'<div class="brain-model"><div class="brain-title">揚力と重力を同じ尺度で比べよう</div>'+bar('↑ 揚力',lift)+bar('↓ 重力',weight)+'<div class="scale-result"><span>この模型での上下の合力</span><strong>'+(Math.abs(diff)<1e-9?'つり合い':(diff>0?'上向き ':'下向き ')+fmt(Math.abs(diff))+' N')+'</strong></div><p class="brain-note">揚力だけで実際に飛べるかは判断できない。</p></div>',rows:[['翼面積',area+' m²'],['空気に対する速さ',speed+' m/s'],['揚力',fmt(lift)+' N'],['重力',fmt(weight)+' N'],['上下の合力',(diff>0?'上向き ':diff<0?'下向き ':'')+fmt(Math.abs(diff))+' N']],reason:diff>0?'模型では揚力が重力を上回ったよ。ただし、推力・抗力や姿勢などは考えていないので、実際に飛べるという意味ではない。':'模型では揚力が重力を'+(diff<0?'下回る':'上回らない')+'。他の条件は同じまま、面積や速さを変えてみよう。'};
+  return {measures:{lift,weight},diagram:'<div class="brain-model"><div class="brain-title">揚力と重力を同じ尺度で比べよう</div>'+bar('↑ 揚力',lift)+bar('↓ 重力',weight)+'<div class="scale-result"><span>この模型での上下の合力</span><strong>'+(Math.abs(diff)<1e-9?'つり合い':(diff>0?'上向き ':'下向き ')+fmt(Math.abs(diff))+' N')+'</strong></div><p class="brain-note">揚力だけで実際に飛べるかは判断できない。</p></div>',rows:[['翼面積',area+' m²'],['空気に対する速さ',speed+' m/s'],['揚力',fmt(lift)+' N'],['重力',fmt(weight)+' N'],['上下の合力',(diff>0?'上向き ':diff<0?'下向き ':'')+fmt(Math.abs(diff))+' N']],reason:diff>0?'模型では揚力が重力を上回ったよ。ただし、推力・抗力や姿勢などは考えていないので、実際に飛べるという意味ではない。':'模型では揚力が重力を'+(diff<0?'下回る':'上回らない')+'。他の条件は同じまま、面積や速さを変えてみよう。'};
  }
  return null;
 };

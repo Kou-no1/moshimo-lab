@@ -65,7 +65,13 @@ async function openTopic(page, id) {
   await home(page);
   await page.locator('#cards a[href="#' + id + '"]').click();
   await page.locator('#notebook-034[data-topic="' + id + '"]').waitFor({ state: 'attached' });
-  if (await page.locator('#knob-stage-040').count()) {
+  // The teacher model retains every technical row, including those that are
+  // shown as a diagram on the child's comparison stage.
+  if (await page.locator('.k42-stage').count()) {
+    await page.locator('header a[href="#teachers"]').click();
+    await page.locator('a[href="#teachers/' + id + '"]').click();
+    await page.locator('#labflow[data-topic="' + id + '"]').waitFor();
+  } else if (await page.locator('#knob-stage-040').count()) {
     await page.locator('.k40-ticks button[aria-pressed="true"]').click();
     await page.locator('#knob-040-notebook > summary').click();
   }

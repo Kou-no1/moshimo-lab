@@ -39,7 +39,7 @@ async function run(){
    assert.equal(await done(),0);
    await page.locator('#knob-040-retry').click();
    await page.locator('#knob-040-choices button').first().click(); // intentionally incorrect
-   assert.equal(await hint.innerText(),'あと1つためそう。');
+   assert.equal(await hint.innerText(),'もう1つ ためそう');
    assert.equal(await done(),1);assert.ok(await earn.isDisabled());
    await page.locator('.k40-ticks button').nth(1).click();
    assert.equal(await done(),2);assert.ok(await earn.isEnabled());

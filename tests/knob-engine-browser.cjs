@@ -1,4 +1,5 @@
 'use strict';
+const checkIllustration = require('./check-illustration.cjs');
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const path = require('node:path');
@@ -60,6 +61,7 @@ async function verify(browser, width, height) {
     await ticks.nth(first).tap();
     await ticks.nth(first).tap();
     assert.equal((await progress()).count,1);
+    assert.equal(await $('.k40-compare p').innerText(),'もう1つ ためそう');
     assert.ok(await earn.isDisabled());
     const diagrams = new Set();
     for (const i of (first===4?[4,3,2,1,0]:[0,1,2,3,4])) {
@@ -70,6 +72,7 @@ async function verify(browser, width, height) {
       assert.equal(await $('.k40-alert').isVisible(),!!data.alerts[i]);
       const bars = await $('.k40-track').evaluateAll(tracks=>tracks.map(t=>t.firstElementChild.getBoundingClientRect().width/t.getBoundingClientRect().width));
       if(width!==1280) bars.forEach((b,j)=>assert.ok(Math.abs(b-d.meters[j].value/d.meters[j].max)<0.001,id+' linear scale'));
+      await checkIllustration($('.k41-scene'), no==='10'||no==='19');
       diagrams.add(await $('.k41-scene').innerHTML());
       if (data.alerts[i]) {
         assert.equal(await $('.k40-alert').innerText(),data.alerts[i]);

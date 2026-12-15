@@ -1,4 +1,4 @@
-/* S55 v0.5.0 — shared numeric stage. Only explicit changes count. */
+/* S55 v0.5.0 — shared numeric and comparison stage. Only explicit changes count. */
 (function (g) {
 'use strict';
 
@@ -11,28 +11,40 @@ const bulb = icon('<path d="M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9ZM10 2
 const book = icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v18m4-13h3m-3 4h3"/>');
 const sessions = new Map();
 
-function read(item, index) {
-  if (!item.kid || !Number.isInteger(index) || index < 0 || index >= item.values.length) return null;
-  return item.kid.read(index);
+function read(item, index, option = 0, previous) {
+  const {kid} = item;
+  if (!kid || !Number.isInteger(index) || index < 0 || index >= kid.ticks.length) return null;
+  if (!Number.isInteger(option) || option < 0 || option >= (kid.secondary?.options.length || 1)) return null;
+  return kid.read(index, option, previous);
+}
+
+function switches(secondary) {
+  if (!secondary) return '';
+  return `<div class="k42-switch" role="group" aria-label="${secondary.label}">
+    <span>${secondary.label}</span>
+    ${secondary.options.map(text=>`<button type="button">${text}</button>`).join('')}
+  </div>`;
 }
 
 function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
   const {kid} = item;
-  if (!sessions.has(item.id)) sessions.set(item.id, {index: kid.initial, skipped: false});
+  const comparison = item.kind === 'visual';
+  const length = kid.ticks.length;
+  if (!sessions.has(item.id)) sessions.set(item.id, {index: kid.initial, option: 0, skipped: false});
   const session = sessions.get(item.id);
   const progress = g.S55_PROGRESS_038;
   const find = selector => root.querySelector(selector);
   const state = () => progress.get(item.id);
   root.innerHTML = `
-    <section id="knob-stage-040" data-topic="${item.id}" class="${kid.scene ? '' : 'k41-stage'}" aria-labelledby="knob-040-title">
+    <section id="knob-stage-040" data-topic="${item.id}" class="${kid.scene ? '' : comparison ? 'k41-stage k42-stage' : 'k41-stage'}" aria-labelledby="knob-040-title">
       <div class="k40-heading">
         ${kid.catchphrase ? '<p>'+kid.catchphrase+'</p>' : ''}
         <h1 id="knob-040-title">${kid.title || item.title}</h1>
       </div>
       <div class="k40-lab">
         <div class="k40-display">
-          <div class="k40-scene${kid.scene ? '' : ' k41-scene'}" role="img">${kid.scene || ''}</div>
-          <div class="k40-meters" style="--meters:${kid.meters.length}" aria-live="polite" aria-atomic="true">
+          <div class="k40-scene${kid.scene ? '' : comparison ? ' k41-scene k42-scene' : ' k41-scene'}" role="img">${kid.scene || ''}</div>
+          <div class="k40-meters" ${kid.meters.length ? '' : 'hidden'} style="--meters:${kid.meters.length}" aria-live="polite" aria-atomic="true">
             ${kid.meters.map(({key,label,picture},i)=>`
               <div class="k40-meter k40-${key || i}" role="group" aria-label="${label}">
                 <span>${picture ? icon(picture) : ''}${label}</span><strong id="knob-040-${key || i}"></strong>
@@ -64,16 +76,18 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
           </div>
           <div class="k40-knob">
             <div class="k40-setting">
-              <label for="knob-040-slider">${ruler}${kid.label}</label>
-              <output for="knob-040-slider"></output>
+              <label ${kid.toggle ? '' : 'for="knob-040-slider"'}>${ruler}${kid.label}</label>
+              <output ${kid.toggle ? 'hidden' : 'for="knob-040-slider"'}></output>
             </div>
-            <div class="k40-rail">
-              <div class="k40-line" aria-hidden="true">${item.values.map(()=>'<i></i>').join('')}</div>
-              <input type="range" id="knob-040-slider" min="0" max="${item.values.length-1}" step="1" value="0">
-              <div class="k40-ticks">${kid.ticks.map(t=>`<button type="button" aria-label="${kid.label}${t}${kid.unit || ''}">${t}</button>`).join('')}</div>
+            <div class="k40-rail${kid.toggle ? ' k42-toggle' : ''}" style="--count:${length}">
+              ${kid.toggle ? '' : `
+              <div class="k40-line" aria-hidden="true">${kid.ticks.map(()=>'<i></i>').join('')}</div>
+              <input type="range" id="knob-040-slider" min="0" max="${length-1}" step="1" value="0">`}
+              <div class="k40-ticks" role="group" aria-label="${kid.label}">${kid.ticks.map((t,i)=>`<button type="button" aria-label="${kid.label}${t}${kid.unit || ''}${kid.steps?.[i] || ''}">${t}</button>`).join('')}</div>
             </div>
           </div>
-          <div class="k40-foot"><span>かんたんな計算</span>${kid.safety ? '<strong class="k41-safety">'+kid.safety+'</strong>' : '<span class="k40-kg"></span>'}</div>
+          ${switches(kid.secondary)}
+          <div class="k40-foot"><span>${kid.caption || 'かんたんな計算'}</span>${kid.safety ? '<strong class="k41-safety">'+kid.safety+'</strong>' : '<span class="k40-kg"></span>'}</div>
         </div>
       </div>
     </section>
@@ -94,6 +108,8 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
   const prompt = find('.k40-prompt');
   const compare = find('.k40-compare');
   const ticks = [...root.querySelectorAll('.k40-ticks button')];
+  const options = [...root.querySelectorAll('.k42-switch button')];
+  const control = slider || ticks[0];
   const more = find('.k40-more');
   const reason = find('#knob-040-reason');
   const learn = find('.k40-learn');
@@ -103,12 +119,39 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
   const bars = root.querySelectorAll('.k40-meter');
   find('#knob-040-question').textContent = kid.question;
   progress.mountTopic(root,item,{flow:find('.k40-explain'),reason});
-  g.S55_NOTEBOOK_034?.mount({root,item,panel:find('#knob-040-notebook'),
-    getSnapshot:()=>notebookSnapshot(item,item.values[session.index]),
-    displayRecord: kid.scene ? undefined : entry => {
-      const reading = read(item, item.values.indexOf(Number(entry.key)));
-      return {conditions: [[kid.label, reading.tick]], rows: reading.meters.map(m => [m.label, m.text])};
-    }});
+  // The diagram renderer sets --photo only when the current view uses an illustration.
+  function renderScene(target, index, reading) {
+    drawScene(target, item, index, reading, pictures);
+    if (!target.style.getPropertyValue('--photo')) return;
+    const credit = document.createElement('span');
+    credit.className = 'k41-credit';
+    credit.textContent = 'AI生成イメージ';
+    target.append(credit);
+    target.setAttribute('aria-label', target.getAttribute('aria-label')+'、'+credit.textContent);
+  }
+
+  function displayRecord(entry) {
+    const state = entry.key.split(':').map(Number);
+    const index = comparison ? state[kid.axis] : item.values.indexOf(state[0]);
+    const reading = read(item, index, comparison ? state[1-kid.axis] : 0);
+    const conditions = reading.conditions || [[kid.label, reading.tick]];
+    const rows = reading.meters.map(m => [m.label, m.text]);
+    if (rows.length) return {conditions, rows};
+    // The drop and lightning experiments express their results in pictures.
+    const diagram = document.createElement('div');
+    diagram.className = 'k40-scene k41-scene k42-scene k42-record';
+    diagram.setAttribute('role','img');
+    diagram.setAttribute('aria-label',conditions.map(pair=>pair.join(' ')).join('、'));
+    renderScene(diagram, index, reading);
+    return {conditions, diagram};
+  }
+
+  g.S55_NOTEBOOK_034?.mount({
+    root, item, panel:find('#knob-040-notebook'),
+    getSnapshot:()=>notebookSnapshot(item, comparison ?
+      read(item,session.index,session.option).state : item.values[session.index]),
+    displayRecord: kid.scene ? undefined : displayRecord
+  });
   g.S55_RELATED_039?.mount(root,item,items,{pictures,container:more,heading:'ほかのもしも',progressMarkup:progress.cardMarkup});
 
   function updateSteps() {
@@ -121,7 +164,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     find('.k40-guess b').textContent = kid.choices[prediction] || '';
     const {answer, hint} = kid.compare ? kid.compare({count,conditions}) : {
       answer: count >= 2 ? kid.choices[kid.correct] : '？',
-      hint: count < 2 ? 'ためす' : ''
+      hint: count === 1 ? 'もう1つ ためそう' : count < 2 ? 'ためす' : ''
     };
     find('.k40-outcome b').textContent = answer;
     const status = find('.k40-compare p');
@@ -130,7 +173,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
       const steps = document.createElement('progress');
       steps.max = 2;
       steps.value = count;
-      steps.setAttribute('aria-label',hint);
+      steps.setAttribute('aria-label',status.textContent);
       status.append(steps);
     }
     learn.hidden = count < 2;
@@ -139,38 +182,53 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     stage.classList.toggle('k40-waiting', !count);
   }
 
-  function draw(index) {
-    const reading = read(item, index);
-    slider.value = index;
-    slider.setAttribute('aria-valuetext', reading.aria || reading.tick);
-    scene.setAttribute('aria-label', [kid.label+reading.tick, ...reading.meters.map(m=>m.label+m.text)].join('、'));
-    drawScene(scene, item, index, reading, pictures);
+  function draw(index, option = session.option, previous) {
+    const reading = read(item, index, option, previous);
+    if (slider) {
+      slider.value = index;
+      slider.setAttribute('aria-valuetext', reading.aria || reading.tick);
+    }
+    const names = (reading.conditions || [[kid.label, reading.tick]]).map(pair=>pair.join(' '));
+    scene.setAttribute('aria-label', [...names, ...reading.meters.map(m=>m.label+m.text)].join('、'));
+    renderScene(scene, index, reading);
     if (reading.foot) find('.k40-kg').textContent = reading.foot;
     find('.k40-setting output').textContent = reading.tick;
-    stage.style.setProperty('--position', (100*index/(item.values.length-1))+'%');
+    stage.style.setProperty('--position', (100*index/(length-1))+'%');
     ticks.forEach((button,i)=>button.setAttribute('aria-pressed', String(index===i)));
-    reading.meters.forEach(({text,value,max}, i)=>{
+    options.forEach((button,i)=>button.setAttribute('aria-pressed',String(option===i)));
+    reading.meters.forEach(({label,text,value,max}, i)=>{
       const meter = bars[i];
       meter.querySelector('strong').textContent = text;
-      meter.querySelector('.k40-track div').style.width = (100 * value / max)+'%';
+      if (comparison) {
+        meter.setAttribute('aria-label',label);
+        meter.querySelector('span').textContent = label;
+      }
+      const track = meter.querySelector('.k40-track');
+      track.hidden = !max;
+      if (max) track.firstElementChild.style.width = (100 * value / max)+'%';
     });
     stage.classList.toggle('k40-max', !!reading.alert);
     const alert = find('.k40-alert');
     alert.textContent = reading.alert;
     alert.hidden = !reading.alert;
+    return reading;
   }
 
-  function commit(index) {
+  function commit(index, option = session.option) {
+    const reading = draw(index, option, [session.index, session.option]);
     session.index = index;
+    session.option = option;
     session.skipped = true;
-    progress.observe(item.id, String(item.values[index]));
+    const key = comparison ? reading.state.join(':') : String(item.values[index]);
+    progress.observe(item.id, key);
     updateSteps();
   }
 
-  // Preview every movement. Only a committed value counts as a condition.
-  slider.addEventListener('input',()=>draw(slider.valueAsNumber));
-  slider.addEventListener('change',()=>commit(slider.valueAsNumber));
-  ticks.forEach((button,i)=>button.addEventListener('click',()=>{draw(i);commit(i)}));
+  // Only explicit changes count. Keep the other axis fixed during a drag.
+  slider?.addEventListener('input',()=>draw(slider.valueAsNumber,session.option,[session.index,session.option]));
+  slider?.addEventListener('change',()=>commit(slider.valueAsNumber));
+  ticks.forEach((button,i)=>button.addEventListener('click',()=>commit(i)));
+  options.forEach((button,i)=>button.addEventListener('click',()=>commit(session.index,i)));
 
   kid.choices.forEach((label,i)=>{
     const button = document.createElement('button');
@@ -179,14 +237,14 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
     button.addEventListener('click',()=>{
       progress.predict(item.id,i);
       updateSteps();
-      slider.focus({preventScroll:true});
+      control.focus({preventScroll:true});
     });
     choices.append(button);
   });
   find('#knob-040-skip').addEventListener('click',()=>{
     session.skipped = true;
     updateSteps();
-    slider.focus({preventScroll:true});
+    control.focus({preventScroll:true});
   });
   retry.addEventListener('click',()=>{
     session.skipped = false;

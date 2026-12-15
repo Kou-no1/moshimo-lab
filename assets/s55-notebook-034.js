@@ -179,7 +179,7 @@
         top.append(title, remove);
         const view = displayRecord ? displayRecord(entry) : entry;
         card.append(top, make('h5', 'notebook034-subtitle', '条件'), pairsList(view.conditions, 'notebook034-conditions'),
-          make('h5', 'notebook034-subtitle', '結果'), pairsList(view.rows, 'notebook034-results'));
+          make('h5', 'notebook034-subtitle', '結果'), view.diagram || pairsList(view.rows, 'notebook034-results'));
         cards.append(card);
       });
       exportController?.update();
