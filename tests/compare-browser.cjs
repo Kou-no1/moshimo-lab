@@ -104,8 +104,27 @@ async function check(browser,width,height) {
           return {key:d.state.join(':'),bars:d.meters.map(m=>m.max?100*m.value/m.max:null),
             texts:d.meters.map(m=>m.text),alert:d.alert};
         },{id,i,j});
-        const illustrated = ['05','07','11','21'].includes(no) || (no==='22' && i===1 && j===0);
+        const illustrated = ['05','07','21'].includes(no) || (no==='22' && i===1 && j===0);
         await checkIllustration($('.k40-display .k42-scene'), illustrated);
+        if(no==='11'){
+          const names=['小さい虫（2g）','ハムスターくらい（200g）','大きな犬くらい（20kg）'];
+          const pair=[[0,1],[1,2],[0,2]][j].map(k=>names[k]);
+          const winner=pair[1-i];
+          assert.deepEqual(await buttons.allTextContents(),['虫とハムスター','ハムスターと犬','虫と犬']);
+          assert.deepEqual(await $('.k42-ranking b').allTextContents(),names);
+          assert.deepEqual(await $('.k42-ranking [data-selected=true] b').allTextContents(),pair);
+          assert.deepEqual(await $('.k42-ranking strong ~ b').allTextContents(),[winner]);
+          assert.deepEqual(await $('.k40-meter span').allTextContents(),pair.map(n=>n+(n===winner?' 1位':'')));
+          assert.equal(await $('.k42-fiction').innerText(),'数字は くらべるための仮の数');
+          assert.ok(await $('.k42-ranking').evaluate(root=>{
+            const box=root.getBoundingClientRect();
+            return [...root.querySelectorAll('strong,b,svg')].every(el=>{
+              const r=el.getBoundingClientRect();
+              return r.width>0 && r.height>0 && r.top>=box.top && r.bottom<=box.bottom &&
+                r.left>=box.left && r.right<=box.right;
+            });
+          }), 's55-11 names, drawings and rank fit the stage at '+width);
+        }
         if(no==='25'){
           const labels=await $('.flight-model text').evaluateAll(nodes=>nodes.map(n=>n.firstChild.textContent));
           assert.deepEqual(labels,['持ち上げる力','重さ','進む力','空気が止める力']);
