@@ -54,12 +54,31 @@ function navigation(scene, {model}) {
 
 function muscle({state, conditions, meters}) {
   const [balance] = state;
-  return `<div class="k43-period">${conditions[1][1]}</div>
+  const period = conditions[1][1];
+  // The arm is a fixed reference. Only the comparison sign represents the balance.
+  return `<div class="k43-period">${period}</div>
+    <svg class="k43-arm" viewBox="0 0 152 120" aria-hidden="true"
+         fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#d3f6ff" stroke-width="3.2">
+        <path fill="#234d69" d="M145 53 Q130 42 115 53 C99 37 71 41 54 73
+          Q54 51 44 36 L49 27 L61 29 Q68 29 70 21 L67 13
+          Q65 8 58 8 L40 6 Q35 6 32 11 L21 30 Q18 34 22 40
+          C14 54 5 79 7 96 Q8 111 23 112 L75 109
+          Q103 110 124 100 Q136 102 145 96"/>
+        <path d="M22 40 Q32 35 44 36 M49 27 L42 25 Q37 23 41 19
+          L50 16 L61 20 M54 73 L50 86 M115 53 Q107 58 104 66"/>
+      </g>
+      <g stroke="#ffbd99" stroke-width="2.2">
+        <path fill="#b45245" d="M48 87 Q58 80 65 68 C79 46 98 47 114 58
+          Q106 59 97 72 C86 87 71 88 48 87Z"/>
+        <path d="M57 84 C76 75 75 51 106 57 M63 84 C87 77 83 60 107 58"/>
+      </g>
+    </svg>
     <div class="muscle032-pair">
       <div class="muscle032-card">作る</div><b>${['＞','＝','＜'][balance]}</b>
       <div class="muscle032-card">こわす</div>
     </div>
-    <div class="k43-trend">長い間 <strong>${meters[0].text}</strong></div>`;
+    <div class="k43-trend">${period} <strong>${meters[0].text}</strong></div>`;
 }
 
 function plant({model, conditions}) {

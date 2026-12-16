@@ -114,6 +114,7 @@ async function check(browser,width,height) {
     assert.doesNotMatch(await $('main').innerText(),forbidden);
     await layout(page,id);
 
+    let armReference;
     const [a,b=1,c=1]=spec.axes.map(axis=>axis.options.length);
     for(let k=0;k<c;k++){
       if(c>1) await buttons[2].nth(k).click();
@@ -134,7 +135,15 @@ async function check(browser,width,height) {
           if(no==='27') {
             const result = j===0 ? 'まだ分からない' : ['ふえる','変わらない','へる'][i];
             assert.equal(await $('.k40-meter strong').innerText(),result);
-            assert.equal(await scene.locator('.k43-trend strong').innerText(),result);
+            const period = j===0 ? '少しの間' : '長い間';
+            assert.equal(await scene.locator('.k43-period').innerText(),period);
+            assert.equal(await scene.locator('.k43-trend').innerText(),period+' '+result);
+            assert.equal(await scene.locator('.muscle032-pair b').innerText(),['＞','＝','＜'][i]);
+            const arm = scene.locator('.k43-arm');
+            assert.ok(await arm.isVisible());
+            const drawing = await arm.evaluate(svg=>[svg.outerHTML,svg.clientWidth,svg.clientHeight]);
+            armReference ??= drawing;
+            assert.deepEqual(drawing,armReference,'The arm must stay identical across all six conditions');
             assert.ok((await scene.getAttribute('aria-label')).includes('筋肉のたんぱく質'+result));
           }
           await checkIllustration(scene,['06','12','16','17','18'].includes(no));
