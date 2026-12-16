@@ -53,8 +53,8 @@ const experiments = {
   },
   's55-11': {
     label: 'くらべ方', ticks: ['引く力', '体の重さの何倍'], toggle: true,
-    secondary: {label: 'どの2つ？', options: ['AとB', 'BとC', 'AとC']},
-    labels: [],
+    secondary: {label: 'どの2つ？', options: ['虫とハムスター', 'ハムスターと犬', '虫と犬']},
+    labels: {A:'小さい虫（2g）', B:'ハムスターくらい（200g）', C:'大きな犬くらい（20kg）'},
     question: '強さの1位は、いつも同じ？',
     choices: ['いつも同じ', 'くらべ方で変わる', '小さい方が必ず強い'], correct: 1,
     alert: '1位が 入れかわった！',
@@ -117,6 +117,11 @@ const experiments = {
   },
 };
 
+function pullingForce(newtons) {
+  const kg = newtons / 9.81;
+  return kg < 1 ? '約'+Math.round(kg*100)*10+'g分' : '約'+Math.round(kg)+'kg分';
+}
+
 function fraction(n) {
   if (n === 1) return '1';
   if (n % 100000000 === 0) return n/100000000+'億分の1';
@@ -146,8 +151,9 @@ function meters(id, labels, model, i, j) {
     case 's55-11':
       return data.pair.map(({name},k)=>{
         const value = data.values[k];
-        const label = name === data.winner ? name+' 1位' : name;
-        return bar(label, i ? '約'+Math.round(value)+'倍' : String(value), value, data.max);
+        const label = labels[name] + (name === data.winner ? ' 1位' : '');
+        const text = i ? '約'+value.toFixed(value >= 10 ? 0 : 1)+'倍' : pullingForce(value);
+        return bar(label, text, value, data.max);
       });
     case 's55-21':
       // The marks describe the display only. The original model and export

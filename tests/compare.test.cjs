@@ -67,9 +67,11 @@ for (const [no,total,trigger,message] of cases) {
             assert.deepEqual(text,[i<4?'○':'×']);
             break;
           case '11':
-            if(i===1) assert.deepEqual(text,[['約51倍','約5倍'],['約5倍','約1倍'],['約51倍','約1倍']][j]);
+            assert.deepEqual(text, i
+              ? [['約51倍','約5.1倍'],['約5.1倍','約0.5倍'],['約51倍','約0.5倍']][j]
+              : [['約100g分','約1kg分'],['約1kg分','約10kg分'],['約100g分','約10kg分']][j]);
             assert.deepEqual(Array.from(meters,m=>m.value),Array.from(model.measures.values));
-            assert.equal(meters.find(m=>m.label.includes('1位')).label,model.rows[6][1]+' 1位');
+            assert.ok(meters.every(m=>m.max===model.measures.max));
             assert.equal(read(item,i,j,[1-i,j]).alert,j===2?message:'');
             assert.equal(read(item,i,j,[i,j]).alert,'');
             assert.equal(read(item,i,j,[1-i,1]).alert,'');

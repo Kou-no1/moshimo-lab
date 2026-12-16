@@ -52,24 +52,54 @@
 .k42-scene .sun-model text { font-size: 15px; font-weight: 700; }
 .k42-scene .sun-model circle:last-child { filter: drop-shadow(0 0 5px #fff6a4); }
 
-.k42-scene[data-diagram="s55-11"] {
-  background: linear-gradient(90deg, #082436ed, #0b324833 55%, transparent), var(--photo) center/cover;
-}
+.k42-metric { position: absolute; left: 4%; top: 6px; font-size: clamp(13px,4cqw,18px); }
 .k42-ranking {
   position: absolute;
-  inset: 0 auto 0 7%;
+  inset: 36px 2% 5%;
   display: grid;
-  align-content: center;
+  grid-template-columns: 1fr 1.3fr 1.2fr;
+  grid-template-rows: minmax(0,1fr);
+  gap: 1.5%;
+}
+.k42-ranking > div {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
   justify-items: center;
-  gap: 5px;
-  text-shadow: 0 2px 4px #102b44;
+  padding: 4px 0;
+  background: #e4f5fa;
+  color: #193753;
+  border-radius: 12px;
+  font-size: clamp(11px,3.65cqw,18px);
+  line-height: 1.25;
 }
+.k42-ranking [data-selected="false"] { background: #aebfcd; filter: grayscale(.8); }
+.k42-ranking [data-selected="false"] svg { opacity: .65; }
+.k42-ranking div:has(strong) { background: #fff3cc; box-shadow: inset 0 0 0 3px #ffd15b; }
+.k42-ranking svg { width: 100%; height: calc(100% - 16px); min-height: 0; align-self: end; }
 .k42-ranking strong {
-  font-size: clamp(50px, 33cqh, 90px);
-  color: #ffe58c;
-  line-height: 1;
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  background: #ffce4b;
+  color: #583000;
+  padding: 2px 5px;
+  border-radius: 12px;
 }
-.k42-ranking b:last-child { color: #ffe58c; font-size: 1.2em; }
+.k42-fiction { display: block; text-align: center; margin-top: 3px; font-size: 12px; }
+.k42-stage[data-topic="s55-11"] .k40-meters { grid-template-columns: 1fr; gap: 6px; }
+.k42-stage[data-topic="s55-11"] .k40-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding: 0;
+  box-shadow: none;
+}
+.k42-stage[data-topic="s55-11"] .k40-meter span { justify-self: start; white-space: normal; }
+.k42-stage[data-topic="s55-11"] .k40-track { grid-column: 1 / -1; }
+.k42-stage[data-topic="s55-11"] .k42-switch { flex-wrap: wrap; }
+.k42-stage[data-topic="s55-11"] .k42-switch > span { flex-basis: 100%; }
+.k42-stage[data-topic="s55-11"] .k42-switch button { word-break: keep-all; overflow-wrap: anywhere; }
 
 .k42-scene .eye-demo { justify-items: end; padding: 30px 7% 0 0; }
 .k42-scene .eye-demo::before {
