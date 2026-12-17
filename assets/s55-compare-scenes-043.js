@@ -97,7 +97,7 @@ function draw(scene, item, index, reading, pictures) {
     scene.classList.add('k43-scene');
     scene.dataset.diagram = item.id;
     if (['s55-06','s55-12','s55-16','s55-17','s55-18'].includes(item.id) && pictures?.[item.id]) {
-      scene.style.setProperty('--photo', 'url("' + pictures[item.id] + '")');
+      scene.style.setProperty('--photo', 'url("' + new URL(pictures[item.id], document.baseURI).href + '")');
     }
   }
   switch (item.id) {

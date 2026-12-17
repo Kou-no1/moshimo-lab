@@ -131,7 +131,7 @@ function draw(scene, item, index, reading, pictures) {
   if (!scene.dataset.diagram) {
     scene.dataset.diagram = item.id;
     if (pictures?.[item.id] && (item.id === 's55-10' || item.id === 's55-19')) {
-      scene.style.setProperty('--photo', 'url("' + pictures[item.id] + '")');
+      scene.style.setProperty('--photo', 'url("' + new URL(pictures[item.id], document.baseURI).href + '")');
     }
   }
   scene.innerHTML = diagrams[item.id](item, value, reading);

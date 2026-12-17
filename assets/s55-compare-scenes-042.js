@@ -72,7 +72,7 @@ function draw(scene, item, index, reading, pictures) {
       scene.insertAdjacentHTML('afterend', '<small class="k42-fiction">数字は くらべるための仮の数</small>');
     }
     if (['s55-05','s55-07','s55-21'].includes(item.id) && pictures?.[item.id]) {
-      scene.style.setProperty('--photo', 'url("' + pictures[item.id] + '")');
+      scene.style.setProperty('--photo', 'url("' + new URL(pictures[item.id], document.baseURI).href + '")');
     }
   }
   if (item.id === 's55-05') {
