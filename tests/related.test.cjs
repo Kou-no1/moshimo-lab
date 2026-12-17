@@ -55,3 +55,13 @@ test('関連カードの説明文は子どものことばで短い1文にする'
   }
  }
 });
+test('関連カードの見出しは難しいことばを使わず12字以内にする',()=>{
+ const forbidden=/模型|仮定|合成|分解|浮力|循環|放電|重力|地表|物体|情報|刺激|異なる|質量|密度|相似|合力|加速|相対|視覚|構造|体積|圧力/;
+ for(const topic of items){
+  for(const {id,concept} of api.recommendations(topic,items)){
+   const link=topic.id+' → '+id;
+   assert.doesNotMatch(concept,forbidden,link);
+   assert.ok([...concept].length<=12,link+' '+concept);
+  }
+ }
+});
