@@ -87,7 +87,9 @@ test('actual release dataset and discovery interactions', () => {
   const inline=html.match(/<script>\s*('use strict';[\s\S]*?)<\/script>/)[1];
   new vm.Script(inline);
   const data=vm.runInContext(inline.slice(0,inline.indexOf('function route(){'))+';({items,pictures,cardPictures,thumb});',context);
-  assert.equal(Object.keys(data.pictures).length,22);
+  assert.equal(Object.keys(data.pictures).length,21);
+  assert.ok(!Object.hasOwn(data.pictures,'s55-20'));
+  assert.equal(data.cardPictures['s55-20'],'assets/img/s55-20.webp');
   assert.equal(Object.keys(data.cardPictures).length,30);
   for(const item of data.items){
     const markup=data.thumb(item);

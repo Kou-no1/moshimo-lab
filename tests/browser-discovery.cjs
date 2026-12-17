@@ -49,6 +49,7 @@ async function run() {
       await page.locator('.cinema-start').click();
       await count.waitFor();
       assert.equal(new URL(page.url()).hash,'#home');
+      assert.equal(await page.locator('#cards a[href="#s55-20"] img').getAttribute('src'),'assets/img/s55-20.webp');
       assert.ok(await cards.evaluateAll(nodes=>nodes.length===30 && nodes.every(node=>{
         const img=node.querySelector('img'), credit=node.querySelector('.lab-credit');
         return img?.loading==='lazy' && img.alt && img.offsetWidth && credit?.offsetWidth &&
@@ -321,7 +322,12 @@ async function run() {
           if(hasReal && width===390) assert.ok(await real.evaluate(img=>
             !img.offsetWidth || img.getBoundingClientRect().top+scrollY>=innerHeight),t.id);
           await page.locator('.k40-ticks button').first().click();
+          if(t.id==='s55-20'){
+            assert.equal(await page.locator('.k40-display .nav-model .k43-cues span').count(),4);
+            assert.equal(await page.locator('.k40-display img, .k40-display .k41-credit').count(),0);
+          }
           if(hasReal){
+            assert.ok(await real.evaluate(img=>img.nextElementSibling.getBoundingClientRect().top>=img.getBoundingClientRect().bottom));
             assert.ok(await real.isVisible());
             assert.equal(await real.getAttribute('src'),'assets/img/'+t.id+'.webp');
             assert.equal(await page.locator('.lab-real .lab-credit').innerText(),'AI生成イメージ');
@@ -338,6 +344,15 @@ async function run() {
         assert.ok((await related.locator('.related039-question').allTextContents()).every(q=>q.trim()));
         assert.equal(await related.locator('img[loading="lazy"][alt]').count(),3);
         assert.deepEqual(await related.locator('.lab-credit').allTextContents(),Array(3).fill('AI生成イメージ'));
+        if(t.id==='s55-21'){
+          const bird=page.locator('#related-039 a[href="#s55-20"] img');
+          assert.equal(await bird.getAttribute('src'),'assets/img/s55-20.webp');
+          await bird.scrollIntoViewIfNeeded();
+          assert.ok(await bird.evaluate(async img=>{
+            await img.decode();
+            return img.nextElementSibling.getBoundingClientRect().top>=img.getBoundingClientRect().bottom;
+          }));
+        }
         if(knob)await openTeacherModel(page,t.id);
         const flow=page.locator('#labflow'),predict=page.locator('.labflow-1'),trial=page.locator('.labflow-2'),reason=page.locator('.labflow-3');
         assert.deepEqual(await flow.locator('button span:last-child').allTextContents(),['予想する','試す','理由を知る']);

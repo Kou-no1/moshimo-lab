@@ -36,7 +36,11 @@
 @media(max-width:680px) {
   .related039-card .lab-thumb { align-self:center; }
   .related039-card .related039-image { height:auto; min-height:0; aspect-ratio:16/9; }
-  .related039-card .lab-credit { font-size:10px; padding:1px 3px; bottom:2px; right:2px; }
+}
+.lab-real .lab-credit, .related039-card .lab-credit {
+  position:static; display:block; text-align:center;
+  margin-top:3px; padding:0; color:#365868; background:transparent;
+  font-size:10px; line-height:1.5;
 }
 @media(max-width:360px) {
   .related039-card { grid-template-columns:90px minmax(0,1fr); }
