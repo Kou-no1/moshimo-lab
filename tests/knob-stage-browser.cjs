@@ -154,7 +154,9 @@ async function check(browser, width, height) {
   assert.deepEqual(await record.allTextContents(), ['2 倍', '320 kg', '4 倍']);
   assert.deepEqual(await page.locator('#related-039 .related039-card').evaluateAll(links => links.map(a => a.hash)),
     ['#s55-05', '#s55-11', '#s55-27']);
-  assert.equal(await page.locator('#related-039 a[href="#s55-27"] .related039-visual').textContent(), '筋肉のしくみ');
+  const muscle = page.locator('#related-039 a[href="#s55-27"]');
+  assert.equal(await muscle.locator('img[loading="lazy"]').getAttribute('src'), 'assets/img/s55-27.webp');
+  assert.equal(await muscle.locator('.lab-credit').textContent(), 'AI生成イメージ');
   await noOverflow();
 
   await page.locator('header a[href="#home"]').click();
