@@ -22,7 +22,7 @@ async function run(){
        img.scrollIntoView({block:'center'});
        await img.decode();
        const a=img.getBoundingClientRect(), b=label.getBoundingClientRect();
-       if(img.loading==='lazy' && img.alt && img.naturalWidth && label.innerText==='AI生成イメージ' &&
+       if(img.getAttribute('src')==='assets/img/'+card.hash.slice(1)+'.webp' && img.loading==='lazy' && img.alt && img.naturalWidth && label.innerText==='AI生成イメージ' &&
           b.width && b.top>=a.top && b.left>=a.left && b.bottom<=a.bottom && b.right<=a.right) ids.add(card.hash);
      }
      return ids.size;

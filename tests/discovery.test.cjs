@@ -93,16 +93,20 @@ test('actual release dataset and discovery interactions', () => {
   assert.equal(Object.keys(data.cardPictures).length,30);
   for(const item of data.items){
     const markup=data.thumb(item);
+    assert.equal(data.cardPictures[item.id],'assets/img/'+item.id+'.webp');
     assert.ok(markup.includes('loading="lazy"') && markup.includes('AI生成イメージ') && /alt="[^"]+"/.test(markup),item.id);
     assert.ok(markup.includes('src="'+data.cardPictures[item.id]+'"'));
   }
   for(const n of [18,19,21,24]) assert.ok(data.cardPictures['s55-'+n]===data.pictures['s55-'+n]);
-  assert.deepEqual(Object.keys(data.pictures).filter(id=>!data.pictures[id].startsWith('data:')),['s55-22']);
+  for(const [id,url] of Object.entries(data.pictures)) assert.equal(url,data.cardPictures[id]);
+  const garden=data.thumb({id:'s55-24'},'real-image');
+  assert.match(garden,/s55-24-real[.]webp/);
+  assert.ok(!data.thumb({id:'s55-24'}).includes('s55-24-real.webp'));
   assert.equal(data.pictures['s55-22'],'assets/img/s55-22.webp');
   assert.ok(!html.includes('UklGRkArAQBXRUJQVlA4IDQrAQBwPQedASr/BNAC'),'old ISS image removed');
   const digest=bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex');
   assert.notEqual(digest(fs.readFileSync(path.join(root,data.pictures['s55-22']))),'a12ed563da77cea7b8de5910de406dea92d9dd8e6b3dfe70354d0f7df4c48999');
-  assert.equal(digest(Buffer.from(data.pictures['s55-21'].split(',')[1],'base64')),'e98cefcb25fa63e2b72ef2cdb024e825dba09a7d184eba6ede07d802e8cee90e');
+  assert.equal(digest(fs.readFileSync(path.join(root,data.pictures['s55-21']))),'e98cefcb25fa63e2b72ef2cdb024e825dba09a7d184eba6ede07d802e8cee90e');
   verify(context.S55_DISCOVERY_022,data.items,data.cardPictures,(label,ok)=>assert.ok(ok,label));
   const model=context.S55_MODEL_025;
   const moon=data.items.find(a=>a.id==='s55-02'), sea=data.items.find(a=>a.id==='s55-10');
@@ -308,4 +312,14 @@ test('actual release dataset and discovery interactions', () => {
   }
   assert.equal(qualitativeConditions,119);
   assert.equal(JSON.stringify(context.S55_EXPERIENCE_029.steps),JSON.stringify(['予想する','試す','理由を知る']));
+});
+
+test('配布するHTMLとJSに埋め込み画像を残さない',()=>{
+ const files=['index.html',...fs.readdirSync(path.join(__dirname,'../assets'),{recursive:true})
+   .filter(name=>name.endsWith('.js')).map(name=>path.join('assets',name))];
+ for(const file of files){
+   const source=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+   assert.doesNotMatch(source,/data:image|S55_ILLUSTRATIONS_|s55-illustrations-/i,file);
+   assert.doesNotMatch(file,/s55-illustrations-/);
+ }
 });

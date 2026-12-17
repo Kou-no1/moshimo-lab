@@ -329,7 +329,10 @@ async function run() {
           if(hasReal){
             assert.ok(await real.evaluate(img=>img.nextElementSibling.getBoundingClientRect().top>=img.getBoundingClientRect().bottom));
             assert.ok(await real.isVisible());
-            assert.equal(await real.getAttribute('src'),'assets/img/'+t.id+'.webp');
+            const file=t.id==='s55-24'?'s55-24-real':t.id;
+            assert.equal(await real.getAttribute('src'),'assets/img/'+file+'.webp');
+            await real.scrollIntoViewIfNeeded();
+            await real.evaluate(img=>img.decode());
             assert.equal(await page.locator('.lab-real .lab-credit').innerText(),'AI生成イメージ');
           }
           await noOverflow();
@@ -342,7 +345,9 @@ async function run() {
         assert.equal(new Set(targetIds).size,3);
         assert.ok(targetIds.every(id=>id!==t.id&&topics.some(candidate=>candidate.id===id)));
         assert.ok((await related.locator('.related039-question').allTextContents()).every(q=>q.trim()));
-        assert.equal(await related.locator('img[loading="lazy"][alt]').count(),3);
+        const images=related.locator('img[loading="lazy"][alt]');
+        assert.deepEqual(await images.evaluateAll(nodes=>nodes.map(img=>img.getAttribute('src'))),
+          targetIds.map(id=>'assets/img/'+id+'.webp'));
         assert.deepEqual(await related.locator('.lab-credit').allTextContents(),Array(3).fill('AI生成イメージ'));
         if(t.id==='s55-21'){
           const bird=page.locator('#related-039 a[href="#s55-20"] img');
