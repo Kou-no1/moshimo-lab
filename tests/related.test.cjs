@@ -44,3 +44,14 @@ test('unknown or missing targets are not fabricated; duplicates do not inflate l
  const result=api.recommendations(first,items);result[0].concept='changed';result.pop();
  assert.deepEqual(plain(api.recommendations(first,items).map(r=>[r.id,r.concept])),expected);
 });
+test('関連カードの説明文は子どものことばで短い1文にする',()=>{
+ const forbidden=/模型|仮想模型|仮定|合成|分解|浮力|循環|放電|重力|地表|物体|情報|刺激|異なる|質量|密度|相似/;
+ for(const topic of items){
+  for(const {id,question} of api.recommendations(topic,items)){
+   const link=topic.id+' → '+id;
+   assert.doesNotMatch(question,forbidden,link);
+   assert.match(question,/^[^。？！]+[。？]$/u,link);
+   assert.ok([...question].length<=25,link+' '+question);
+  }
+ }
+});
