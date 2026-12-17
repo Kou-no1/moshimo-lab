@@ -85,7 +85,8 @@ function draw(scene, item, index, reading, pictures) {
     const view = diagram(reading);
     if (item.id === 's55-22') {
       if (view.matches('.orbit.attached') && pictures?.[item.id]) {
-        scene.style.setProperty('--photo', 'url("' + pictures[item.id] + '")');
+        // Resolve relative to the page before the external stylesheet uses --photo.
+        scene.style.setProperty('--photo', 'url("' + new URL(pictures[item.id], document.baseURI).href + '")');
       } else {
         scene.style.removeProperty('--photo');
       }

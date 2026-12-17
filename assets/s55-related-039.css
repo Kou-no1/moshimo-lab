@@ -18,3 +18,30 @@
 .related039-action{display:block;margin-top:auto;padding:8px 0 4px;font-weight:800;font-size:15px;color:#155a68}
 @media(max-width:680px){.related039-grid{grid-template-columns:minmax(0,1fr)}.related039-card{display:grid;grid-template-columns:minmax(0,100px) minmax(0,1fr);align-items:stretch}.related039-image,.related039-visual{height:100%;min-height:100px;aspect-ratio:auto}.related039-body{padding:12px}.related039-name{font-size:16px}.related039-question{font-size:13px}}
 @media(max-width:360px){.related039-card{grid-template-columns:minmax(0,72px) minmax(0,1fr)}.related039-visual{font-size:12px;padding:5px}}
+
+.lab-thumb { display:block; position:relative; min-width:0; }
+.lab-credit {
+  position:absolute; bottom:4px; right:4px;
+  padding:2px 5px; border-radius:5px;
+  color:white; background:rgba(9,32,49,.88);
+  font:600 11px/1.35 system-ui,sans-serif;
+}
+.lab-real {
+  display:flex; align-items:center; justify-content:center;
+  gap:12px; margin:24px auto;
+}
+.lab-real .k40-clay { margin:0; }
+.lab-real .lab-thumb { flex:0 0 clamp(120px,25vw,210px); }
+.real-image { display:block; width:100%; height:auto; border-radius:9px; }
+@media(max-width:680px) {
+  .related039-card .lab-thumb { align-self:center; }
+  .related039-card .related039-image { height:auto; min-height:0; aspect-ratio:16/9; }
+}
+.lab-real .lab-credit, .related039-card .lab-credit {
+  position:static; display:block; text-align:center;
+  margin-top:3px; padding:0; color:#365868; background:transparent;
+  font-size:10px; line-height:1.5;
+}
+@media(max-width:360px) {
+  .related039-card { grid-template-columns:90px minmax(0,1fr); }
+}

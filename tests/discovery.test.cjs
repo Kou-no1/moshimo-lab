@@ -86,9 +86,24 @@ test('actual release dataset and discovery interactions', () => {
   }
   const inline=html.match(/<script>\s*('use strict';[\s\S]*?)<\/script>/)[1];
   new vm.Script(inline);
-  const data=vm.runInContext(inline.slice(0,inline.indexOf('function route(){'))+';({items,pictures});',context);
-  assert.equal(Object.keys(data.pictures).length,22);
-  verify(context.S55_DISCOVERY_022,data.items,data.pictures,(label,ok)=>assert.ok(ok,label));
+  const data=vm.runInContext(inline.slice(0,inline.indexOf('function route(){'))+';({items,pictures,cardPictures,thumb});',context);
+  assert.equal(Object.keys(data.pictures).length,21);
+  assert.ok(!Object.hasOwn(data.pictures,'s55-20'));
+  assert.equal(data.cardPictures['s55-20'],'assets/img/s55-20.webp');
+  assert.equal(Object.keys(data.cardPictures).length,30);
+  for(const item of data.items){
+    const markup=data.thumb(item);
+    assert.ok(markup.includes('loading="lazy"') && markup.includes('AI生成イメージ') && /alt="[^"]+"/.test(markup),item.id);
+    assert.ok(markup.includes('src="'+data.cardPictures[item.id]+'"'));
+  }
+  for(const n of [18,19,21,24]) assert.ok(data.cardPictures['s55-'+n]===data.pictures['s55-'+n]);
+  assert.deepEqual(Object.keys(data.pictures).filter(id=>!data.pictures[id].startsWith('data:')),['s55-22']);
+  assert.equal(data.pictures['s55-22'],'assets/img/s55-22.webp');
+  assert.ok(!html.includes('UklGRkArAQBXRUJQVlA4IDQrAQBwPQedASr/BNAC'),'old ISS image removed');
+  const digest=bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+  assert.notEqual(digest(fs.readFileSync(path.join(root,data.pictures['s55-22']))),'a12ed563da77cea7b8de5910de406dea92d9dd8e6b3dfe70354d0f7df4c48999');
+  assert.equal(digest(Buffer.from(data.pictures['s55-21'].split(',')[1],'base64')),'e98cefcb25fa63e2b72ef2cdb024e825dba09a7d184eba6ede07d802e8cee90e');
+  verify(context.S55_DISCOVERY_022,data.items,data.cardPictures,(label,ok)=>assert.ok(ok,label));
   const model=context.S55_MODEL_025;
   const moon=data.items.find(a=>a.id==='s55-02'), sea=data.items.find(a=>a.id==='s55-10');
   const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' differs from '+b);

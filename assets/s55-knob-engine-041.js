@@ -27,7 +27,7 @@ function switches(secondary, className = 'k42-switch') {
   </div>`;
 }
 
-function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
+function mount({root, item, items, pictures, thumb, notebookSnapshot, drawScene}) {
   const {kid} = item;
   const comparison = item.kind === 'visual';
   const length = kid.ticks.length;
@@ -105,6 +105,15 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
       <p class="k40-clay">${kid.real}</p>
     </div>`;
 
+  const realImage = thumb?.(item, 'real-image');
+  if (realImage) {
+    const row = document.createElement('div');
+    row.className = 'lab-real';
+    const text = find('.k40-clay');
+    text.before(row);
+    row.append(text);
+    row.insertAdjacentHTML('beforeend', realImage);
+  }
   const stage = find('#knob-stage-040');
   if (kid.stageClass) stage.classList.add(kid.stageClass);
   const slider = find('#knob-040-slider');
@@ -156,7 +165,7 @@ function mount({root, item, items, pictures, notebookSnapshot, drawScene}) {
       read(item,session.index,session.option,undefined,session.third).state : item.values[session.index]),
     displayRecord: kid.scene ? undefined : displayRecord
   });
-  g.S55_RELATED_039?.mount(root,item,items,{pictures,container:more,heading:'ほかのもしも',progressMarkup:progress.cardMarkup});
+  g.S55_RELATED_039?.mount(root,item,items,{thumb,container:more,heading:'ほかのもしも',progressMarkup:progress.cardMarkup});
 
   function updateSteps() {
     const {prediction,predicted,count,conditions} = state();

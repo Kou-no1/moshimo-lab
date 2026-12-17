@@ -106,6 +106,14 @@ async function check(browser,width,height) {
         },{id,i,j});
         const illustrated = ['05','07','21'].includes(no) || (no==='22' && i===1 && j===0);
         await checkIllustration($('.k40-display .k42-scene'), illustrated);
+        if(no==='21') assert.ok(await $('.k40-display .k42-scene').evaluate(scene=>
+          scene.style.getPropertyValue('--photo').includes(pictures['s55-21'])));
+        if(no==='22' && illustrated) await $('.k40-display .k42-scene').evaluate(async scene=>{
+          const image=new Image();
+          image.src=scene.style.getPropertyValue('--photo').split('"')[1];
+          await image.decode();
+          if(image.src!==new URL('assets/img/s55-22.webp',document.baseURI).href) throw Error('wrong ISS photo');
+        });
         if(no==='11'){
           const names=['小さい虫（2g）','ハムスターくらい（200g）','大きな犬くらい（20kg）'];
           const pair=[[0,1],[1,2],[0,2]][j].map(k=>names[k]);

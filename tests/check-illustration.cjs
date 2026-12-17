@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 module.exports = async function checkIllustration(scene, expected) {
   const actual = await scene.evaluate(root => {
     const photo = [root,...root.querySelectorAll('*')].some(node =>
-      [null,'::before'].some(pseudo=>getComputedStyle(node,pseudo).backgroundImage.includes('data:image/')));
+      [null,'::before'].some(pseudo=>/data:image\/|assets\/img\/s55-22\.webp/.test(getComputedStyle(node,pseudo).backgroundImage)));
     const labels = [...root.querySelectorAll('.k41-credit')].map(el=>{
       const box=el.getBoundingClientRect(), bounds=root.getBoundingClientRect();
       return box.width>0 && box.height>0 && box.left>=bounds.left && box.top>=bounds.top &&
