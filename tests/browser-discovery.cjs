@@ -49,6 +49,11 @@ async function run() {
       await page.locator('.cinema-start').click();
       await count.waitFor();
       assert.equal(new URL(page.url()).hash,'#home');
+      assert.ok(await cards.evaluateAll(nodes=>nodes.length===30 && nodes.every(node=>{
+        const img=node.querySelector('img'), credit=node.querySelector('.lab-credit');
+        return img?.loading==='lazy' && img.alt && img.offsetWidth && credit?.offsetWidth &&
+          credit.innerText==='AI生成イメージ';
+      })));
       assert.equal(await page.locator('.cinema-hero,.cinema-steps').count(),0);
       assert.equal(await cards.count(),30);
       assert.equal(await advanced.evaluate(e=>e.open),false);
@@ -310,7 +315,17 @@ async function run() {
         await page.locator(view+'[data-topic="'+t.id+'"]').waitFor();
         if(knob){
           assert.equal(await page.evaluate(()=>document.activeElement.id),'knob-040-title');
+          const real=page.locator('.lab-real img[loading="lazy"]');
+          const hasReal=['s55-24','s55-26','s55-29'].includes(t.id);
+          assert.equal(await real.count(),hasReal?1:0);
+          if(hasReal && width===390) assert.ok(await real.evaluate(img=>
+            !img.offsetWidth || img.getBoundingClientRect().top+scrollY>=innerHeight),t.id);
           await page.locator('.k40-ticks button').first().click();
+          if(hasReal){
+            assert.ok(await real.isVisible());
+            assert.equal(await real.getAttribute('src'),'assets/img/'+t.id+'.webp');
+            assert.equal(await page.locator('.lab-real .lab-credit').innerText(),'AI生成イメージ');
+          }
           await noOverflow();
         }
         assert.equal(await page.locator('#progress-038-topic').count(),1);
@@ -321,11 +336,8 @@ async function run() {
         assert.equal(new Set(targetIds).size,3);
         assert.ok(targetIds.every(id=>id!==t.id&&topics.some(candidate=>candidate.id===id)));
         assert.ok((await related.locator('.related039-question').allTextContents()).every(q=>q.trim()));
-        // Giving 27 and 30 their own controls must not rename their thumbnails on earlier stages.
-        if(['s55-11','s55-28','s55-29'].includes(t.id))
-          assert.equal(await page.locator('#related-039 a[href="#s55-27"] .related039-visual').textContent(),'筋肉のしくみ');
-        if(t.id==='s55-09')
-          assert.equal(await page.locator('#related-039 a[href="#s55-30"] .related039-visual').textContent(),'葉に伝わる振動');
+        assert.equal(await related.locator('img[loading="lazy"][alt]').count(),3);
+        assert.deepEqual(await related.locator('.lab-credit').allTextContents(),Array(3).fill('AI生成イメージ'));
         if(knob)await openTeacherModel(page,t.id);
         const flow=page.locator('#labflow'),predict=page.locator('.labflow-1'),trial=page.locator('.labflow-2'),reason=page.locator('.labflow-3');
         assert.deepEqual(await flow.locator('button span:last-child').allTextContents(),['予想する','試す','理由を知る']);

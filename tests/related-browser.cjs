@@ -14,6 +14,20 @@ async function run(){
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.status()>=400&&r.url().includes('/assets/'))failed.push(r.url());});
    page.on('request',r=>{if(/^https?:/.test(r.url())&&new URL(r.url()).origin!==new URL(url).origin)external.push(r.url());});
+   await page.goto(url+'#list',{waitUntil:'load'});
+   const loaded=await page.locator('#cards .card').evaluateAll(async cards=>{
+     const ids=new Set();
+     for(const card of cards){
+       const img=card.querySelector('img'), label=card.querySelector('.lab-credit');
+       img.scrollIntoView({block:'center'});
+       await img.decode();
+       const a=img.getBoundingClientRect(), b=label.getBoundingClientRect();
+       if(img.loading==='lazy' && img.alt && img.naturalWidth && label.innerText==='AI生成イメージ' &&
+          b.width && b.top>=a.top && b.left>=a.left && b.bottom<=a.bottom && b.right<=a.right) ids.add(card.hash);
+     }
+     return ids.size;
+   });
+   assert.equal(loaded,30,'all list images decode with a credit inside the picture');
    await page.goto(url+'#home',{waitUntil:'load'});
    const storage=()=>page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));
    const initial=await storage();

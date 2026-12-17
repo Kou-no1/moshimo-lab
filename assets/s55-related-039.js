@@ -530,7 +530,7 @@ function recommendations(item,items){
 function element(doc,tag,cls,value){
  const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;
 }
-function mount(root,item,items,{pictures={},progressMarkup,container,heading='つながる科学ラボ'}={}){
+function mount(root,item,items,{thumb,progressMarkup,container,heading='つながる科学ラボ'}={}){
  if(!root||root.querySelector('#related-039'))return false;
  const reason=container||root.querySelector('.labflow-3'),related=recommendations(item,items);
  if(!reason||!related.length)return false;
@@ -541,13 +541,7 @@ function mount(root,item,items,{pictures={},progressMarkup,container,heading='�
  for(const entry of related){
    const tile=element(doc,'div','related039-tile');tile.setAttribute('role','listitem');
    const a=element(doc,'a','related039-card');a.href='#'+entry.id;a.dataset.topic=entry.id;
-   const pic=pictures[entry.id];
-   if(typeof pic==='string'&&/^data:image\/(?:webp|png|jpeg);base64,/.test(pic)){
-     const img=element(doc,'img','related039-image');img.src=pic;img.alt='';img.width=1279;img.height=720;img.loading='lazy';img.decoding='async';a.append(img);
-   }else{
-     const label = container && item.kid ? (entry.topic.kid?.cardLabel || entry.topic.kid?.label) : null;
-     const visual=element(doc,'div','related039-visual',label||entry.topic.visual||'科学実験');visual.setAttribute('aria-hidden','true');a.append(visual);
-   }
+   if(thumb) a.innerHTML=thumb(entry.topic,'related039-image');
    const body=element(doc,'div','related039-body');
    const question=container && ['s55-11','s55-27'].includes(item.id) && entry.id==='s55-01' ? entry.topic.kid.question : entry.question;
    body.append(element(doc,'span','related039-concept',entry.concept),element(doc,'strong','related039-name',entry.topic.title),element(doc,'p','related039-question',question));
