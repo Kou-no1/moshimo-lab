@@ -228,6 +228,11 @@ function mount({root, item, items, pictures, thumb, notebookSnapshot, drawScene}
     displayRecord: kid.scene ? undefined : displayRecord
   });
   g.S55_RELATED_039?.mount(root,item,items,{thumb,container:more,heading:'ほかのもしも',progressMarkup:progress.cardMarkup});
+  const listLink = document.querySelector('.lab-links a[href="#home"]')?.cloneNode(true);
+  if (listLink) {
+    listLink.classList.add('k40-list-link');
+    more.append(listLink);
+  }
 
   function updateSteps() {
     const {prediction,predicted,count,conditions} = state();

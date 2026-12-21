@@ -32,6 +32,7 @@ async function run(){
    const storage=()=>page.evaluate(()=>({local:{...localStorage},session:{...sessionStorage}}));
    const initial=await storage();
    const noOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow at '+width);
+   const bottomLink=page.locator('.k40-more > .k40-list-link:last-child');
    const links=()=>page.locator('#related-039 .related039-card');
    const waitTopic=async id=>{
     const view=id==='s55-01'?'#labflow':'#knob-stage-040';
@@ -73,8 +74,13 @@ async function run(){
    await page.goBack();await waitTopic('s55-28');
    await page.goBack();await waitTopic('s55-29');
    assert.deepEqual(await page.locator('.notebook034-card').allTextContents(),before);
-   await page.locator('header a[href="#home"]').click();
+   assert.equal(await bottomLink.innerText(),'ほかのもしも');
+   assert.equal(await bottomLink.getAttribute('href'),'#home');
+   assert.ok(await bottomLink.evaluate(link=>link.getBoundingClientRect().height>=48 &&
+     link.getBoundingClientRect().top>=document.querySelector('#related-039').getBoundingClientRect().bottom));
+   await bottomLink.focus();await page.keyboard.press('Enter');
    await page.locator('#progress-038-total').waitFor();
+   assert.equal(await page.locator('#cards .card').count(),30);
    assert.equal(await page.locator('#progress-038-total').innerText(),'★ 1 / 30 テーマ');
    assert.equal(await page.locator('#related-039').count(),0);
    await page.locator('#cards a[href="#s55-11"]').click();await waitTopic('s55-11');
@@ -92,7 +98,8 @@ async function run(){
    await page.locator('#cards a[href="#s55-30"]').click();await waitTopic('s55-30');
    await page.locator('.k40-ticks button').first().click();
    await page.locator('#related-039 a[href="#s55-17"]').click();await waitTopic('s55-17');
-   await page.locator('header a[href="#home"]').click();await page.locator('#topic-count').waitFor();
+   await page.locator('.k40-ticks button').first().click();
+   await bottomLink.click();await page.locator('#topic-count').waitFor();
    assert.equal(await page.locator('#topic-count').innerText(),'7 / 30 件の実験');
    assert.equal(await page.locator('button[data-filter="category"][data-value="life"]').getAttribute('aria-pressed'),'true');
    await noOverflow();assert.deepEqual(await storage(),initial);
