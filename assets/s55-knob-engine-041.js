@@ -27,6 +27,67 @@ function switches(secondary, className = 'k42-switch') {
   </div>`;
 }
 
+// Keep the diagram live under the optional view. Only the knob can record a trial.
+function spatial(stage, scene, item) {
+  if (!['s55-03','s55-13','s55-19','s55-24','s55-28'].includes(item.id)) return;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 's55-view-switch';
+  toggle.textContent = '3D';
+  toggle.setAttribute('aria-label', '3Dで見る');
+  const panel = document.createElement('div');
+  panel.hidden = true;
+  scene.after(toggle, panel);
+  let view, current;
+  function close() {
+    view?.dispose();
+    view = null;
+    panel.replaceChildren();
+    panel.hidden = true;
+    scene.hidden = false;
+    toggle.textContent = '3D';
+    toggle.setAttribute('aria-label','3Dで見る');
+  }
+  function fallback() {
+    close();
+    toggle.hidden = true;
+    panel.hidden = false;
+    panel.setAttribute('role','status');
+    panel.textContent = '3Dが使えないので、図でためそう。';
+  }
+  toggle.onclick = async () => {
+    if (view) return close();
+    toggle.disabled = true;
+    toggle.textContent = '…';
+    try {
+      const module = await import('./spatial/view.js');
+      if (!stage.isConnected) return;
+      scene.hidden = true;
+      panel.hidden = false;
+      view = module.createView(panel, item, fallback);
+      view.update(current);
+      toggle.textContent = '図へ';
+      toggle.setAttribute('aria-label','図へもどる');
+    } catch {
+      fallback();
+    } finally {
+      toggle.disabled = false;
+    }
+  };
+  // Routes also replace the stage without changing the hash (home).
+  const observer = new MutationObserver(() => {
+    if (!stage.isConnected) {
+      observer.disconnect();
+      close();
+    }
+  });
+  observer.observe(stage.parentElement, {childList:true});
+  return reading => {
+    current = reading;
+    try { view?.update(reading); } catch { fallback(); }
+  };
+}
+
 function mount({root, item, items, pictures, thumb, notebookSnapshot, drawScene}) {
   const {kid} = item;
   const comparison = item.kind === 'visual';
@@ -129,6 +190,7 @@ function mount({root, item, items, pictures, thumb, notebookSnapshot, drawScene}
   const retry = find('#knob-040-retry');
   const choices = find('#knob-040-choices');
   const scene = find('.k40-scene');
+  const updateSpatial = spatial(stage, scene, item);
   const bars = root.querySelectorAll('.k40-meter');
   find('#knob-040-question').textContent = kid.question;
   progress.mountTopic(root,item,{flow:find('.k40-explain'),reason});
@@ -204,6 +266,7 @@ function mount({root, item, items, pictures, thumb, notebookSnapshot, drawScene}
     const names = (reading.conditions || [[kid.label, reading.tick]]).map(pair=>pair.join(' '));
     scene.setAttribute('aria-label', [...names, ...reading.meters.map(m=>m.label+m.text)].join('、'));
     renderScene(scene, index, reading);
+    updateSpatial?.(reading);
     if (reading.foot) find('.k40-kg').textContent = reading.foot;
     find('.k40-setting output').textContent = reading.tick;
     stage.style.setProperty('--position', (100*index/(length-1))+'%');
