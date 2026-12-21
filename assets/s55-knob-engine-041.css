@@ -435,3 +435,36 @@ main:has(#knob-stage-040) { max-width: 1112px; padding-block: clamp(22px,4vh,48p
 .k41-scene[data-diagram="s55-21"] .k41-credit { left: 10px; right: auto; }
 /* The deepest pressure marker sits 20px above the bottom edge. */
 .k41-scene[data-diagram="s55-10"] .k41-credit { bottom: 2px; padding-block: 0; }
+
+/* Optional spatial view, outside the printable diagram. */
+#knob-stage-040 .s55-view-switch {
+  position:absolute; top:5px; left:6px; z-index:4;
+  background:#ffdf79; color:#122f47; border:2px solid #fff;
+  border-radius:15px; min-width:52px; padding:0 9px; font-size:16px;
+  box-shadow:0 2px 5px #00132663;
+}
+.s55-space {
+  position:relative; overflow:hidden; border-radius:18px;
+  background:radial-gradient(ellipse at 42% 60%,#214c72,#081d36 80%);
+  height:clamp(224px,31vh,360px);
+}
+.s55-space canvas { width:100%; height:100%; touch-action:pan-y; cursor:grab; display:block; }
+.s55-space canvas:active { cursor:grabbing; }
+.s55-space b {
+  position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  background:#09243ce6; color:#fff; border-radius:10px;
+  font-size:14px; padding:2px 7px; pointer-events:none;
+}
+.s55-angles { display:flex; gap:5px; margin-top:6px; }
+#knob-stage-040 .s55-angles button {
+  flex:1; white-space:nowrap; background:#e3f5f4; color:#064c51;
+  min-width:48px; border:1px solid #95ccc8; border-radius:13px; padding:0 6px; font-size:15px;
+}
+#knob-stage-040 .s55-angles button:nth-child(3) { flex:3; background:#00685f; color:white; }
+#knob-stage-040 .s55-angles button:disabled { opacity:.5; }
+#knob-stage-040 .s55-angles button:focus-visible,
+#knob-stage-040 .s55-view-switch:focus-visible { outline:3px solid #ff8938; outline-offset:2px; }
+@media print { .s55-view-switch,.s55-angles,.s55-space {display:none} }
+[data-topic="s55-24"] .s55-space {
+  background:linear-gradient(#125184,#328ac0 65%,#cdf4fb);
+}
