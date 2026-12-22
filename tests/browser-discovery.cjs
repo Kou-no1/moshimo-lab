@@ -6,6 +6,11 @@ const url = process.env.S55_URL || 'http://127.0.0.1:4173/';
 async function openTeacherModel(page,id){
   await page.locator('#knob-stage-040[data-topic="'+id+'"]').waitFor();
   await page.locator('header a[href="#teachers"]').click();
+  if(id==='s55-01'){
+    await page.locator('.cinema-model a[href="#teachers/s55-01"]').click();
+    await page.locator('#labflow[data-topic="s55-01"]').waitFor();
+    return;
+  }
   const details=page.locator('details[data-teacher="'+id+'"]');
   assert.ok(await details.evaluate(el=>el.open),id+' opens the corresponding teacher section');
   const original=await page.evaluate(id=>{
@@ -124,7 +129,7 @@ async function run() {
       for(const [id,kind,conditions,max] of [['s55-01','human',[1,2,3,5,10],10],['s55-03','planet',[0.5,1,1.5,2,3],3]]){
         await page.locator('nav a[href="#home"]').click();
         await page.locator('#cards a[href="#'+id+'"]').click();
-        if(kind==='planet')await openTeacherModel(page,id);
+        await openTeacherModel(page,id);
         await page.locator('#model-026').waitFor();
         for(let i=0;i<conditions.length;i++){
           const r=conditions[i];
@@ -311,10 +316,9 @@ async function run() {
       let comparisons=0,answers=0;
       for(const t of topics){
         await page.evaluate(id=>location.hash='#'+id,t.id);
-        const knob=t.id!=='s55-01';
-        const view=knob?'#knob-stage-040':'#labflow';
+        const view='#knob-stage-040';
         await page.locator(view+'[data-topic="'+t.id+'"]').waitFor();
-        if(knob){
+        {
           assert.equal(await page.evaluate(()=>document.activeElement.id),'knob-040-title');
           const real=page.locator('.lab-real img[loading="lazy"]');
           const hasReal=['s55-24','s55-26','s55-29'].includes(t.id);
@@ -358,7 +362,7 @@ async function run() {
             return img.nextElementSibling.getBoundingClientRect().top>=img.getBoundingClientRect().bottom;
           }));
         }
-        if(knob)await openTeacherModel(page,t.id);
+        await openTeacherModel(page,t.id);
         const flow=page.locator('#labflow'),predict=page.locator('.labflow-1'),trial=page.locator('.labflow-2'),reason=page.locator('.labflow-3');
         assert.deepEqual(await flow.locator('button span:last-child').allTextContents(),['予想する','試す','理由を知る']);
         assert.equal(await predict.locator('h2').textContent(),t.title);

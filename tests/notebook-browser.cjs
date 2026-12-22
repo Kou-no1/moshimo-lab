@@ -28,6 +28,15 @@ async function noOverflow(page, label) {
 async function observation(page) {
   return page.evaluate(() => {
     const text = node => node.textContent.trim();
+    // The height notebook retains kilograms and the original unit spacing.
+    if (document.querySelector('#knob-040-human')) {
+      const ratio = node => text(node).replace(/倍$/, ' 倍');
+      return {
+        conditions: [[text(document.querySelector('.k40-setting label')), ratio(document.querySelector('.k40-setting output'))]],
+        rows: [text(document.querySelector('.k40-kg')).split(/ (.+)/).slice(0,2),
+          [text(document.querySelector('.k40-area span')), ratio(document.querySelector('#knob-040-area'))]]
+      };
+    }
     if (document.querySelector('#knob-stage-040')) {
       return {
         conditions: [[text(document.querySelector('.k40-setting label')), text(document.querySelector('.k40-setting output'))]],
