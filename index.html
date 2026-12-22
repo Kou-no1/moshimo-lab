@@ -113,11 +113,18 @@ function route(){
   if(hash==='#main'&&main.firstChild){main.focus();return}
   globalThis.S55_NOTEBOOK_EXPORT_035?.disposeActive();
   globalThis.S55_PROGRESS_038?.configure(items);
-  const teacherModel=items.find(x=>x.kid && x.id!=='s55-01' && '#teachers/'+x.id===hash);
+  const teacherModel=items.find(x=>x.kid && '#teachers/'+x.id===hash);
   const a=teacherModel || items.find(x=>'#'+x.id===hash);
   const selectedId=main.querySelector('.k41-stage, #labflow')?.dataset.topic;
   let target=main;
-  if(a?.kid && a.id!=='s55-01' && !teacherModel){
+  if((!hash || hash==='#s55-01') && globalThis.S55_KNOB_STAGE_040){
+    const item=a || items.find(x=>x.id==='s55-01');
+    S55_KNOB_STAGE_040.mount({root:main,item,items,pictures,thumb,notebookSnapshot});
+    if(hash){
+      target=main.querySelector('#knob-040-title');
+      target.tabIndex=-1;
+    }
+  }else if(a?.kid && !teacherModel){
     const drawScene = a.kid.draw || (a.kind==='visual' ? S55_COMPARE_SCENES_042.draw : S55_KNOB_SCENES_041.draw);
     S55_KNOB_ENGINE_041.mount({root:main,item:a,items,pictures,thumb,notebookSnapshot,drawScene});
     target=main.querySelector('#knob-040-title');
@@ -127,9 +134,6 @@ function route(){
     globalThis.S55_EXPERIENCE_029?.mount(main,a);
     globalThis.S55_PROGRESS_038?.mountTopic(main,a);
     globalThis.S55_RELATED_039?.mount(main,a,items,{thumb,progressMarkup:globalThis.S55_PROGRESS_038?.cardMarkup});
-  }else if(!hash&&globalThis.S55_KNOB_STAGE_040){
-    const item=items.find(x=>x.id==='s55-01');
-    S55_KNOB_STAGE_040.mount({root:main,item,items,pictures,thumb,notebookSnapshot});
   }else if(hash==='#teachers'&&globalThis.S55_CINEMA_023){
     main.replaceChildren();
     S55_CINEMA_023.mount({root:main,items,selectedId,photoInfo});

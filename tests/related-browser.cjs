@@ -35,7 +35,7 @@ async function run(){
    const bottomLink=page.locator('.k40-more > .k40-list-link:last-child');
    const links=()=>page.locator('#related-039 .related039-card');
    const waitTopic=async id=>{
-    const view=id==='s55-01'?'#labflow':'#knob-stage-040';
+    const view='#knob-stage-040';
     await page.locator(view+'[data-topic="'+id+'"]').waitFor();
     await page.locator('#related-039[data-topic="'+id+'"]').waitFor({state:'attached'});
    };
@@ -89,6 +89,9 @@ async function run(){
    const human=page.locator('#related-039 a[href="#s55-01"]');
    assert.equal(await human.locator('.related039-question').textContent(),'身長が2倍になると、重さは？');
    await human.click();await waitTopic('s55-01');
+   await page.locator('#knob-040-slider').press('ArrowRight');
+   assert.ok(await bottomLink.isVisible());
+   await noOverflow();
    await page.goBack();await waitTopic('s55-11');
    for(const selector of ['.k40-ticks','.k42-switch']){
     assert.equal(await page.locator(selector+' button').last().getAttribute('aria-pressed'),'true');

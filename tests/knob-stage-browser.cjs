@@ -55,11 +55,29 @@ async function check(browser, width, height) {
     const label = await stage.locator('.k40-height').boundingBox();
     const box = await human.boundingBox();
     const scene = await stage.locator('.k40-scene').boundingBox();
-    assert.ok(box.height > 0 && label.y >= scene.y && label.y + label.height <= box.y,
+    // At 320px the badge edge rounds to the same pixel as the scene edge.
+    const textTop = await stage.locator('.k40-height').evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().top;
+    });
+    assert.ok(box.height > 0 && label.y >= scene.y - .5 && textTop >= scene.y && label.y + label.height <= box.y,
       'height label must neither clip nor cover the person at ' + width);
   };
 
+  await page.goto(url+'#s55-01');
+  await human.waitFor();
+  assert.equal(await page.locator('#labflow').count(),0);
+  await slider.press('ArrowRight');
+  const bottom = page.locator('.k40-list-link');
+  await bottom.tap();
+  await page.locator('#cards').waitFor();
+  await page.goBack();
+  await human.waitFor();
+  assert.equal(await slider.inputValue(),'1');
+  await noOverflow();
   await page.goto(url);
+  await page.reload();
   await stage.waitFor();
   assert.equal(await page.locator('.cinema-hero, #cards, #progress-038-home').count(), 0);
   assert.equal(await slider.inputValue(), '0');
@@ -166,7 +184,9 @@ async function check(browser, width, height) {
   await page.locator('#cards a[href="#s55-01"]').click();
   assert.equal(await page.locator('#progress-038-topic').getAttribute('data-earned'), 'true');
   assert.deepEqual(await record.allTextContents(), ['2 倍', '320 kg', '4 倍']);
-  await page.locator('nav a[href="#home"]').click();
+  assert.equal(await stage.locator('.k40-guess b').innerText(), '4倍');
+  assert.equal(await slider.inputValue(),'1');
+  await bottom.tap();
   await page.locator('#cards').waitFor();
   await page.locator('header .lab-brand').click();
   await stage.waitFor();
@@ -176,7 +196,7 @@ async function check(browser, width, height) {
     for (let i = 1; i <= 30; i++) {
       const id = 's55-' + String(i).padStart(2, '0');
       await page.goto(url + '#' + id);
-      await page.locator(':is(#labflow,#knob-stage-040)[data-topic="' + id + '"]').waitFor();
+      await page.locator('#knob-stage-040[data-topic="' + id + '"]').waitFor();
       await noOverflow();
     }
   }
@@ -189,7 +209,7 @@ async function check(browser, width, height) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.S55_CHROMIUM_EXECUTABLE || undefined });
   try {
-    for (const [width, height] of [[390, 844], [768, 1024], [1280, 800]]) await check(browser, width, height);
+    for (const [width, height] of [[320, 844], [390, 844], [768, 1024], [1280, 800]]) await check(browser, width, height);
   } finally {
     await browser.close();
   }

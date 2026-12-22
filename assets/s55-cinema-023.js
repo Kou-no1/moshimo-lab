@@ -119,7 +119,8 @@ function mount({root,items,selectedId,photoInfo}){
     +'<p>質量と断面積の棒は最大1000倍、負担の棒は最大10倍の線形目盛りです。</p>'
     +'<p>同じ粘土で、小さな球と直径がその2倍の球を作って重さを比べてください。</p>'
     +'<h3>参考資料</h3><ul class="cinema-sources"></ul>'
-    +'<a class="button" href="#s55-01">実験を見る →</a>';
+    +'<a class="button" href="#s55-01">実験を見る →</a> '
+    +'<a class="button" href="#teachers/s55-01">元の単位と図で見る</a>';
   addSources(model.querySelector('.cinema-sources'),item.sources);
   const guide=document.createElement('section');
   guide.className='panel cinema-guide';
