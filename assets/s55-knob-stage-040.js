@@ -60,7 +60,9 @@ function landscape() {
     <path d="M53 62v224" stroke="#206784" stroke-width="4" stroke-dasharray="2 14" fill="none"/>
     <ellipse cx="375" cy="285" rx="86" ry="6" fill="#8ec864"/>
     <use href="#k40-tree" transform="translate(463 279) scale(.72)"/>
+    <g id="k40-house">
     <path d="M324 198h123v88H324Z" fill="#efbb72"/>
+    <g id="k40-house">
     <path d="M324 198h74v88H324Z" fill="#ffe5a4"/>
     <path d="M327 206h120v7H327Z" fill="#c58559" opacity=".35"/>
     <path d="M413 171h16v31h-16Z" fill="#bb6541"/>
@@ -76,8 +78,9 @@ function landscape() {
     <path d="M347 286v-37h28v37" fill="#985733" stroke="#fff" stroke-width="4"/>
     <circle cx="368" cy="269" r="2.5" fill="#ffd259"/>
     <path d="M298 286q-7-16 9-17 8-23 24-6 14-1 9 23Z" fill="#48ad65"/>
+    </g>
     <ellipse cx="122" cy="286" rx="54" ry="5" fill="#8ac360"/>
-    <use href="#k40-tree" transform="translate(124 286) scale(1.13)"/>
+    <use id="k40-front-tree" href="#k40-tree" transform="translate(124 286) scale(1.13)"/>
     <use href="#k40-sprig" x="97" y="304"/><use href="#k40-sprig" x="174" y="279"/>
     <use href="#k40-sprig" x="395" y="306"/><use href="#k40-sprig" x="20" y="279"/>
     <use href="#k40-flower" x="73" y="282"/><use href="#k40-flower" x="150" y="297"/>

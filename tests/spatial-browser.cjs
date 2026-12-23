@@ -19,11 +19,31 @@ async function verify(browser,width,height) {
   const controls = $('.s55-angles button');
   const progress = ()=>page.evaluate(()=>S55_PROGRESS_038.get(location.hash.slice(1)));
   await page.goto(url+'#s55-01');
-  assert.equal(await switchView.count(),0);
+  assert.ok(await switchView.isVisible());
+  assert.equal(requests.length,0);
+  const initial = await progress();
+  await switchView.tap();
+  await canvas.waitFor();
+  assert.deepEqual(await progress(),initial);
+  assert.equal(await switchView.innerText(),'図へ');
+  assert.equal(await controls.count(),0);
+  const figures = new Set();
+  for(const i of [0,2,4]){
+    await $('.k40-ticks button').nth(i).tap();
+    assert.equal(await $('.s55-eye').getAttribute('aria-label'),'身長 '+[1.5,3,4.5,7.5,15][i]+' m');
+    figures.add((await canvas.screenshot()).toString('base64'));
+  }
+  assert.equal(figures.size,3);
+  const saved = await progress();
+  await switchView.tap();
+  assert.deepEqual(await progress(),saved);
+  assert.equal(await $('.k40-height').innerText(),'15 m');
+  assert.ok(await $('#knob-040-human').isVisible());
+  assert.ok(requests.some(x=>x.endsWith('/three.module.min.js')));
   for (const no of topics) {
     await page.goto(url+'#s55-'+no);
     await switchView.waitFor();
-    if (no==='03') assert.equal(requests.length,0);
+    if (no==='03') assert.ok(!requests.some(x=>x.endsWith('/view.js')));
     const before = await progress();
     await switchView.tap();
     await canvas.waitFor();
@@ -77,6 +97,12 @@ async function verify(browser,width,height) {
     for(const size of [[390,844],[768,1024],[1280,800]]) await verify(browser,...size);
     const page = await browser.newPage();
     await page.route('**/spatial/**',route=>route.abort());
+    await page.goto(url);
+    await page.locator('.s55-view-switch').click();
+    await page.locator('.s55-view-switch').waitFor({state:'hidden'});
+    await page.locator('.k40-ticks button').nth(2).click();
+    assert.equal(await page.locator('.k40-height').innerText(),'4.5 m');
+    assert.ok(await page.locator('#knob-040-human').isVisible());
     await page.goto(url+'#s55-13');
     await page.locator('.s55-view-switch').click();
     await page.getByText('3Dが使えないので、図でためそう。').waitFor();

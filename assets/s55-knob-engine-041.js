@@ -29,7 +29,8 @@ function switches(secondary, className = 'k42-switch') {
 
 // Keep the diagram live under the optional view. Only the knob can record a trial.
 function spatial(stage, scene, item) {
-  if (!['s55-03','s55-13','s55-19','s55-24','s55-28'].includes(item.id)) return;
+  const heightView = item.id === 's55-01';
+  if (!heightView && !['s55-03','s55-13','s55-19','s55-24','s55-28'].includes(item.id)) return;
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 's55-view-switch';
@@ -51,6 +52,7 @@ function spatial(stage, scene, item) {
   function fallback() {
     close();
     toggle.hidden = true;
+    if (heightView) return;
     panel.hidden = false;
     panel.setAttribute('role','status');
     panel.textContent = '3Dが使えないので、図でためそう。';
@@ -58,13 +60,14 @@ function spatial(stage, scene, item) {
   toggle.onclick = async () => {
     if (view) return close();
     toggle.disabled = true;
-    toggle.textContent = '…';
+    if (!heightView) toggle.textContent = '…';
     try {
-      const module = await import('./spatial/view.js');
+      const module = heightView ? await import('./spatial/height.js') : await import('./spatial/view.js');
+      const art = heightView ? await module.loadArt(scene) : null;
       if (!stage.isConnected) return;
       scene.hidden = true;
       panel.hidden = false;
-      view = module.createView(panel, item, fallback);
+      view = module.createView(panel, item, fallback, art);
       view.update(current);
       toggle.textContent = '図へ';
       toggle.setAttribute('aria-label','図へもどる');
