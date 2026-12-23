@@ -62,7 +62,6 @@ function landscape() {
     <use href="#k40-tree" transform="translate(463 279) scale(.72)"/>
     <g id="k40-house">
     <path d="M324 198h123v88H324Z" fill="#efbb72"/>
-    <g id="k40-house">
     <path d="M324 198h74v88H324Z" fill="#ffe5a4"/>
     <path d="M327 206h120v7H327Z" fill="#c58559" opacity=".35"/>
     <path d="M413 171h16v31h-16Z" fill="#bb6541"/>

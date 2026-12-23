@@ -20,6 +20,8 @@ async function verify(browser,width,height) {
   const progress = ()=>page.evaluate(()=>S55_PROGRESS_038.get(location.hash.slice(1)));
   await page.goto(url+'#s55-01');
   assert.ok(await switchView.isVisible());
+  assert.equal(await $("#k40-house").count(),1);
+  assert.equal(await $('#k40-house #k40-front-tree, #k40-house use[href="#k40-tree"]').count(),0);
   assert.equal(requests.length,0);
   const initial = await progress();
   await switchView.tap();
@@ -31,6 +33,11 @@ async function verify(browser,width,height) {
   for(const i of [0,2,4]){
     await $('.k40-ticks button').nth(i).tap();
     assert.equal(await $('.s55-eye').getAttribute('aria-label'),'身長 '+[1.5,3,4.5,7.5,15][i]+' m');
+    assert.equal(await $('.eye-height').innerText(),[1.5,3,4.5,7.5,15][i]+' m');
+    const label = await $('.eye-height').boundingBox();
+    const stage = await canvas.boundingBox();
+    assert.ok(label.x >= stage.x && label.x+label.width <= stage.x+stage.width);
+    assert.ok(label.y >= stage.y && label.y+label.height <= stage.y+stage.height);
     figures.add((await canvas.screenshot()).toString('base64'));
   }
   assert.equal(figures.size,3);

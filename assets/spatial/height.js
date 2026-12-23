@@ -23,7 +23,7 @@ export function loadArt(scene) {
 }
 
 export function createView(host,item,fallback,art) {
-  host.innerHTML = '<div class="s55-space s55-eye" role="img"><canvas></canvas></div>';
+  host.innerHTML = '<div class="s55-space s55-eye" role="img"><canvas></canvas><strong class="eye-height"></strong></div>';
   const space = host.firstElementChild;
   const canvas = space.firstElementChild;
   const context = canvas.getContext('webgl2',{alpha:true,antialias:true});
@@ -31,29 +31,29 @@ export function createView(host,item,fallback,art) {
   const renderer = new T.WebGLRenderer({canvas,context,alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(66,1,.1,200);
-  camera.position.set(0,1.2,10.8);
-  camera.rotation.x = T.MathUtils.degToRad(23);
+  const camera = new T.PerspectiveCamera(118,1,.1,200);
+  camera.position.set(0,1.2,6);
+  camera.rotation.x = T.MathUtils.degToRad(21);
 
   function plane(w,h,params) {
     const mesh = new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial(params));
     scene.add(mesh);
     return mesh;
   }
-  function board(image,x,z,height) {
+  function board(image,x,height) {
     const map = new T.Texture(image);
     map.colorSpace = T.SRGBColorSpace;
     map.needsUpdate = true;
     const mesh = plane(image.width/image.height,1,{map,transparent:true});
     mesh.geometry.translate(0,.5,0);
-    mesh.position.set(x,0,z);
+    mesh.position.set(x,0,0);
     mesh.scale.setScalar(height);
     return mesh;
   }
-  // The original ruler has 16 SVG units per metre. Only depth differs.
-  board(art[1],8,-6,142/16);
-  board(art[2],-7,-6,162/16);
-  const person = board(art[0],0,0,1);
+  // The original ruler has 16 SVG units per metre. All feet share z=0. Keep the full 15 m silhouette clear of both boards.
+  board(art[1],8.5,142/16);
+  board(art[2],-7.5,162/16);
+  const person = board(art[0],0,1);
   const ground = plane(220,220,{color:0xaade72});
   ground.rotation.x = -Math.PI/2;
   const grid = new T.GridHelper(80,40,0x91ca60,0x91ca60);
@@ -64,7 +64,7 @@ export function createView(host,item,fallback,art) {
     if (!w || !h) return;
     renderer.setSize(w,h,false);
     camera.aspect = w/h;
-    camera.updateProjectionMatrix();
+    camera.setViewOffset(w,h,.044*w,-.03*h,w,h);
     renderer.render(scene,camera);
   }
   const resize = new ResizeObserver(draw);
@@ -72,6 +72,7 @@ export function createView(host,item,fallback,art) {
   canvas.addEventListener('webglcontextlost',fallback);
   return {
     update(reading) {
+      space.querySelector(".eye-height").textContent = reading.height+" m";
       person.scale.setScalar(reading.height);
       space.setAttribute('aria-label',item.label+' '+reading.height+' m');
       draw();

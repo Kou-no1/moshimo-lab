@@ -489,3 +489,8 @@ main:has(#knob-stage-040) { max-width: 1112px; padding-block: clamp(22px,4vh,48p
 }
 .s55-eye canvas, .s55-eye canvas:active { cursor:auto; touch-action:auto; }
 #knob-stage-040[data-topic="s55-01"] .s55-view-switch { left:14%; }
+.s55-eye .eye-height {
+  position:absolute; bottom:4%; left:46%; transform:translateX(-50%);
+  color:white; background:#143a50; border-radius:10px;
+  font-size:clamp(14px,1.6vw,20px); padding:3px 12px;
+}
