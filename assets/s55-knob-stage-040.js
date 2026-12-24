@@ -10,33 +10,6 @@ function read(item, index) {
 }
 
 // The ground is at y=286. One metre is 16 units on the fixed 480 × 320 stage.
-// Preview only. No saved preference or new route.
-function frontVariant() {
-  const value = g.location?.search && new URLSearchParams(g.location.search).get('front');
-  return value === 'B' || value === 'C' ? value : 'A';
-}
-
-function house() {
-  return `    <use href="#k40-tree" transform="translate(463 279) scale(.72)"/>
-    <path d="M324 198h123v88H324Z" fill="#efbb72"/>
-    <path d="M324 198h74v88H324Z" fill="#ffe5a4"/>
-    <path d="M327 206h120v7H327Z" fill="#c58559" opacity=".35"/>
-    <path d="M413 171h16v31h-16Z" fill="#bb6541"/>
-    <path d="M411 171h20" stroke="#874635" stroke-width="6"/>
-    <path d="M315 202l46-48h51l45 48Z" fill="#e55743"/>
-    <path d="M327 203l34-40 36 40Z" fill="#fff1c8"/>
-    <path d="M316 203l45-48 46 48h49" fill="none" stroke="#a9493c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M314 199l47-48 47 48" fill="none" stroke="#ff7651" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="361" cy="187" r="9" fill="#45859c" stroke="white" stroke-width="4"/>
-    <use href="#k40-window" transform="translate(347 212) scale(.78)"/>
-    <use href="#k40-window" transform="translate(411 214) scale(.75)"/>
-    <use href="#k40-window" transform="translate(411 251) scale(.75)"/>
-    <path d="M347 286v-37h28v37" fill="#985733" stroke="#fff" stroke-width="4"/>
-    <circle cx="368" cy="269" r="2.5" fill="#ffd259"/>
-    <path d="M298 286q-7-16 9-17 8-23 24-6 14-1 9 23Z" fill="#48ad65"/>
-`;
-}
-
 // The ruler spans y=286 to y=46 (16 units per metre).
 function school() {
   return `<g class="k40-school" transform="translate(312 46)">
@@ -69,7 +42,7 @@ function school() {
   </g>`;
 }
 
-function landscape(variant) {
+function landscape() {
   return `<svg class="k40-land" viewBox="0 0 480 320" aria-hidden="true">
     <defs>
       <linearGradient id="k40-sky" x2="0" y2="1">
@@ -88,17 +61,10 @@ function landscape(variant) {
         <path d="M-8 0q6-36 2-86h6Q0-23 7 0Z" fill="#85553d"/>
         <path d="M-4-50l-17-18m19 8 19-22" fill="none" stroke="#85553d" stroke-linecap="round" stroke-width="5"/>
       </g>
-      <g id="k40-window">
-        <rect x="-3" y="-3" width="34" height="36" rx="2" fill="#fff"/>
-        <path fill="#4899b4" d="M0 0h28v30H0z"/>
-        <path fill="#98d7e3" d="M0 3h23L0 24Zm28 8v19H8Z"/>
-        <path stroke="#fff" stroke-width="3" d="M14 0v30M0 10h28"/>
-        <path stroke="#ce9b65" stroke-width="3" stroke-linecap="round" d="M-4 33h36"/>
-      </g>
       <g id="k40-flower" fill="#fff"><circle r="4"/><circle r="2" fill="#ffb733"/></g>
     </defs>
     <path fill="url(#k40-sky)" d="M0 0h480v320H0z"/>
-    <g transform="translate(${variant === 'A' ? 0 : -258} 0)">
+    <g transform="translate(-258 0)">
     <circle cx="398" cy="62" r="39" fill="#fff7ae" opacity=".42"/>
     <circle cx="398" cy="62" r="30" fill="#ffdf68"/></g>
     <use href="#k40-cloud" transform="translate(69 77) scale(1.25)"/>
@@ -119,7 +85,7 @@ function landscape(variant) {
     <path d="M52 46V286M48 46h10M48 126h10M48 206h10M48 286h10" stroke="#206784" stroke-width="2" fill="none"/>
     <path d="M53 62v224" stroke="#206784" stroke-width="4" stroke-dasharray="2 14" fill="none"/>
     <ellipse cx="375" cy="285" rx="86" ry="6" fill="#8ec864"/>
-    ${variant === "A" ? house() : school()}
+    ${school()}
     <ellipse cx="122" cy="286" rx="54" ry="5" fill="#8ac360"/>
     <use href="#k40-tree" transform="translate(124 286) scale(1.13)"/>
     <use href="#k40-sprig" x="97" y="304"/><use href="#k40-sprig" x="174" y="279"/>
@@ -177,7 +143,6 @@ function configure(item) {
   const result = read(item, item.values.indexOf(2));
   const max = read(item, item.values.length - 1);
   const limits = {mass: max.massRatio, area: max.massRatio, load: max.load};
-  const variant = frontVariant();
   item.kid = {
     catchphrase: 'もしもを、科学でためそう。',
     label: '身長', initial: 0, ticks: item.values.map(v => v+'倍'),
@@ -186,9 +151,9 @@ function configure(item) {
     comparison: '2倍のときの重さ', correct: item.correct,
     found: '長さが2倍なら、重さは8倍。', reasons: item.reasons,
     real: '粘土の球を2つ作って、重さをくらべよう',
-    scene: landscape(variant)+'<div class="scale026-object human k40-target"></div>'+
+    scene: landscape()+'<div class="scale026-object human k40-target"></div>'+
       '<div class="k40-shadow"></div>'+person()+'<strong class="k40-height"></strong>'+
-      (variant === 'C' ? person(true)+'<strong class="k40-peer-height">1.5 m</strong>' : ''),
+      person(true)+'<strong class="k40-peer-height">もと 1.5 m</strong>',
     figure: cubes(),
     meters: meters.map(([key,label,,picture])=>({key,label,picture})),
     compare({conditions, count}) {
@@ -210,9 +175,8 @@ function configure(item) {
 // Keep only the rendered height between inputs. Model and progress use the selected tick.
 const motion = new WeakMap();
 function draw(scene, item, index, reading) {
-  const building = scene.querySelector('.k40-school') ? '校舎' : '家';
-  const peer = scene.querySelector('.k40-peer-height');
-  scene.setAttribute('aria-label', '木と'+building+'の間に立つ人の身長は'+reading.height+'メートル。'+(peer ? peer.textContent : ''));
+  scene.setAttribute('aria-label', '木と校舎の間に立つ人の身長は'+reading.height+'メートル。もと 1.5 m');
+  const alert = scene.parentElement.querySelector('.k40-alert');
   const label = scene.querySelector('.k40-height');
   const previous = motion.get(scene);
   if (previous) g.cancelAnimationFrame(previous.frame);
@@ -228,6 +192,9 @@ function draw(scene, item, index, reading) {
     state.height = t === 1 ? reading.height : from + (reading.height-from)*fraction;
     scene.style.setProperty('--size', reading.size*(state.height/reading.height)+'%');
     label.textContent = Number(state.height.toFixed(1))+' m';
+    scene.classList.toggle('k40-growing', t < 1);
+    // Only show the warning once the selected height has been reached.
+    if (alert) alert.hidden = !reading.alert || t < 1;
     if (t < 1) state.frame = g.requestAnimationFrame(paint);
   }
   paint(start);

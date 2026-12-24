@@ -50,6 +50,7 @@
 #k40-peer { bottom: 10.625%; height: 7.5%; width: auto; }
 .k40-peer-height {
   top: 90%;
+  white-space: nowrap;
   padding: 0 .5em;
   background: #00677e;
   color: white;
@@ -57,14 +58,14 @@
   font-size: clamp(12px,1.45vw,18px);
   line-height: 1.3;
 }
-.k40-display:has(.k40-school) { container-type: inline-size; }
-/* Centre the warning between the 5 and 10 m marks (166 of 480 SVG units). */
+/* The open sky above the ruler and tree, left of the height label. */
 .k40-scene:has(.k40-school) ~ .k40-alert {
-  left: 1%;
+  left: 2%;
   right: auto;
-  top: 34.5833cqw;
+  top: 1px;
+  margin: 0;
   line-height: 1.2;
-  padding: 3px 5px;
+  padding: 2px 5px;
   font-size: clamp(11px,1.4vw,16px);
-  transform: translateY(-50%) rotate(-3deg);
+  transform: none;
 }
