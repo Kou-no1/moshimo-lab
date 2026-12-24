@@ -41,3 +41,31 @@
   border-bottom: none;
   border-top: 8px solid #143a50;
 }
+
+#k40-peer, .k40-peer-height {
+  position: absolute;
+  left: 35%;
+  transform: translateX(-50%);
+}
+#k40-peer { bottom: 10.625%; height: 7.5%; width: auto; }
+.k40-peer-height {
+  top: 90%;
+  white-space: nowrap;
+  padding: 0 .5em;
+  background: #00677e;
+  color: white;
+  border-radius: 10px;
+  font-size: clamp(12px,1.45vw,18px);
+  line-height: 1.3;
+}
+/* The open sky above the ruler and tree, left of the height label. */
+.k40-scene:has(.k40-school) ~ .k40-alert {
+  left: 2%;
+  right: auto;
+  top: 1px;
+  margin: 0;
+  line-height: 1.2;
+  padding: 2px 5px;
+  font-size: clamp(11px,1.4vw,16px);
+  transform: none;
+}
