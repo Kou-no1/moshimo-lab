@@ -7,6 +7,60 @@ const { chromium } = require('playwright');
 const url = process.env.S55_URL || 'http://127.0.0.1:4173/';
 const directory = process.env.S55_SCREENSHOT_DIR;
 
+async function checkFront(browser) {
+  for (const variant of 'ABC') {
+    const page = await browser.newPage({viewport:{width:320,height:844}, reducedMotion:'no-preference'});
+    await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
+    for (const route of ['', '#s55-01']) {
+      await page.goto(url+'?front='+variant+route);
+      const box = selector => page.locator(selector).boundingBox();
+      const human = () => box('#knob-040-human');
+      const select = i => page.evaluate(i=>document.querySelectorAll('.k40-ticks button')[i].click(),i);
+      const stage = await box('.k40-scene');
+      const base = await human();
+      const near = (a,b) => assert.ok(Math.abs(a-b)<.1, a+' vs '+b);
+      const feet = rect => near(rect.y+rect.height,stage.y+stage.height*286/320);
+      near(base.height,stage.height*24/320);
+      assert.equal(await page.locator('.k40-school').count(),Number(variant!=='A'));
+      assert.equal(await page.locator('#k40-peer').count(),Number(variant==='C'));
+      for (const [tick,ratio] of [[4,10],[0,1]]) {
+        let last = (await human()).height;
+        await select(tick);
+        for (let n=1;n<=10;n++) {
+          await page.clock.fastForward(50);
+          const rect = await human();
+          feet(rect);
+          assert.ok(tick ? rect.height>=last : rect.height<=last);
+          assert.ok(rect.height>=base.height && rect.height<=stage.height*.75+.01);
+          if (n===5) near(rect.height,stage.height*.4125);
+          last = rect.height;
+        }
+        near(last,stage.height*.075*ratio);
+        if (variant==='C') {
+          const peer = await box('#k40-peer');
+          feet(peer);
+          near(peer.height,base.height);
+          assert.ok(peer.x+peer.width < (await human()).x);
+        }
+      }
+      for (const i of [4,0,3,2]) {
+        await select(i);
+        await page.clock.fastForward(90);
+      }
+      await page.clock.fastForward(600);
+      near((await human()).height,stage.height*.225);
+      assert.equal(await page.locator('.k40-height').innerText(),'4.5 m');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await select(0);
+      near((await human()).height,base.height);
+      await page.emulateMedia({reducedMotion:'no-preference'});
+    }
+    await page.close();
+    console.log('PASS front',variant);
+  }
+}
+
 async function check(browser, width, height) {
   const context = await browser.newContext({
     viewport: { width, height }, hasTouch: true, reducedMotion: width === 768 ? 'reduce' : 'no-preference',
@@ -209,6 +263,7 @@ async function check(browser, width, height) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.S55_CHROMIUM_EXECUTABLE || undefined });
   try {
+    await checkFront(browser);
     for (const [width, height] of [[320, 844], [390, 844], [768, 1024], [1280, 800]]) await check(browser, width, height);
   } finally {
     await browser.close();
