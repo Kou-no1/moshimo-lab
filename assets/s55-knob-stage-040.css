@@ -69,3 +69,8 @@
   font-size: clamp(11px,1.4vw,16px);
   transform: none;
 }
+@media (max-width: 360px) {
+  .k40-scene:has(.k40-school) ~ .k40-alert {
+    left: 8px; top: 0; padding-block: 0; border-width: 1px;
+  }
+}
