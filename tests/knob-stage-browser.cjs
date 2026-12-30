@@ -7,6 +7,89 @@ const { chromium } = require('playwright');
 const url = process.env.S55_URL || 'http://127.0.0.1:4173/';
 const directory = process.env.S55_SCREENSHOT_DIR;
 
+async function checkFront(browser) {
+  for (const width of [320,390]) {
+    const page = await browser.newPage({viewport:{width,height:844}, reducedMotion:'no-preference'});
+    await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+    await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
+    for (const route of ['', '#s55-01']) {
+      await page.goto(url+route);
+      const box = selector => page.locator(selector).boundingBox();
+      const human = () => box('#knob-040-human');
+      const select = i => page.evaluate(i=>document.querySelectorAll('.k40-ticks button')[i].click(),i);
+      const stage = await box('.k40-scene');
+      const base = await human();
+      const near = (a,b) => assert.ok(Math.abs(a-b)<.1, a+' vs '+b);
+      const feet = rect => near(rect.y+rect.height,stage.y+stage.height*286/320);
+      near(base.height,stage.height*24/320);
+      assert.equal(await page.locator('.k40-school').count(),1);
+      assert.equal(await page.locator('#k40-peer').count(),1);
+      for (const [tick,ratio] of [[4,10],[0,1]]) {
+        let last = (await human()).height;
+        await select(tick);
+        assert.ok(await page.locator('.k40-alert').isHidden());
+        for (let n=1;n<=10;n++) {
+          await page.clock.fastForward(50);
+          const rect = await human();
+          feet(rect);
+          assert.equal(await page.locator('.k40-alert').isVisible(),tick===4 && n===10);
+          assert.ok(tick ? rect.height>=last : rect.height<=last);
+          assert.ok(rect.height>=base.height && rect.height<=stage.height*.75+.01);
+          if (n===5) near(rect.height,stage.height*.4125);
+          last = rect.height;
+        }
+        near(last,stage.height*.075*ratio);
+        {
+          const peer = await box('#k40-peer');
+          feet(peer);
+          near(peer.height,base.height);
+          assert.ok(peer.x+peer.width < (await human()).x);
+        }
+      }
+      for (const i of [4,0,4]) {
+        await select(i);
+        await page.clock.fastForward(90);
+        assert.ok(await page.locator('.k40-alert').isHidden());
+      }
+      await page.clock.fastForward(400);
+      assert.ok(await page.locator('.k40-alert').isHidden());
+      await page.clock.fastForward(10);
+      near((await human()).height,stage.height*.75);
+      assert.ok(await page.locator('.k40-alert').isVisible());
+      for (const i of [4,0,3,2]) {
+        await select(i);
+        await page.clock.fastForward(90);
+      }
+      await page.clock.fastForward(600);
+      assert.ok(await page.locator('.k40-alert').isHidden());
+      near((await human()).height,stage.height*.225);
+      assert.equal(await page.locator('.k40-height').innerText(),'4.5 m');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await select(4);
+      near((await human()).height,stage.height*.75);
+      assert.ok(await page.locator('.k40-alert').isVisible());
+      const warning = await box('.k40-alert');
+      assert.ok(warning.x >= stage.x && warning.y >= stage.y &&
+        warning.x+warning.width <= stage.x+stage.width &&
+        warning.y+warning.height <= stage.y+stage.height*46/320);
+      const heightLabel = await box('.k40-height');
+      assert.ok(warning.x+warning.width <= heightLabel.x);
+      assert.equal(await page.locator('.k40-peer-height').innerText(),'もと 1.5 m');
+      await select(0);
+      assert.ok(await page.locator('.k40-alert').isHidden());
+      near((await human()).height,base.height);
+      await page.emulateMedia({reducedMotion:'no-preference'});
+    }
+    for (const old of ['A','B']) {
+      await page.goto(url+'?front='+old+'#s55-01');
+      assert.equal(await page.locator('.k40-school').count(),1);
+      assert.equal(await page.locator('#k40-peer').count(),1);
+    }
+    await page.close();
+    console.log('PASS front C',width);
+  }
+}
+
 async function check(browser, width, height) {
   const context = await browser.newContext({
     viewport: { width, height }, hasTouch: true, reducedMotion: width === 768 ? 'reduce' : 'no-preference',
@@ -134,7 +217,7 @@ async function check(browser, width, height) {
   const track = await slider.boundingBox();
   await slider.tap({ position: { x: track.width - 4, y: track.height / 2 } });
   assert.deepEqual(await readings(), ['1000倍', '100倍', '10倍']);
-  assert.ok(await stage.getByText('ささえきれない！', { exact: true }).isVisible());
+  await stage.getByText('ささえきれない！', { exact: true }).waitFor({state:'visible'});
   assert.equal(await stage.locator('.k40-kg').innerText(), '重さ 40,000 kg');
   await checkMeters(100, 10, 100);
   await noOverflow();
@@ -209,6 +292,7 @@ async function check(browser, width, height) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.S55_CHROMIUM_EXECUTABLE || undefined });
   try {
+    await checkFront(browser);
     for (const [width, height] of [[320, 844], [390, 844], [768, 1024], [1280, 800]]) await check(browser, width, height);
   } finally {
     await browser.close();

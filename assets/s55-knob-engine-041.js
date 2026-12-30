@@ -292,7 +292,7 @@ function mount({root, item, items, pictures, thumb, notebookSnapshot, drawScene}
     stage.classList.toggle('k40-max', !!reading.alert);
     const alert = find('.k40-alert');
     alert.textContent = reading.alert;
-    alert.hidden = !reading.alert;
+    alert.hidden = !reading.alert || scene.classList.contains('k40-growing');
     return reading;
   }
 

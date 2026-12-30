@@ -10,6 +10,38 @@ function read(item, index) {
 }
 
 // The ground is at y=286. One metre is 16 units on the fixed 480 × 320 stage.
+// The ruler spans y=286 to y=46 (16 units per metre).
+function school() {
+  return `<g class="k40-school" transform="translate(312 46)">
+    <defs>
+      <g id="k40-class">
+        <rect width="47" height="32" rx="2" fill="#377897"/>
+        <path fill="#a6e6f6" d="M2 4h43v26H2z"/>
+        <path fill="#fff" opacity=".45" d="M3 5h26L3 26zm34 0h7L13 30H6z"/>
+        <path stroke="white" stroke-width="3" d="M16 3v28M31 3v28M1 12h45"/>
+      </g>
+      <g id="k40-floor">
+        <use href="#k40-class" x="12" y="16"/>
+        <use href="#k40-class" x="69" y="16"/>
+        <use href="#k40-class" x="126" y="16"/>
+        <path fill="#ebbb79" d="M0 54h180v6H0z"/>
+        <path stroke="#fff" stroke-width="4" d="M0 54h180"/>
+      </g>
+    </defs>
+    <rect width="180" height="240" fill="#fff0ca"/>
+    <use href="#k40-floor"/><use href="#k40-floor" y="60"/><use href="#k40-floor" y="120"/>
+    <path fill="#27838c" d="M-5 0h185v9H-5z"/>
+    <rect x="65" width="55" height="54" fill="#f5cb89"/>
+    <circle cx="92" cy="27" r="20" fill="white" stroke="#24566a" stroke-width="4"/>
+    <path d="M92 14v13l10 5" stroke="#24566a" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <use href="#k40-class" x="12" y="196"/><use href="#k40-class" x="126" y="196"/>
+    <path fill="#31728a" d="M65 190h56v50H65z"/>
+    <path fill="#8ad6e0" d="M70 197h21v39H70zm25 0h21v39H95z"/>
+    <path fill="#29828a" d="M56 185h74v10H56z"/>
+    <path fill="#50ab69" d="M-8 240q-3-17 10-16 9-21 23-4 21-5 20 20z"/>
+  </g>`;
+}
+
 function landscape() {
   return `<svg class="k40-land" viewBox="0 0 480 320" aria-hidden="true">
     <defs>
@@ -29,18 +61,12 @@ function landscape() {
         <path d="M-8 0q6-36 2-86h6Q0-23 7 0Z" fill="#85553d"/>
         <path d="M-4-50l-17-18m19 8 19-22" fill="none" stroke="#85553d" stroke-linecap="round" stroke-width="5"/>
       </g>
-      <g id="k40-window">
-        <rect x="-3" y="-3" width="34" height="36" rx="2" fill="#fff"/>
-        <path fill="#4899b4" d="M0 0h28v30H0z"/>
-        <path fill="#98d7e3" d="M0 3h23L0 24Zm28 8v19H8Z"/>
-        <path stroke="#fff" stroke-width="3" d="M14 0v30M0 10h28"/>
-        <path stroke="#ce9b65" stroke-width="3" stroke-linecap="round" d="M-4 33h36"/>
-      </g>
       <g id="k40-flower" fill="#fff"><circle r="4"/><circle r="2" fill="#ffb733"/></g>
     </defs>
     <path fill="url(#k40-sky)" d="M0 0h480v320H0z"/>
+    <g transform="translate(-258 0)">
     <circle cx="398" cy="62" r="39" fill="#fff7ae" opacity=".42"/>
-    <circle cx="398" cy="62" r="30" fill="#ffdf68"/>
+    <circle cx="398" cy="62" r="30" fill="#ffdf68"/></g>
     <use href="#k40-cloud" transform="translate(69 77) scale(1.25)"/>
     <use href="#k40-cloud" transform="translate(377 91) scale(1.45)"/>
     <use href="#k40-cloud" transform="translate(290 135) scale(.67)"/>
@@ -59,23 +85,7 @@ function landscape() {
     <path d="M52 46V286M48 46h10M48 126h10M48 206h10M48 286h10" stroke="#206784" stroke-width="2" fill="none"/>
     <path d="M53 62v224" stroke="#206784" stroke-width="4" stroke-dasharray="2 14" fill="none"/>
     <ellipse cx="375" cy="285" rx="86" ry="6" fill="#8ec864"/>
-    <use href="#k40-tree" transform="translate(463 279) scale(.72)"/>
-    <path d="M324 198h123v88H324Z" fill="#efbb72"/>
-    <path d="M324 198h74v88H324Z" fill="#ffe5a4"/>
-    <path d="M327 206h120v7H327Z" fill="#c58559" opacity=".35"/>
-    <path d="M413 171h16v31h-16Z" fill="#bb6541"/>
-    <path d="M411 171h20" stroke="#874635" stroke-width="6"/>
-    <path d="M315 202l46-48h51l45 48Z" fill="#e55743"/>
-    <path d="M327 203l34-40 36 40Z" fill="#fff1c8"/>
-    <path d="M316 203l45-48 46 48h49" fill="none" stroke="#a9493c" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M314 199l47-48 47 48" fill="none" stroke="#ff7651" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="361" cy="187" r="9" fill="#45859c" stroke="white" stroke-width="4"/>
-    <use href="#k40-window" transform="translate(347 212) scale(.78)"/>
-    <use href="#k40-window" transform="translate(411 214) scale(.75)"/>
-    <use href="#k40-window" transform="translate(411 251) scale(.75)"/>
-    <path d="M347 286v-37h28v37" fill="#985733" stroke="#fff" stroke-width="4"/>
-    <circle cx="368" cy="269" r="2.5" fill="#ffd259"/>
-    <path d="M298 286q-7-16 9-17 8-23 24-6 14-1 9 23Z" fill="#48ad65"/>
+    ${school()}
     <ellipse cx="122" cy="286" rx="54" ry="5" fill="#8ac360"/>
     <use href="#k40-tree" transform="translate(124 286) scale(1.13)"/>
     <use href="#k40-sprig" x="97" y="304"/><use href="#k40-sprig" x="174" y="279"/>
@@ -86,8 +96,8 @@ function landscape() {
   </svg>`;
 }
 
-function person() {
-  return `<svg id="knob-040-human" viewBox="0 0 100 240" aria-hidden="true">
+function person(peer = false) {
+  return `<svg id="${peer ? 'k40-peer' : 'knob-040-human'}" viewBox="0 0 100 240" aria-hidden="true">
     <g stroke="#203752" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
       <path fill="#ffce9f" d="M22 122h56l3 91H59l-9-60-9 60H19Z"/>
       <path fill="#fff" d="M20 190h23l-3 35H19Zm37 0h23l1 35H60Z"/>
@@ -95,7 +105,7 @@ function person() {
       <path d="M5 233h34m22 0h34M17 224l4 3m62-3-4 3" stroke="white" fill="none"/>
       <path fill="#295582" d="M21 114h58l4 53H55l-5-21-5 21H17Z"/>
       <path fill="#ffcb98" d="M14 85l15 9-12 38Q4 144 2 128Zm72 0-15 9 12 38q13 12 15-4Z"/>
-      <path fill="#ff6a45" d="M36 61Q15 63 8 95l15 6 1 16q24 4 52 0l1-16 15-6Q85 63 64 61Z"/>
+      <path fill="${peer ? '#008caf' : '#ff6a45'}" d="M36 61Q15 63 8 95l15 6 1 16q24 4 52 0l1-16 15-6Q85 63 64 61Z"/>
       <path fill="#ffcb98" d="M40 51v12q9 15 20 0V51Z"/>
       <path fill="#ffce9f" d="M18 33q-9 1-4 11 2 4 8 3 10 18 28 16 18 2 28-16 11 1 10-10-2-6-7-4Q78 5 50 6T18 33Z"/>
       <path fill="#273351" d="M18 37Q9 14 28 10L26 3l14 2Q58-4 72 9q18 3 10 31l-6-4-4-14q-8 6-15 6l2-8q-11 8-23 9l3-8q-5 6-12 8l-2 9Z"/>
@@ -142,7 +152,8 @@ function configure(item) {
     found: '長さが2倍なら、重さは8倍。', reasons: item.reasons,
     real: '粘土の球を2つ作って、重さをくらべよう',
     scene: landscape()+'<div class="scale026-object human k40-target"></div>'+
-      '<div class="k40-shadow"></div>'+person()+'<strong class="k40-height"></strong>',
+      '<div class="k40-shadow"></div>'+person()+'<strong class="k40-height"></strong>'+
+      person(true)+'<strong class="k40-peer-height">もと 1.5 m</strong>',
     figure: cubes(),
     meters: meters.map(([key,label,,picture])=>({key,label,picture})),
     compare({conditions, count}) {
@@ -161,10 +172,32 @@ function configure(item) {
   };
 }
 
+// Keep only the rendered height between inputs. Model and progress use the selected tick.
+const motion = new WeakMap();
 function draw(scene, item, index, reading) {
-  scene.setAttribute('aria-label', '木と家の間に立つ人の身長は'+reading.height+'メートル。');
-  scene.style.setProperty('--size', reading.size+'%');
-  scene.querySelector('.k40-height').textContent = reading.height+' m';
+  scene.setAttribute('aria-label', '木と校舎の間に立つ人の身長は'+reading.height+'メートル。もと 1.5 m');
+  const alert = scene.parentElement.querySelector('.k40-alert');
+  const label = scene.querySelector('.k40-height');
+  const previous = motion.get(scene);
+  if (previous) g.cancelAnimationFrame(previous.frame);
+  const from = previous?.height ?? reading.height;
+  const state = {height: from, frame: 0};
+  motion.set(scene, state);
+  const reduced = g.matchMedia('(prefers-reduced-motion: reduce)');
+  const start = g.performance.now();
+  function paint(now) {
+    if (!scene.isConnected) return;
+    const t = reduced.matches || from === reading.height ? 1 : Math.max(0, Math.min(1, (now-start)/500));
+    const fraction = t*t*(3-2*t);
+    state.height = t === 1 ? reading.height : from + (reading.height-from)*fraction;
+    scene.style.setProperty('--size', reading.size*(state.height/reading.height)+'%');
+    label.textContent = Number(state.height.toFixed(1))+' m';
+    scene.classList.toggle('k40-growing', t < 1);
+    // Only show the warning once the selected height has been reached.
+    if (alert) alert.hidden = !reading.alert || t < 1;
+    if (t < 1) state.frame = g.requestAnimationFrame(paint);
+  }
+  paint(start);
 }
 
 function mount(options) {
